@@ -318,3 +318,5 @@ body.city .side{background:#e0583f;color:#fff}
 .decision .tbl{margin-top:8px}
 .decision .when{margin:18px 0 0}
 .demo{margin:0 0 4px}
+.rule{margin:6px 0 0;font-size:.86rem}.rule summary{cursor:pointer;color:var(--mute)}
+.rule blockquote{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid currentColor;opacity:.9}.rule blockquote p{margin:0}

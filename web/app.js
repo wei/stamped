@@ -107,6 +107,12 @@ const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf',
   } catch (err) { flash = `Could not read ${f.name}: ${err.message}`; }
   busy = false; route();
 } });
+// Where the check comes from: the lint rule and the past city comments it was written from (labels/lint).
+const ruleLine = x => !x.rule ? null : h('details', { class: 'rule' },
+  h('summary', {}, `Rule ${x.rule.id} · learned from ${x.rule.sources.length} past comment${x.rule.sources.length === 1 ? '' : 's'}`),
+  ...x.rule.sources.map(s => h('blockquote', {}, h('p', {}, `"${s.quote.length > 220 ? s.quote.slice(0, 218) + '…' : s.quote}"`),
+    h('p', { class: 'refs' }, `${s.permit} · cycle ${s.cycle} · ${s.discipline} · page ${s.sheet_page ?? '–'} · `, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'letter')))),
+  x.rule.code ? h('p', { class: 'refs' }, x.rule.code_url ? h('a', { href: x.rule.code_url, target: '_blank', rel: 'noopener' }, x.rule.code) : x.rule.code) : null);
 const CHK = { pass: ['answered', 'On the plan set'], fix: ['missing', 'Not on the plan set'], eye: ['changed', 'Check the drawing by eye'] };
 const checkLine = (x, r) => {
   if (!r) return null;
@@ -309,7 +315,7 @@ async function precheck() {
           const cb = h('input', { type: 'checkbox', id: `f${x.id}`, disabled: !manual, onchange: e => { S.fixed[x.id] = e.target.checked; save(); route(); } });
           cb.checked = !!S.fixed[x.id];
           return h('li', { class: `draft${S.fixed[x.id] ? ' done' : ''}` }, cb, h('div', {},
-            h('h3', {}, h('label', { for: `f${x.id}` }, x.title)), h('p', {}, x.text), h('p', { class: 'refs' }, refs(x)), checkLine(x, r)));
+            h('h3', {}, h('label', { for: `f${x.id}` }, x.title)), h('p', {}, x.text), h('p', { class: 'refs' }, refs(x)), checkLine(x, r), ruleLine(x)));
         }))))];
 }
 
