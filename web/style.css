@@ -128,13 +128,23 @@ h3{font-size:1.06rem;font-weight:600;line-height:1.35;margin:0 0 4px;text-wrap:b
 
 /* approval */
 .decision{max-width:1080px;margin:0 auto;position:relative}
-.stampmark{position:absolute;top:-22px;right:36px;color:var(--stamp);border:4px double var(--stamp);border-radius:6px;padding:10px 22px 8px;text-align:center;transform:rotate(-4deg);background:rgba(252,250,246,.6);mix-blend-mode:multiply}
+.stampmark{position:absolute;top:-16px;right:28px;z-index:1;color:var(--stamp);border:4px double var(--stamp);border-radius:6px;padding:10px 22px 8px;text-align:center;transform:rotate(-4deg);filter:url(#ink)}
 .stampmark b{display:block;font:700 3.4rem/1 var(--cond);letter-spacing:.02em}
 .stampmark span{font-family:var(--mono);font-size:.8rem;letter-spacing:.06em}
+.stampmark::after{content:"";position:absolute;inset:0;border:2px solid var(--stamp);border-radius:2px;opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .stampmark.press{animation:press .42s cubic-bezier(.2,.9,.3,1) both}
-  @keyframes press{0%{opacity:0;transform:rotate(-9deg) scale(1.7);filter:blur(3px)}70%{opacity:1;filter:blur(0)}100%{transform:rotate(-4deg) scale(1)}}
+  .landing .stampmark{animation:slam 420ms both}
+  .landing .stampmark::after{animation:ring 380ms 230ms ease-out both}
+  .landing{animation:thud 160ms 230ms ease-out}
 }
+@keyframes slam{
+  0%{opacity:0;transform:scale(2.4) rotate(-14deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+  55%{opacity:1;transform:scale(.94) rotate(-4deg);animation-timing-function:ease-out}
+  75%{transform:scale(1.02) rotate(-4deg)}
+  100%{opacity:1;transform:scale(1) rotate(-4deg)}
+}
+@keyframes ring{0%{opacity:.5;inset:0}100%{opacity:0;inset:-6px}}
+@keyframes thud{0%{transform:translateY(0)}40%{transform:translateY(2px)}100%{transform:translateY(0)}}
 .closing{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
 .next{max-width:1080px;margin:24px auto 0;color:var(--mute)}
 .next a{color:var(--ink);font-weight:600}
@@ -145,7 +155,6 @@ h3{font-size:1.06rem;font-weight:600;line-height:1.35;margin:0 0 4px;text-wrap:b
 @media (max-width:980px){
   .g-pre,.g-review,.g-2{grid-template-columns:1fr}
   .viewer{position:static}
-  .stampmark{position:static;display:inline-block;margin:0 0 16px}
 }
 @media (max-width:700px){.reply{grid-template-columns:1fr}}
 @media (max-width:640px){
@@ -205,7 +214,6 @@ body.city{--ink:#f1ece2;--ink-2:#d9d3c7;--paper:#1c2733;--sheet:#243241;--line:#
   --stamp:#e0583f;--stamp-ink:#f2917f;--stamp-bg:#4a2a26;--blue:#8fb3e0;--blue-bg:#25384f;--warn:#f0c463;--warn-bg:#46391b;--ok:#86d3a0;--ok-bg:#1f3d2c;color-scheme:dark}
 body.city .bar{box-shadow:inset 0 -4px 0 #e0583f}
 body.city .btn.primary{color:#fff}
-body.city .stampmark{background:none;mix-blend-mode:normal}
 body.city .pin{border-color:#1c2733}
 body.city .pin[aria-current]{background:#b3321f}
 body.city ::selection{background:#e0583f}
@@ -319,10 +327,10 @@ body.city .side{background:#e0583f;color:#fff}
 .stages li.done{color:var(--ink)}
 .stages li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
 .stages li.now{color:var(--ink);border-color:var(--blue);background:var(--blue-bg)}
-.stages li.now i{border-color:var(--blue);color:var(--blue);animation:pulse 1.2s ease-in-out infinite}
+.stages li.now i{border-color:var(--blue);color:var(--blue);animation:blink 1.2s ease-in-out infinite}
 .stages li.failed{color:var(--stamp-ink);border-color:var(--stamp);background:var(--stamp-bg)}
 .stages li.failed i{background:var(--stamp);border-color:var(--stamp);color:#fff}
-@keyframes pulse{50%{opacity:.35}}
+@keyframes blink{50%{opacity:.35}}
 @media (max-width:760px){.stages{grid-template-columns:1fr 1fr}}
 .say{font-size:1.02rem;margin:0 0 8px}
 .score{margin:0 0 8px}
@@ -339,3 +347,21 @@ body.city .side{background:#e0583f;color:#fff}
 .clause summary{cursor:pointer}
 .clause p{white-space:pre-line;max-height:16em;overflow:auto;margin-top:6px}
 .item.upd{background:var(--ok-bg);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:8px}
+
+/* next-step bar: one sentence, what Stamped did, one action */
+.nextbar{display:flex;align-items:center;gap:20px;padding:14px var(--gut);background:var(--sheet);border-bottom:1px solid var(--line-2);min-height:72px}
+.nextbar .nt{flex:1;min-width:0}
+.nextbar .nt b{display:block;font-size:1.06rem}
+.nextbar .nd{color:var(--mute);font-size:.86rem;margin-top:2px}
+.nextbar .btn{flex:none}
+.nextbar.idle .nt b{font-weight:400;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){
+  .nextbar.pulse{animation:pulse 600ms ease-out}
+  @keyframes pulse{0%{background:var(--blue-bg)}100%{background:var(--sheet)}}
+}
+.decision .head{margin-bottom:18px;padding-right:280px}
+.decision .tbl{margin-top:8px}
+.decision .when{margin:18px 0 0}
+.demo{margin:0 0 4px}
+.rule{margin:6px 0 0;font-size:.86rem}.rule summary{cursor:pointer;color:var(--mute)}
+.rule blockquote{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid currentColor;opacity:.9}.rule blockquote p{margin:0}
