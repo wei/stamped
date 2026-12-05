@@ -1,0 +1,65 @@
+# Seattle land use (-LU) round-one topics. The label definition: a comment raises a topic
+# when any keyword regex (case-insensitive) matches its subject, review type or text.
+# Drafted 2026-12-05 from training-period first-cycle letters only (permits older than the holdout).
+# Freeze before scoring; changing this file changes every label.
+topics:
+  - name: addressing
+    keywords: ['\baddress(es|ing)?\b(?! sign)', '\bSBC\b', 'designator']
+  - name: address sign easement
+    keywords: ['address sign']
+  - name: legal description
+    keywords: ['legal description', 'recording (no|number)', '\bKCR\b', '\bbearing']
+  - name: easements
+    keywords: ['easement', 'ingress', 'egress', 'access to the common amenity']
+  - name: related construction permit
+    keywords: ['related (construction )?(project|permit)', 'construction (permit|plans?) (is|are) not', '\d{7}-CN', 'building permit must be issued']
+  - name: approval waits on other reviews
+    keywords: ['(until|pending) (all )?other review', 'until all (other )?reviews', 'postpone the approval', 'outstanding reviews?', 'other review stop', 'pending completion']
+  - name: plan set completeness and labels
+    keywords: ['project number', 'permit number', 'plan set', 'update (all applicable )?dates?', 'reorder the pages', 'title (block|sheet)', 'legib']
+  - name: survey and lot dimensions
+    keywords: ['\bsurvey', 'lot dimension', 'dimension the distance', 'property lines?', 'lot lines?']
+  - name: existing structures remain or removed
+    keywords: ['existing (structure|building)s?', 'to remain', 'to be removed', 'demoli']
+  - name: unit lot subdivision notes
+    keywords: ['23\.24\.045', 'unit lot', 'separate sale', '\bULS\b']
+  - name: short plat and lot standards
+    keywords: ['short (plat|subdivision)', '23\.24\.0[2-4]', '23\.22', '23\.28', 'lot boundary', 'minimum lot (area|size)', 'lot size']
+  - name: setbacks and yards
+    keywords: ['setback', '\byards?\b', 'separation']
+  - name: building height and average grade
+    keywords: ['height', 'average grade', 'rooftop']
+  - name: floor area and lot coverage
+    keywords: ['\bFAR\b', 'floor area', 'lot coverage', 'gross floor']
+  - name: street-level and facade standards
+    keywords: ['street-level', 'street level', 'blank fa[cç]ade', 'transparency', 'modulation', 'facade', 'façade']
+  - name: amenity area
+    keywords: ['amenity area', 'common amenity', '23\.45\.522', '23\.47A\.024']
+  - name: landscaping and green factor
+    keywords: ['landscap', 'green factor', 'planting', 'screening']
+  - name: trees
+    keywords: ['\btrees?\b', 'arborist', 'urban forestry', 'tree protection', 'canopy']
+  - name: parking and vehicle access
+    keywords: ['parking', 'driveway', 'curb cut', 'sight triangle', '\bEV\b', 'garage', '23\.54\.030']
+  - name: bicycle parking
+    keywords: ['bicycle', '\bbike']
+  - name: solid waste
+    keywords: ['solid waste', 'trash', 'recycl', 'waste (storage|and recycling)', '23\.54\.040']
+  - name: streets, alleys and right-of-way
+    keywords: ['\balley', 'right[- ]of[- ]way', '\bROW\b', '\bSDOT\b', '\bSIP\b', 'street improvement', 'no-protest', '23\.53', 'traffic', 'trip (generation|distribution)', 'transportation management']
+  - name: drainage and sewer
+    keywords: ['drainage', 'storm', 'side sewer', 'sewer', '\bSS/SD\b', 'stormwater', 'downspout', 'point of discharge']
+  - name: geotechnical and steep slopes
+    keywords: ['geotech', 'steep slope', 'landslide', 'soils?\b', 'ECA GeoTech', 'liquefaction']
+  - name: environmentally critical areas
+    keywords: ['\bECA\b', 'environmentally critical', 'wetland', 'riparian', 'buffer', 'revegetation', 'non-?disturbance', 'floodplain', 'shoreline', '23\.60A?\b']
+  - name: City Light and utilities
+    keywords: ['city light', '\bSCL\b', 'electrical service', 'overhead', 'conductor', 'clearance', 'utility pole', 'telecommunication', '\bFCC\b', '23\.57']
+  - name: fire and building code separation
+    keywords: ['fire', 'SRC\b', 'R302', 'unprotected openings', 'code edition', 'ordinance']
+  - name: design review
+    keywords: ['design review', '\bEDG\b', 'departure', 'recommendation packet', 'design guideline', '\b(CS|PL|DC)\d\.[A-Z]']
+  - name: SEPA environmental review
+    keywords: ['\bSEPA\b', '25\.05', 'greenhouse', 'archaeolog', 'historic', 'landmark', 'public view', 'noise', 'environmental (checklist|assessment)']
+  - name: housing affordability (MHA)
+    keywords: ['\bMHA\b', 'mandatory housing', '23\.58[BC]', 'affordab', 'green building standard']
