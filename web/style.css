@@ -294,3 +294,18 @@ details.doc summary{cursor:pointer;font-weight:600}
 .side{margin-left:-14px;font-size:.84rem;font-weight:600;padding:3px 10px;border-radius:6px;white-space:nowrap}
 body.applicant .side{background:#8fb3e0;color:#0f161e}
 body.city .side{background:#e0583f;color:#fff}
+
+/* Rules page: Update rules panel (city admin) */
+.rulesform .top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.rulesform textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:8px;background:var(--sheet);color:var(--ink);resize:vertical;margin:4px 0 12px}
+.rulesform textarea:focus-visible{border-color:var(--blue)}
+.presets{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.runbox{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.steps{margin:8px 0 14px;padding-left:22px}
+.steps li{margin:2px 0}
+.steps li.running{font-weight:600}
+.steps li.failed{color:var(--stamp-ink)}
+.checks{list-style:none;margin:6px 0 12px;padding:0}
+.checks li{margin:4px 0;font-size:.92rem}
+.clause{border-left:3px solid var(--blue);padding-left:10px;color:var(--mute);font-size:.92rem}
+.item.upd{background:var(--ok-bg);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:8px}
