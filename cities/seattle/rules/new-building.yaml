@@ -6,106 +6,148 @@ topics:
   count: 35
   draft: Add the site survey to the plan set.
   source_permit: 3041261-LU
+  code: null
+  code_text: null
 - topic: addressing
   share: 0.805
   count: 33
   draft: 'Please update the address to: 1740 AIRPORT WAY S'
   source_permit: 3041333-LU
+  code: null
+  code_text: null
 - topic: parking and vehicle access
   share: 0.756
   count: 31
   draft: Please provide how many bicycle parking spaces are provided in this storage area.
   source_permit: 3040554-LU
+  code: null
+  code_text: null
 - topic: building height and average grade
   share: 0.732
   count: 30
   draft: Include height of elevator penthouse on all elevations.
   source_permit: 3040554-LU
+  code: null
+  code_text: null
 - topic: streets, alleys and right-of-way
   share: 0.732
   count: 30
   draft: Include Garfield and alley ROW information for clarity.
   source_permit: 3041610-LU
+  code: null
+  code_text: null
 - topic: survey and lot dimensions
   share: 0.707
   count: 29
   draft: Please provide a to-scale survey to confirm clearances.
   source_permit: 3040384-LU
+  code: null
+  code_text: null
 - topic: trees
   share: 0.707
   count: 29
   draft: Please upload a copy of the arborist report at correction response.
   source_permit: 3039625-LU
+  code: null
+  code_text: null
 - topic: floor area and lot coverage
   share: 0.683
   count: 28
   draft: Provide separate FAR and MHA diagrams for Levels 6 and 7
   source_permit: 3042325-LU
+  code: null
+  code_text: null
 - topic: landscaping and green factor
   share: 0.683
   count: 28
   draft: Please provide details on all elevations sheets of the color and material of the proposed screening.
   source_permit: 3042106-LU
+  code: null
+  code_text: null
 - topic: setbacks and yards
   share: 0.61
   count: 25
   draft: 'SMC 23.47A.014 (Setback Requirements): On the site plan, label the required setback.'
   source_permit: 3041725-LU
+  code: null
+  code_text: null
 - topic: solid waste
   share: 0.585
   count: 24
   draft: Please include commercial solid waste storage area requirements.
   source_permit: 3040554-LU
+  code: null
+  code_text: null
 - topic: street-level and facade standards
   share: 0.512
   count: 21
   draft: 'SMC 23.47A.008 (Street-Level Development Standards): Demonstrate compliance with SMC 23.47A.008.B.4.'
   source_permit: 3042325-LU
+  code: null
+  code_text: null
 - topic: environmentally critical areas
   share: 0.488
   count: 20
   draft: I will combine any shoreline review correction I may have with my separate land use review correction.
   source_permit: 3041541-LU
+  code: null
+  code_text: null
 - topic: geotechnical and steep slopes
   share: 0.488
   count: 20
   draft: SMC 25.09.335 D. Please show the area of known slide landslide areas on the site plan.
   source_permit: 3040054-LU
+  code: null
+  code_text: null
 - topic: bicycle parking
   share: 0.463
   count: 19
   draft: Please provide number of bike stalls provided in the bike room.
   source_permit: 3040425-LU
+  code: null
+  code_text: null
 - topic: housing affordability (MHA)
   share: 0.439
   count: 18
   draft: Please fully dimension areas B and F on levels 2-5.
   source_permit: 3040554-LU
+  code: null
+  code_text: null
 - topic: City Light and utilities
   share: 0.415
   count: 17
   draft: Please be sure that the ground mounted equipment is fully screened per 23.57.016.
   source_permit: 3042106-LU
+  code: null
+  code_text: null
 - topic: easements
   share: 0.39
   count: 16
   draft: On the site plan, indicate the extend of any easements for the Burke-Gilman Tail.
   source_permit: 3041959-LU
+  code: null
+  code_text: null
 - topic: design review
   share: 0.341
   count: 14
   draft: 'Clarify Code sections of Departures #5 and #6.'
   source_permit: 3041602-LU
+  code: null
+  code_text: null
 - topic: amenity area
   share: 0.317
   count: 13
   draft: Please fully dimension this leg of amenity area.
   source_permit: 3040554-LU
+  code: null
+  code_text: null
 - topic: existing structures remain or removed
   share: 0.293
   count: 12
   draft: Please show and clearly label tree protection fences on the demolition plan.
   source_permit: 3041642-LU
+  code: null
+  code_text: null
 - topic: legal description
   share: 0.293
   count: 12
@@ -113,29 +155,41 @@ topics:
     plans a conceptual foundation system, including subsurface drainage, underslab drainage, and depth
     to competent bearing soil. ments
   source_permit: 3041819-LU
+  code: null
+  code_text: null
 - topic: SEPA environmental review
   share: 0.244
   count: 10
   draft: Noise. Please describe any exterior loud bell or speaker system used on campus. (SMC 23.45.570.C.3.).
   source_permit: 3040863-LU
+  code: null
+  code_text: null
 - topic: drainage and sewer
   share: 0.22
   count: 9
   draft: SMC 25.09.080. (1) Please show how storm water be manged for this proposed development. (2) Please
     demonstrate how wall drain from the stabilization wall will be managed and discharged.
   source_permit: 3035998-LU
+  code: null
+  code_text: null
 - topic: short plat and lot standards
   share: 0.171
   count: 7
   draft: 'SMC 23.50A.100 (Floor area): Indicate that the FAR maximum is 2.75 for this zone, and calculate
     the total allowed floor area based upon the lot size.'
   source_permit: 3041959-LU
+  code: null
+  code_text: null
 - topic: approval waits on other reviews
   share: 0.122
   count: 5
   draft: Please note that I must postpone the approval of the zoning review until the shoreline review
     is approved.
   source_permit: 3041756-LU
+  code: null
+  code_text: null
 - topic: fire and building code separation
   share: 0.098
   count: 4
+  code: null
+  code_text: null

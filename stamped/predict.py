@@ -6,16 +6,22 @@ from stamped.city import kind_of, load_city, load_rules
 from stamped.marker import mark
 
 
+def ranked_topics(city, kind):
+    topics = load_rules(city, kind)["topics"]
+    names = {t["topic"] for t in topics}
+    # Top up a short kind list from _all, keeping each topic's rule metadata.
+    if len(topics) < 10:
+        topics = topics + [t for t in load_rules(city, "_all")["topics"] if t["topic"] not in names]
+    return topics[:10]
+
+
 def round_one(city):
     cfg, cache = load_city(city), {}
 
     def predict(row):
         kind = kind_of(cfg, row.get("description"))
         if kind not in cache:
-            topics = [t["topic"] for t in load_rules(city, kind)["topics"]]
-            # top up a short kind list from _all so every permit gets 10
-            topics += [t["topic"] for t in load_rules(city, "_all")["topics"] if t["topic"] not in topics]
-            cache[kind] = topics[:10]
+            cache[kind] = [t["topic"] for t in ranked_topics(city, kind)]
         return {"permit": row["permit"], "kind": kind, "topics": list(cache[kind])}
     return predict
 

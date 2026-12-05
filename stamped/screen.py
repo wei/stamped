@@ -4,9 +4,9 @@ import json
 import re
 import sys
 
-from stamped.city import ROOT, kind_of, load_city, load_rules, mask, train_dir
+from stamped.city import ROOT, kind_of, load_city, mask, train_dir
 from stamped.marker import load_cfg, mark, strip_header
-from stamped.predict import round_one
+from stamped.predict import ranked_topics
 
 ADDRESS = re.compile(r"\b\d{2,6}\s+(?:[NSEW]{1,2}\s+)?[\w ]+?\s(?:AVE|ST|WAY|PL|RD|DR|BLVD|CT|LN|TER|PKWY)\b(?:\s+[NSEW]{1,2}\b)?", re.I)
 
@@ -32,17 +32,17 @@ def main(argv=None):
         ap.error(f"permit {a.permit} not in the training snapshot")
     kind = kind_of(cfg, row.get("description"))
     m = ADDRESS.search(row.get("description") or "")
-    topics = {t["topic"]: t for t in load_rules(a.city, "_all")["topics"]}
-    topics |= {t["topic"]: t for t in load_rules(a.city, kind)["topics"]}
-    names = round_one(a.city)(row)["topics"]
+    topics = ranked_topics(a.city, kind)
+    names = {t["topic"] for t in topics}
     out = {"permit": a.permit, "kind": kind,
            "address": row.get("address") or (m.group(0) if m else f"{cfg['name']}")}
     if a.sheet_image:
         out["sheet_image"] = a.sheet_image
     if a.measured:
         out["measured"] = a.measured
-    out["drafts"] = [{"id": f"t{i}", "topic": n, "text": topics[n].get("draft", ""),
-                      "source_permit": topics[n].get("source_permit", "")} for i, n in enumerate(names, 1)]
+    out["drafts"] = [{"id": f"t{i}", "topic": t["topic"], "text": t.get("draft", ""),
+                      "source_permit": t.get("source_permit", ""),
+                      "code": t.get("code"), "code_text": t.get("code_text")} for i, t in enumerate(topics, 1)]
     notes = [mask(" ".join(c["text"].split())) for c in row.get("comments", []) if c.get("topic") in names]
     out["real_notes"] = list(dict.fromkeys(notes))
     p = ROOT / "web" / "data" / a.city / "round-one.json"

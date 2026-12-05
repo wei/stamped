@@ -8,61 +8,81 @@
    "id": "t1",
    "topic": "unit lot subdivision notes",
    "text": "SMC 23.24.045 (Unit lot subdivisions): Add note for SMC 23.24.045.F.",
-   "source_permit": "3042591-LU"
+   "source_permit": "3042591-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t2",
    "topic": "addressing",
    "text": "Please add the address sign in the easement.",
-   "source_permit": "3042219-LU"
+   "source_permit": "3042219-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t3",
    "topic": "approval waits on other reviews",
    "text": "Land Use review cannot be completed until all other reviews have been approved.",
-   "source_permit": "3041687-LU"
+   "source_permit": "3041687-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t4",
    "topic": "legal description",
    "text": "Please fill in the blank easement recording numbers on this sheet.",
-   "source_permit": "3041902-LU"
+   "source_permit": "3041902-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t5",
    "topic": "survey and lot dimensions",
    "text": "The proposed LBA must be signed and stamped by a Washington State licensed surveyor. See TIP 213B.",
-   "source_permit": "3042599-LU"
+   "source_permit": "3042599-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t6",
    "topic": "easements",
    "text": "Sheet 4: Please show a blanket utility easement.",
-   "source_permit": "3042528-LU"
+   "source_permit": "3042528-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t7",
    "topic": "related construction permit",
    "text": "Please note the related building permit number: 6953510-CN",
-   "source_permit": "3042078-LU"
+   "source_permit": "3042078-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t8",
    "topic": "short plat and lot standards",
    "text": "Show the location of the new curb cut.",
-   "source_permit": "3042591-LU"
+   "source_permit": "3042591-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t9",
    "topic": "plan set completeness and labels",
    "text": "Please add the permit number, 3041982-LU, to every page title.",
-   "source_permit": "3041982-LU"
+   "source_permit": "3041982-LU",
+   "code": null,
+   "code_text": null
   },
   {
    "id": "t10",
    "topic": "parking and vehicle access",
    "text": "Please show the proposed solid waste & parking areas on the plans.",
-   "source_permit": "3042462-LU"
+   "source_permit": "3042462-LU",
+   "code": null,
+   "code_text": null
   }
  ],
  "real_notes": [

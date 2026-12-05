@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 import stamped.city as city
-from stamped.build import main as build_main
+from stamped.build import load_builder, main as build_main
 from stamped.predict import main
 from stamped.screen import main as screen_main
 
@@ -32,6 +32,17 @@ def run(tmp_path, task, rows):
     i.write_text("".join(json.dumps(r) + "\n" for r in rows))
     main(["--city", "seattle", "--task", task, "--in", str(i), "--out", str(o)])
     return [json.loads(l) for l in o.read_text().splitlines()]
+
+
+def test_build_requires_catalog(cities, tmp_path):
+    src = tmp_path / "train"
+    shutil.copytree(FIX / "seattle", src)
+    (src / "code.jsonl").unlink()
+    out = tmp_path / "rules"
+    with pytest.raises(FileNotFoundError) as exc:
+        load_builder("seattle").build(src, out)
+    assert Path(exc.value.filename) == src / "code.jsonl"
+    assert not out.exists()
 
 
 def test_build_rules(cities):
@@ -65,3 +76,43 @@ def test_screen(cities, tmp_path):
     d = json.loads((tmp_path / "web" / "data" / "seattle" / "round-one.json").read_text())
     assert d["kind"] == "unit lot subdivision" and d["address"].endswith("Ave N") and d["measured"] == "names 69%"
     assert len(d["drafts"]) == 10 and all(x["text"] for x in d["drafts"])
+
+
+def test_clause_selection(cities, tmp_path):
+    # Enrich a copy of the same training snapshot; ranking and draft choice must not move.
+    src = tmp_path / "train"
+    shutil.copytree(FIX / "seattle", src)
+    a, b = "SMC 23.24.010", "SMC 23.24.020"
+    texts = {a: "  First line.\nSecond  line.  ", b: "Bicycle parking — minimum."}
+    (src / "code.jsonl").write_text("".join(json.dumps({"code": k, "text": v}) + "\n" for k, v in texts.items()))
+    path = src / "round-one.jsonl"
+    rows = list(map(json.loads, path.read_text().splitlines()))
+    # Two verbatim texts from Seattle short-plat training comments. Each spelling
+    # must count: either alone ties with a, which wins ties by identifier.
+    prefixed = "Please provide a sheet with the existing site conditions, as required by SMC 23.24.020"
+    bare = "Per 23.24.020., include location of sewer line and topographic contours."
+    comments = {"Lot dimensions": [a, prefixed, bare], "Parking": [b, a],
+                "Utilities": [a + ".Z", "Per 23.24.020.B, revise the plan."]}
+    for topic, refs in comments.items():
+        for i, ref in enumerate(refs):
+            field = "subject" if i == 0 else "text"
+            rows[0]["comments"].append({"topic": topic, "text": "See note.", field: ref})
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    rules = cities / "rules"
+    before = {p: yaml.safe_load(p.read_text()) for p in rules.glob("*.yaml")}
+    load_builder("seattle").build(src, rules)
+    for p, original in before.items():
+        doc = yaml.safe_load(p.read_text())
+        assert [(t["topic"], t["count"], t["share"]) for t in doc["topics"]] == [
+            (t["topic"], t["count"], t["share"]) for t in original["topics"]]
+        for t in doc["topics"]:
+            code = {"Lot dimensions": b, "Parking": a}.get(t["topic"]) if p.stem in {"_all", "unit-lot-subdivision"} else None
+            assert (t["code"], t["code_text"]) == (code, texts.get(code))
+
+    screen_main(["--city", "seattle", "--permit", rows[0]["permit"]])
+    drafts = json.loads((tmp_path / "web/data/seattle/round-one.json").read_text())["drafts"]
+    assert [d["topic"] for d in drafts] == [t["topic"] for t in before[rules / "unit-lot-subdivision.yaml"]["topics"][:10]]
+    for d in drafts:
+        code = {"Lot dimensions": b, "Parking": a}.get(d["topic"])
+        assert (d["code"], d["code_text"]) == (code, texts.get(code))

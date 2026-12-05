@@ -35,6 +35,7 @@ const loadCase = () => cache.__case ??= Promise.all([load(`case-${PERMIT}`), loa
   });
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const caseMeta = d => [d.address.replace(`, ${cityName}`, ''), d.zone && `Zone ${d.zone}`, d.scope].filter(Boolean).join(' · ');
+const clause = x => x.code == null ? null : h('p', { class: 'clause' }, h('b', {}, x.code), ' — ', x.code_text);
 const refs = x => [x.topic, `Sheet ${x.sheet}`, ...(x.refs || [])].join(' · ');
 const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const kb = n => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
@@ -516,7 +517,7 @@ async function permit() {
       h('h1', {}, row.kind), h('p', { class: 'meta' }, row.address))),
     h('section', { class: 'card' }, drafts
       ? [h('h2', {}, 'Draft corrections'), h('p', { class: 'lead' }, `Drafted from what ${cityName} reviewers asked on past ${r.kind}s.`),
-        h('ul', { class: 'rows' }, drafts.map(x => h('li', { class: 'item' }, h('h3', {}, cap(x.topic)), h('p', {}, x.text), h('p', { class: 'refs' }, `From ${x.source_permit}`))))]
+        h('ul', { class: 'rows' }, drafts.map(x => h('li', { class: 'item' }, h('h3', {}, cap(x.topic)), h('p', {}, x.text), clause(x), h('p', { class: 'refs' }, `From ${x.source_permit}`))))]
       : h('p', { class: 'empty' }, 'No plan set on file yet. Drafts appear when the applicant submits.')),
     h('p', { class: 'next' }, h('a', { href: '#queue' }, 'Back to the queue'))];
 }
@@ -878,7 +879,7 @@ async function rules() {
     h('ul', { class: 'rows' }, shown.map(x => h('li', { class: `item${changed(x) ? ' upd' : ''}` },
       h('div', { class: 'top' }, h('h3', {}, cap(x.topic)), changed(x) ? h('span', { class: 'tag ok' }, 'Changed') : null),
       h('p', {}, x.text),
-      x.code ? h('details', { class: 'clause' }, h('summary', {}, 'Rule: ', h('b', {}, x.code)), x.code_text ? h('p', {}, x.code_text) : null) : null,
+      clause(x),
       h('p', { class: 'refs' }, `From ${x.source_permit}`)))));
 
   return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Rules'), h('p', { class: 'meta' }, `What Stamped suggests to ${cityName} reviewers, and how to change it.`))),
