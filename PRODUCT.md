@@ -38,20 +38,19 @@ at recording size while still working as a real portal.
 
 ## Capabilities and Constraints
 
-- Static app: hash routes, JSON in `web/data/`, nothing sent anywhere. Drafts
-  and approvals are demo-only and must say so.
+- Static app: hash routes, JSON in `web/data/`, nothing sent anywhere. Case state
+  lives in the browser (localStorage), one live case, with a reset.
 - Emails and phone numbers are masked in every rendered string.
 - Screen JSON shape is fixed in `CONTRACTS.md` on master.
 - The factory edits this app later; keep the code plain HTML/CSS/JS.
 
 ## Evidence on Hand
 
-- `web/data/round-one.json`: permit 3040123-LU (sample), six draft topics with
-  source permits, reviewers' real notes, measured score (69% of reviewer topics
-  vs 59% for one list for every permit, 100 held-out permits).
-- `web/data/fix-check.json`: 7004518-CN tree review (sample), four corrections
-  with replies and marks, usual second-letter rate 46%, clean-reply error rate
-  about 1 in 6.
+- `web/data/seattle/case-3043024-LU.json`: the live case. Real plan sheets, seven
+  draft corrections, and the applicant's real cycle 1 replies with the marks
+  `stamped/marker.py` gave them.
+- Scores and gate receipts live in the factory (`receipts/` on master), not in
+  the app.
 - No logos, testimonials, customers or pricing. Do not invent them.
 
 ## Product Principles
@@ -60,7 +59,7 @@ at recording size while still working as a real portal.
    unless the city opts in.
 2. Show the source. Every suggestion points to the past permit or real note it
    came from.
-3. Honest numbers. Show measured rates and their limits; mark sample data.
+3. No reporting in the portal. It is a tool for the case at hand; scores stay in the factory.
 4. One idea per screen, plain sentences.
 
 ## Accessibility & Inclusion
