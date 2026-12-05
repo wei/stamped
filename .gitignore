@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# stamped
+.worktrees/
+node_modules/
+.env
+*.db
+*.duckdb
+.mastra/
+.venv/
