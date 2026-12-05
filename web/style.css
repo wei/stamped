@@ -152,7 +152,6 @@ h3{font-size:1.06rem;font-weight:600;line-height:1.35;margin:0 0 4px;text-wrap:b
   html{font-size:16px}
   .bar{gap:12px 20px;padding-top:6px;padding-bottom:10px}
   .bar nav{order:3;flex-basis:100%}
-  .who #persona{display:none}
   .card{padding:20px}
   h1{font-size:2.1rem}
 }
@@ -277,7 +276,6 @@ details.doc summary{cursor:pointer;font-weight:600}
 .compose .actions{justify-content:flex-end}
 .bar nav{gap:22px}
 .bar nav a{white-space:nowrap}
-@media (max-width:1100px){.who #persona{display:none}}
 .planset{margin-bottom:0}
 .planset .actions{margin-top:12px;align-items:center}
 .planset label.btn{cursor:pointer}
@@ -293,3 +291,6 @@ details.doc summary{cursor:pointer;font-weight:600}
 .casetabs a:hover{color:var(--ink)}
 .casetabs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .versions li{align-items:center}
+.side{margin-left:-14px;font-size:.84rem;font-weight:600;padding:3px 10px;border-radius:6px;white-space:nowrap}
+body.applicant .side{background:#8fb3e0;color:#0f161e}
+body.city .side{background:#e0583f;color:#fff}

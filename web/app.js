@@ -458,8 +458,8 @@ async function timeline() {
 
 // ---------- shell ----------
 const ROLES = {
-  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits']] },
-  city: { home: 'queue', persona: `Land use planner, ${cityName}`, nav: [['queue', 'Review queue']] },
+  applicant: { home: 'permits', persona: 'Applicant', nav: [['permits', 'My permits']] },
+  city: { home: 'queue', persona: `City of ${cityName} reviewer`, nav: [['queue', 'Review queue']] },
 };
 const routes = {
   permits: ['applicant', permits], precheck: ['applicant', precheck], letter: ['applicant', letter], decision: ['applicant', decision],
