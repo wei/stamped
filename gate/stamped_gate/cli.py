@@ -57,8 +57,12 @@ def predict_cmd(worktree, task, inp, out):
 
 def run_predict(worktree, task, inp):
     out = Path(tempfile.mkdtemp()) / f"{task}.jsonl"
+    # copy inputs out of the holdout dir so predict never learns where labels.jsonl lives
+    src = out.parent / "inputs.jsonl"
+    src.write_bytes(Path(inp).read_bytes())
+    env = {k: v for k, v in os.environ.items() if k != "STAMPED_HOLDOUT"}
     try:
-        r = subprocess.run(predict_cmd(worktree, task, inp, out), capture_output=True, text=True, timeout=TIMEOUT)
+        r = subprocess.run(predict_cmd(worktree, task, src, out), capture_output=True, text=True, timeout=TIMEOUT, env=env)
     except subprocess.TimeoutExpired:
         raise PredictError(f"predict timed out after {TIMEOUT}s")
     if r.returncode != 0 or not out.exists():
@@ -90,6 +94,8 @@ def r1_score(preds, labels, train):
     base = {t for t, _ in Counter(t for r in train for t in r["topics"]).most_common(10)}
     pred = {p["permit"]: set(p["topics"][:10]) for p in preds}
     diffs = np.array([(len(pred.get(k, set()) & v) - len(base & v)) / len(v) for k, v in true.items() if v])
+    if not len(diffs):
+        raise GateBroken("R1: no labelled permits")
     means = np.random.default_rng(0).choice(diffs, (2000, len(diffs))).mean(axis=1)
     lo, hi = np.percentile(means, [2.5, 97.5])
     return {"pass": bool(lo > 0), "summary": f"model beats one list by {diffs.mean():+.1%} (95% CI {lo:+.1%} to {hi:+.1%}, n={len(diffs)})",
@@ -161,6 +167,15 @@ def selftest(holdout=None):
     fake = [{"permit": l["permit"], "topics": rng.sample(vocab, min(10, len(vocab)))} for l in lab]
     if r1_score(fake, lab, train)["pass"]:
         failures.append("R1 passed on random topics")
+    # and a scorer that always fails is broken too: oracle answers must pass
+    fl = {(l["permit"], l["discipline"]): set(l["repeated_item_ids"]) for l in fix_lab}
+    orc = [{"permit": r["permit"], "discipline": r["discipline"],
+            "marks": [{"id": i["id"], "status": "missing" if i["id"] in fl.get((r["permit"], r["discipline"]), set()) else "answered"} for i in r["items"]]}
+           for r in fix_in]
+    if not a4_score(orc, fix_lab)["pass"]:
+        failures.append("A4 failed on oracle marks")
+    if not r1_score([{"permit": l["permit"], "topics": l["topics"][:10]} for l in lab], lab, train)["pass"]:
+        failures.append("R1 failed on oracle topics")
     return failures
 
 
@@ -175,7 +190,10 @@ def chk_S0(c):
 
 
 def stub(cid):
-    return lambda c: {"pass": False, "summary": "TODO: written by Wei", "metrics": {}}
+    # an unwritten check breaks the gate (exit 2) instead of burning agent tries
+    def f(c):
+        raise GateBroken(f"{cid} not implemented yet (written by Wei)")
+    return f
 
 
 CHECKS = {"A1": chk_A1, "A2": stub("A2"), "A3": stub("A3"), "A4": chk_A4, "P1": stub("P1"), "R1": chk_R1, "R2": stub("R2"), "S0": chk_S0, "S1": chk_S1}
@@ -214,7 +232,7 @@ def cmd_run(a):
                "at": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")}
     text = json.dumps(receipt, indent=2)
     (rdir / f"{a.job}-{n}.json").write_text(text + "\n")
-    print(text)
+    print(json.dumps(receipt))  # one line: the factory runner parses the last stdout line
     return 0 if receipt["pass"] else 1
 
 

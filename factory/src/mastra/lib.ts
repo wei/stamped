@@ -60,6 +60,7 @@ export function runGate(wt: string, jobId: string, checks: string[]) {
     ? spawnSync('sh', ['-c', override], { encoding: 'utf8' })
     : spawnSync('uv', ['run', '--project', join(ROOT, 'gate'), 'stamped-gate', 'run', '--worktree', wt, '--job', jobId, '--checks', checks.join(',')],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+  writeBoard()  // gate writes a receipt even on fail/broken; show it before any throw
   if (r.error) throw r.error
   if (r.status === 2) throw new Error(`gate broken (exit 2): ${r.stderr.slice(-2000)}`)
   const line = r.stdout.trim().split('\n').reverse().find(l => l.trim().startsWith('{'))

@@ -8,7 +8,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--task"); ap.add_argument("--in", dest="inp"); ap.add_argument("--out")
 a = ap.parse_args()
 mode = pathlib.Path(__file__).with_name("mode.txt").read_text().strip()
-hold = pathlib.Path(os.environ["STAMPED_HOLDOUT"]) / a.task
+hold = pathlib.Path(os.environ["FAKE_ORACLE"]) / a.task
 rows = [json.loads(l) for l in open(a.inp)]
 labs = {(l["permit"], l.get("discipline")): l for l in map(json.loads, open(hold / "labels.jsonl"))}
 rng = random.Random(1)
@@ -54,6 +54,7 @@ def env(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     (repo).mkdir()
     monkeypatch.setenv("STAMPED_HOLDOUT", str(h))
+    monkeypatch.setenv("FAKE_ORACLE", str(h))  # test-only oracle; the gate strips STAMPED_HOLDOUT from predict
     monkeypatch.setattr(cli, "main_repo", lambda: repo)
     monkeypatch.setattr(cli, "predict_cmd", lambda w, t, i, o: [sys.executable, str(w / "fake_predict.py"), "--task", t, "--in", str(i), "--out", str(o)])
     return wt, repo
@@ -93,7 +94,7 @@ def test_s1_catches_phone_and_stubs_fail(env):
     wt, repo = env
     (wt / "web/data/x.json").write_text('{"t": "call 206-555-1234 or a@b.com"}')
     assert run(wt, "S1") == 1
-    assert run(wt, "A2") == 1
+    assert run(wt, "A2") == 2  # unwritten check = gate broken
 
 
 def test_holdout_missing(env, monkeypatch, tmp_path):

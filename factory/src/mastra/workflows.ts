@@ -38,7 +38,7 @@ const coverage = createStep({
 const openJob = createStep({
   id: 'open-improve-job', description: 'code: write a new improve job file', inputSchema: Scored, outputSchema: z.object({ jobId: z.string() }),
   execute: async ({ inputData }) => {
-    const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}`
+    const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}-${Date.now().toString(36)}`
     writeJob({ id, kind: 'improve', title: `fix ${inputData.failing.join(', ')} on ${inputData.quarter}`,
       input: `Replay of ${inputData.quarter} fails checks ${inputData.failing.join(', ')} for "${base.title}". Fix the app so they pass.`,
       checks: base.checks, failing_cases: inputData.failing, status: 'queued', tries: 0, max_tries: 3 })

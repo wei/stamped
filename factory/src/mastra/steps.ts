@@ -106,6 +106,8 @@ const mergeOrReject = step('merge-or-reject', 'code: merge or reject (ledger, jo
   if (s.issues[0]?.startsWith('guard:')) return finish(s, job, false, ['guard FAIL', s.issues[0], `rejected, branch ${s.branch}`])
   if (!s.passed) return finish(s, job, false, ['gate FAIL', `receipt ${s.receipt}`, `rejected, branch ${s.branch}`])
   const appWt = appWorktree()
+  // only merge what the gate scored: the job branch must already contain the current app tip
+  try { git(appWt, 'merge-base', '--is-ancestor', APP, s.branch) } catch { return finish(s, job, false, ['gate PASS', `receipt ${s.receipt}`, `rejected, ${APP} moved since branch; retry`]) }
   git(appWt, '-c', 'commit.gpgsign=false', 'merge', '--no-ff', s.branch, '-m', `merge ${s.branch} (gate PASS)`)
   return finish(s, job, true, ['gate PASS', `receipt ${s.receipt}`, `merged ${git(appWt, 'rev-parse', '--short', 'HEAD')}`])
 })
