@@ -566,7 +566,7 @@ async function rules() {
       h('ul', { class: 'rows' }, (r.drafts || []).map(x => h('li', { class: `item${changed(x) ? ' upd' : ''}` },
         h('div', { class: 'top' }, h('h3', {}, cap(x.topic)), changed(x) ? h('span', { class: 'tag ok' }, 'Updated by the factory') : null),
         h('p', {}, x.text),
-        x.code ? h('p', { class: 'clause' }, h('b', {}, x.code), x.code_text ? ` ${x.code_text}` : '') : null,
+        x.code ? h('details', { class: 'clause' }, h('summary', {}, h('b', {}, x.code), ' · the rule'), x.code_text ? h('p', {}, x.code_text) : null) : null,
         h('p', { class: 'refs' }, `From ${x.source_permit}`)))))];
 }
 

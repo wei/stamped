@@ -307,5 +307,7 @@ body.city .side{background:#e0583f;color:#fff}
 .steps li.failed{color:var(--stamp-ink)}
 .checks{list-style:none;margin:6px 0 12px;padding:0}
 .checks li{margin:4px 0;font-size:.92rem}
-.clause{border-left:3px solid var(--blue);padding-left:10px;color:var(--mute);font-size:.92rem}
+.clause{border-left:3px solid var(--blue);padding-left:10px;color:var(--mute);font-size:.92rem;margin:4px 0 8px}
+.clause summary{cursor:pointer}
+.clause p{white-space:pre-line;max-height:16em;overflow:auto;margin-top:6px}
 .item.upd{background:var(--ok-bg);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:8px}
