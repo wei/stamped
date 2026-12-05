@@ -25,7 +25,14 @@ const PERMIT = '3043024-LU';
 const ROLE = new URLSearchParams(location.search).get('role') === 'city' ? 'city' : 'applicant';
 const OTHER = ROLE === 'city' ? 'applicant' : 'city';
 document.body.classList.add(ROLE);
-const loadCase = () => load(`case-${PERMIT}`);
+// A case item names its lint rule by id (x.rule); the rule itself, with its check and the past
+// comments it was learned from, is in data/<city>/lint.json (made by labels lint-export on master).
+const loadCase = () => cache.__case ??= Promise.all([load(`case-${PERMIT}`), load('lint').catch(() => ({ rules: [] }))])
+  .then(([d, l]) => {
+    const by = Object.fromEntries(l.rules.map(r => [r.id, r]));
+    for (const x of d.drafts) { const r = by[x.rule]; if (!r) continue; x.lint = r; if (r.check) x.check = r.check; else delete x.check; }
+    return d;
+  });
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const caseMeta = d => [d.address.replace(`, ${cityName}`, ''), d.zone && `Zone ${d.zone}`, d.scope].filter(Boolean).join(' · ');
 const refs = x => [x.topic, `Sheet ${x.sheet}`, ...(x.refs || [])].join(' · ');
@@ -108,11 +115,11 @@ const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf',
   busy = false; route();
 } });
 // Where the check comes from: the lint rule and the past city comments it was written from (labels/lint).
-const ruleLine = x => !x.rule ? null : h('details', { class: 'rule' },
-  h('summary', {}, `Rule ${x.rule.id} · learned from ${x.rule.sources.length} past comment${x.rule.sources.length === 1 ? '' : 's'}`),
-  ...x.rule.sources.map(s => h('blockquote', {}, h('p', {}, `"${s.quote.length > 220 ? s.quote.slice(0, 218) + '…' : s.quote}"`),
+const ruleLine = x => !x.lint ? null : h('details', { class: 'rule' },
+  h('summary', {}, `Rule ${x.lint.id} · learned from ${x.lint.sources.length} past comment${x.lint.sources.length === 1 ? '' : 's'}`),
+  ...x.lint.sources.map(s => h('blockquote', {}, h('p', {}, `"${s.quote.length > 220 ? s.quote.slice(0, 218) + '…' : s.quote}"`),
     h('p', { class: 'refs' }, `${s.permit} · cycle ${s.cycle} · ${s.discipline} · page ${s.sheet_page ?? '–'} · `, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'letter')))),
-  x.rule.code ? h('p', { class: 'refs' }, x.rule.code_url ? h('a', { href: x.rule.code_url, target: '_blank', rel: 'noopener' }, x.rule.code) : x.rule.code) : null);
+  x.lint.code ? h('p', { class: 'refs' }, x.lint.code_url ? h('a', { href: x.lint.code_url, target: '_blank', rel: 'noopener' }, x.lint.code) : x.lint.code) : null);
 const CHK = { pass: ['answered', 'On the plan set'], fix: ['missing', 'Not on the plan set'], eye: ['changed', 'Check the drawing by eye'] };
 const checkLine = (x, r) => {
   if (!r) return null;

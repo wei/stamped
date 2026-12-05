@@ -88,29 +88,7 @@
         33.4,
         55.9
       ],
-      "rule": {
-        "id": "sea.addressing.assigned-address-per-parcel",
-        "code": null,
-        "code_url": null,
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 1,
-            "discipline": "Addressing",
-            "sheet_page": 4,
-            "quote": "Please ADD the assigned address for each parcel as noted on this sheet.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11909032"
-          },
-          {
-            "permit": "3043026-LU",
-            "cycle": 1,
-            "discipline": "Addressing",
-            "sheet_page": 4,
-            "quote": "PLEASE ADD the assigned addresses to the survey:",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11922929"
-          }
-        ]
-      }
+      "rule": "sea.addressing.assigned-address-per-parcel"
     },
     {
       "id": "2",
@@ -126,33 +104,7 @@
         85.2,
         28.5
       ],
-      "check": {
-        "find": "(?:EASEMENT.{0,60}ADDRESS SIGN)|(?:ADDRESS SIGN.{0,40}EASEMENT)",
-        "what": "address sign easement for a lot without street frontage"
-      },
-      "rule": {
-        "id": "sea.addressing.address-sign-easement",
-        "code": null,
-        "code_url": null,
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 1,
-            "discipline": "Addressing",
-            "sheet_page": 5,
-            "quote": "You are proposing a lot configuration that will not abut the street from which the lot will be addressed. Please provide an easement or covenant on the lot abutting the street (Parcel A) near the pedestrian easement to allow for the proper posting of an address sign for the benefit of Parcel B which does not have street frontage. (2015 Seattle Building Code Sec 501.2). Also, show address sign area with the corresponding dimensions and the corresponding legal description.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11909032"
-          },
-          {
-            "permit": "3043026-LU",
-            "cycle": 1,
-            "discipline": "Zoning",
-            "sheet_page": 1,
-            "quote": "Please include an address sign easement on the plat.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11932765"
-          }
-        ]
-      }
+      "rule": "sea.addressing.address-sign-easement"
     },
     {
       "id": "3",
@@ -166,41 +118,7 @@
         42.0,
         53.5
       ],
-      "rule": {
-        "id": "sea.citylight.survey-shows-electrical",
-        "code": null,
-        "code_url": null,
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 1,
-            "discipline": "City Light",
-            "sheet_page": 3,
-            "quote": "The electrical service to the existing building (to remain) is not shown on survey. Survey and show the service for further review.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11843731"
-          },
-          {
-            "permit": "3041357-LU",
-            "cycle": 1,
-            "discipline": "City Light",
-            "sheet_page": 12,
-            "quote": "Show both High Voltage Lines along the alley on the survey. Need High Voltage Line locations & elevations to confirm 14' radial clearance from the building.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10538607"
-          },
-          {
-            "permit": "3041357-LU",
-            "cycle": 2,
-            "discipline": "City Light",
-            "sheet_page": 15,
-            "quote": "Correction: Survey requires locations and elevations of HVL to confirm clearance.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11370137"
-          }
-        ]
-      },
-      "check": {
-        "find": "(?:OVERHEAD)|(?:SERVICE DROP)|(?:POWER ?LINE)|(?:POWER POLE)|(?:ELECTRICAL SERVICE)|(?:\\bSCL\\b)|(?:CITY LIGHT)|(?:HIGH VOLTAGE)|(?:\\bHVL\\b)",
-        "what": "survey shows existing electrical service and lines"
-      }
+      "rule": "sea.citylight.survey-shows-electrical"
     },
     {
       "id": "4",
@@ -233,25 +151,7 @@
         52,
         5
       ],
-      "check": {
-        "find": "(?:WILL NOT REDUCE THE REQUIREMENTS OF THE SEATTLE STORMWATER CODE)",
-        "what": "typical drainage condition 1 note on the first sheet"
-      },
-      "rule": {
-        "id": "sea.drainage.typical-drainage-condition-1",
-        "code": "SMC 22.807.020",
-        "code_url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT22BUCOCO_SUBTITLE_VIIISTCO_CH22.807DRCOREAPRE_22.807.020DRCOREAPRE",
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 1,
-            "discipline": "Drainage",
-            "sheet_page": 5,
-            "quote": "In lieu of requiring a drainage plan and report for this MUP application (SMC 22.807.020A.1.b,) review of those items may be deferred until Building Permit review. Please add Typical Drainage Condition #1 from Appendix B, Section B-1.1.4 of the Seattle Stormwater Manual to the first sheet of the MUP application plan set: \" The subdivision of the property will not reduce the requirements of the Seattle Stormwater Code and the Seattle Side Sewer Code. The proposed parcels within this [Subdivision/Short Plat] will meet the standards required by the higher area threshold of the entire property being subdivided rather than the standards required for each of the proposed parcels individually.\"",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11924921"
-          }
-        ]
-      }
+      "rule": "sea.drainage.typical-drainage-condition-1"
     },
     {
       "id": "6",
@@ -265,25 +165,7 @@
         37.6,
         64.8
       ],
-      "check": {
-        "find": "(?:(SIDE SEWER|SERVICE DRAIN|SS/SD|UTILITY|SEWER).{0,20}EASEMENT)|(?:EASEMENT.{0,40}(SIDE SEWER|SERVICE DRAIN|UTILIT))",
-        "what": "side sewer / service drain easement for the rear parcel"
-      },
-      "rule": {
-        "id": "sea.drainage.side-sewer-easement",
-        "code": null,
-        "code_url": null,
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 1,
-            "discipline": "Drainage",
-            "sheet_page": 5,
-            "quote": "Please indicate on the map a side sewer/service drain easement across Parcel A for benefit of Parcel B, in order to have adequacy.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11924921"
-          }
-        ]
-      }
+      "rule": "sea.drainage.side-sewer-easement"
     },
     {
       "id": "7",
@@ -300,21 +182,7 @@
         39.7
       ],
       "late": "Seattle raised this in cycle 3, eight months after the application.",
-      "rule": {
-        "id": "sea.zoning.pedestrian-access-easement-width",
-        "code": "SMC 23.53.025",
-        "code_url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.53RESTALEA_23.53.025ACEAST",
-        "sources": [
-          {
-            "permit": "3043024-LU",
-            "cycle": 3,
-            "discipline": "Zoning",
-            "sheet_page": 6,
-            "quote": "Pedestrian Access Easement. Please refer to sheet 6 of 7, every short subdivision shall include adequate provision for pedestrian access and circulation easements, and where an easement providing pedestrian access to a street from the lot is required,the easement width shall be a minimum of 5 feet, Per SMC 23.53.025.F.1. Please show the 5 feet access easement on the short plat and revise and update the plan set as needed.",
-            "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=12600880"
-          }
-        ]
-      }
+      "rule": "sea.zoning.pedestrian-access-easement-width"
     }
   ],
   "replies": {
