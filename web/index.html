@@ -1,16 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stamped</title><link rel="stylesheet" href="style.css"></head>
+<title>Stamped</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f161e}
+  body{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  iframe{border:0;width:100%;height:100%;display:block}
+  @media (max-width:980px){body{grid-template-columns:1fr;height:auto}iframe{height:100vh}}
+</style></head>
 <body>
-<header class="bar">
-  <span class="mark">Stamped</span>
-  <span class="case" id="case"></span>
-  <button type="button" id="reset" class="tourlink">Start over</button>
-</header>
-<ol class="strip" id="strip" aria-label="Steps of this permit"></ol>
-<main class="panes">
-  <section class="pane" id="applicant" aria-labelledby="ph-a"></section>
-  <section class="pane" id="city" aria-labelledby="ph-c"></section>
-</main>
-<script src="app.js"></script>
+<!-- Two independent apps, applicant and city, side by side. They share one case through localStorage. -->
+<iframe src="app.html?role=applicant" title="Stamped for applicants"></iframe>
+<iframe src="app.html?role=city" title="Stamped for the city"></iframe>
 </body></html>
