@@ -202,8 +202,8 @@ h3{font-size:1.06rem;font-weight:600;line-height:1.35;margin:0 0 4px;text-wrap:b
 .reply textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:8px;background:#fff;resize:vertical;margin-top:2px}
 .reply textarea:focus-visible{border-color:var(--blue)}
 .m-changed{color:var(--blue)}
-.ev.next i{border-style:dashed;background:var(--sheet)}
-.ev.next .lab{color:var(--mute)} .ev.next .lab b{color:var(--mute)}
+.ev.is-next i{border-style:dashed;background:var(--sheet)}
+.ev.is-next .lab{color:var(--mute)} .ev.is-next .lab b{color:var(--mute)}
 
 
 /* Two apps, two modes: the applicant on paper, the city at the reviewer's desk (ink). */

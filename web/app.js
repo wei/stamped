@@ -662,7 +662,7 @@ async function timeline() {
     h('section', { class: 'card tl', 'aria-label': 'Timeline' },
       h('div', { class: 'lanes' }, h('span', {}, 'City'), h('span', {}, 'Applicant')),
       h('div', { class: 'track' }, h('div', { class: 'axis' }),
-        all.map((e, i) => h('div', { class: `ev ${e.who}${e.next ? ' next' : ''}`, style: `left:${x(i)}` },
+        all.map((e, i) => h('div', { class: `ev ${e.who}${e.next ? ' is-next' : ''}`, style: `left:${x(i)}` },
           h('i', { 'aria-hidden': 'true' }),
           h('div', { class: 'lab' }, h('b', {}, e.title), h('span', { class: 'mono' }, e.at ? when(e.at) : 'Next'), e.note && !e.next ? h('span', {}, e.note) : null))))),
     ev.length ? null : h('p', { class: 'meta', style: 'margin-top:16px' }, 'Nothing has happened on this permit yet.')];
