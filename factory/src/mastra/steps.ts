@@ -51,13 +51,21 @@ function cityBrief(s: S, job: ReturnType<typeof readJob>) {
   return t
 }
 
+// GLM sometimes answers with text the JSON parser can't use (it once took "{version}" from a diff); try twice, then fall back.
+async function askJson<T>(agent: any, prompt: string, schema: z.ZodType<T>): Promise<T | null> {
+  for (let i = 0; i < 2; i++) {
+    try { return (await agent.generate(prompt, { ...GEN, structuredOutput: { schema, jsonPromptInjection: true } })).object as T }
+    catch (e) { console.warn(`[factory] ${agent.name}: unusable JSON (try ${i + 1}): ${(e as Error).message.slice(0, 200)}`) }
+  }
+  return null
+}
+
 const plan = step('agent-writes-spec', 'agent: plan (job -> short spec + file list)', async ({ inputData, mastra }) => {
   const job = readJob(inputData.jobId)
-  const res = await mastra.getAgent('planner').generate(
+  const res = await askJson(mastra.getAgent('planner'),
     `Job: ${JSON.stringify(job)}\n${inputData.note ? `Human note: ${inputData.note}\n` : ''}${cityBrief(inputData, job)}Files in worktree:\n${git(inputData.wt, 'ls-files').slice(0, 20000)}`,
-    { ...GEN, structuredOutput: { schema: z.object({ spec: z.string(), files: z.array(z.string()) }), jsonPromptInjection: true } },
-  )
-  return { ...inputData, spec: res.object.spec, files: res.object.files }
+    z.object({ spec: z.string(), files: z.array(z.string()) }))
+  return { ...inputData, spec: res?.spec ?? job.input, files: res?.files ?? [] }
 })
 
 const build = step('agent-writes-code', 'agent: build (implementer writes code with worktree tools)', async ({ inputData, mastra }) => {
@@ -75,11 +83,8 @@ export const review = step('agent-reviews-diff', 'agent: review (reads diff, ret
   if (inputData.approve) return inputData // already approved: the dountil body runs once regardless
   const diff = diffOf(inputData.wt)
   if (!diff) return { ...inputData, approve: false, issues: ['diff is empty: nothing was written'] }
-  const res = await mastra.getAgent('reviewer').generate(
-    `Spec:\n${inputData.spec}\n\nDiff:\n${diff}`,
-    { ...GEN, structuredOutput: { schema: Review, jsonPromptInjection: true } },
-  )
-  return { ...inputData, approve: res.object.approve, issues: res.object.issues }
+  const res = await askJson(mastra.getAgent('reviewer'), `Spec:\n${inputData.spec}\n\nDiff:\n${diff}`, Review)
+  return { ...inputData, approve: res?.approve ?? false, issues: res?.issues ?? ['reviewer reply was unusable twice; not approved, the gate decides'] }
 })
 
 const fix = step('agent-fixes-review-issues', 'agent: fix (fixer addresses review issues)', async ({ inputData, mastra }) => {
