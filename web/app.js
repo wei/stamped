@@ -23,6 +23,8 @@ const load = n => cache[n] ??= fetch(`data/${city}/${n}.json`)
 const param = k => new URLSearchParams(location.hash.split('?')[1] || '').get(k);
 const loadCase = () => param('p') ? load(`case-${param('p')}`) : load('round-one');
 const pct = x => Math.round(x * 100) + '%';
+// Every measured number links to the gate receipt that holds it (public repo, master).
+const receipt = id => h('a', { class: 'receipt', href: `https://github.com/wei/stamped/blob/master/receipts/${id}.json`, target: '_blank', rel: 'noopener' }, `Receipt ${id}`);
 // Curated drafts carry title/sheet/refs; factory drafts only topic, text, source_permit.
 const titleOf = x => x.title || cap(x.topic);
 const where = x => x.sheet ? [`Sheet ${x.sheet}`, ...(x.refs || [])] : [`From ${x.source_permit}`];
@@ -84,7 +86,7 @@ async function precheck() {
           h('h3', {}, titleOf(x)), h('p', {}, x.text),
           h('p', { class: 'refs' }, where(x).join(' · ')),
           x.late ? h('p', { class: 'late' }, x.late) : null))),
-        h('p', { class: 'foot' }, d.history || d.measured)))];
+        h('p', { class: 'foot' }, d.timeline ? h('a', { href: `#history?p=${d.permit}` }, d.history) : d.history, ' ', d.measured, d.measured ? [' ', receipt('seattle-round-one-2')] : null)))];
 }
 
 async function permits() {
@@ -108,11 +110,12 @@ async function fixCheck(role) {
   const said = h('p', { class: 'status', role: 'status' });
   const auto = h('input', { type: 'checkbox', id: 'auto' }); auto.checked = !!d.approval.auto_enabled;
   return [
-    head(d.permit, d.sample ? h('span', { class: 'tag cycle' }, 'Sample data') : null,
+    // Replies come from a building permit: Seattle publishes replies for those, not for land use.
+    head(d.permit, [h('span', { class: 'tag fix' }, 'Building permit, where Seattle publishes the replies'), d.sample ? h('span', { class: 'tag cycle' }, 'Sample data') : null],
       city ? `${d.discipline}: replies to check` : `${d.discipline}: before you resubmit`,
       city ? 'The applicant answered the first letter. Stamped marked each reply.' : `${weak} of ${d.items.length} replies may not be enough.`),
     h('p', { class: 'rate' }, `This discipline sends a second letter ${pct(d.usual_rate)} of the time.`),
-    d.measured ? h('p', { class: 'meta' }, d.measured) : null,
+    d.measured ? h('p', { class: 'meta', style: 'margin-bottom:24px;max-width:110ch' }, d.measured, ' ', receipt('seattle-fix-check-2')) : null,
     h('section', { class: 'card' }, h('ul', { class: 'rows' }, d.items.map(i => h('li', { class: 'reply' },
       h('div', {}, h('span', { class: 'lbl' }, 'Correction'), i.correction),
       h('div', {}, h('span', { class: 'lbl' }, city ? 'Reply' : 'Your reply'), i.reply,
@@ -125,7 +128,7 @@ async function fixCheck(role) {
         h('button', { class: 'btn', type: 'button', onclick: () => said.textContent = `Second letter drafted with the ${weak} weak items. Demo only, nothing is sent.` }, `Ask again on ${weak} items`)),
       said,
       h('label', { class: 'sw' }, auto, 'Automatic approval'),
-      h('p', { class: 'meta' }, `Only when every fix is marked answered. Off by default. In past permits about 1 in ${Math.round(1 / d.approval.clean_error_rate)} replies marked clean still got a second letter.`))
+      h('p', { class: 'meta' }, `Only when every fix is marked answered. Off by default. In past permits about 1 in ${Math.round(1 / d.approval.clean_error_rate)} replies marked clean still got a second letter. `, receipt('seattle-fix-check-2')))
       : h('p', { class: 'foot' }, 'Stamped marks come from past Seattle letters. The reviewer still decides.')];
 }
 
@@ -197,7 +200,8 @@ async function review() {
     h('ul', {}, d.real_notes.map(n => h('li', {}, n)))) : null;
   const panel = h('section', { class: 'card' }, h('h2', {}, 'Draft corrections'),
     h('p', { class: 'lead' }, `Drafted from what ${cityName} reviewers asked on past ${d.kind}s. Edit or untick before you send.`),
-    sentNote, list, notes, h('p', { class: 'foot' }, [d.measured, d.history].filter(Boolean).join(' ')));
+    sentNote, list, notes, h('p', { class: 'foot' }, d.measured, d.measured ? [' ', receipt('seattle-round-one-2'), ' '] : null,
+      d.timeline ? h('a', { href: `#history?p=${d.permit}` }, d.history) : d.history));
   return [
     head(d.permit, h('span', { class: 'tag cycle' }, 'In review · cycle 1'), cap(d.kind), caseMeta(d),
       [param('p') === '3043024-LU' ? h('a', { class: 'btn', href: '#approved', onclick: () => state.approved = true }, 'Approve permit') : null, send]),
@@ -220,7 +224,7 @@ async function approved() {
       h('div', { class: 'closing' }, done
         ? [h('span', {}, `Conditionally approved on ${d.date}. The applicant has been told.`), h('button', { class: 'btn', type: 'button', onclick: () => { state.approved = false; route(); } }, 'Undo approval')]
         : [h('span', {}, 'Approval undone. The permit is back in review.'), h('button', { class: 'btn primary', type: 'button', onclick: () => { state.approved = true; route(); } }, 'Approve again')])),
-    h('p', { class: 'next' }, 'Next in your queue: ', h('a', { href: '#queue' }, `${d.next.permit}, ${d.next.text}`))];
+    h('p', { class: 'next' }, h('a', { href: `#history?p=${d.permit}` }, 'How this permit really went'), ' · Next in your queue: ', h('a', { href: '#queue' }, `${d.next.permit}, ${d.next.text}`))];
 }
 
 async function checks() {
@@ -247,6 +251,34 @@ async function checks() {
         h('p', { class: 'empty' }, 'No records loaded yet.')))];
 }
 
+// ---------- case history: the real record, on a time axis ----------
+async function history() {
+  const d = await loadCase(), t = d.timeline;
+  const day = s => new Date(`${s}T00:00:00Z`) / 864e5;
+  const x = s => `${((day(s) - day(t.start)) / (day(t.end) - day(t.start)) * 100).toFixed(2)}%`;
+  const ev = t.events, applied = ev[0].date, late = ev.find(e => e.late), last = ev[ev.length - 1];
+  const fmt = s => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const months = []; for (let m = new Date(`${t.start}T00:00:00Z`); m <= new Date(`${t.end}T00:00:00Z`); m.setUTCMonth(m.getUTCMonth() + 1)) months.push(m.toISOString().slice(0, 10));
+  const lateDay = day(late.date) - day(applied), total = day(last.date) - day(applied);
+  const letters = ev.filter(e => e.who === 'city' && e.title.startsWith('Letter')).length;
+  return [
+    head(d.permit, h('span', { class: 'tag cond' }, 'Real record'), `${total} days, ${letters} letters`,
+      `${cap(d.kind)} at ${caseMeta(d)}. ${t.source}`),
+    h('section', { class: 'card tl', 'aria-label': 'Timeline' },
+      h('div', { class: 'lanes' }, h('span', {}, 'City'), h('span', {}, 'Applicant')),
+      h('div', { class: 'track' },
+        h('div', { class: 'span-late', style: `left:${x(applied)};width:calc(${x(late.date)} - ${x(applied)})` }, h('span', {}, `${lateDay} days`)),
+        h('div', { class: 'axis' }),
+        months.map(m => h('span', { class: 'month mono', style: `left:${x(m)}` }, new Date(`${m}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }))),
+        ev.map(e => h('div', { class: `ev ${e.who}${e.late ? ' is-late' : ''}`, style: `left:${x(e.date)}${e.to ? `;width:calc(${x(e.to)} - ${x(e.date)})` : ''}` },
+          h('i', { 'aria-hidden': 'true' }),
+          h('div', { class: 'lab' }, h('b', {}, e.title), h('span', { class: 'mono' }, e.to ? `${fmt(e.date)} to ${fmt(e.to)}` : fmt(e.date)), e.note ? h('span', {}, e.note) : null))))),
+    h('div', { class: 'grid g-2 tl-after' },
+      h('section', { class: 'card' }, h('h2', {}, `Day ${lateDay}`), h('p', {}, t.late.text), h('p', { class: 'refs' }, t.late.ref)),
+      h('section', { class: 'card' }, h('h2', {}, 'Day 0'), h('p', {}, 'The same correction is on the pre-check, before the plan set goes in.'),
+        h('p', {}, h('a', { class: 'btn', href: `#precheck?p=${d.permit}` }, 'Open the pre-check'))))];
+}
+
 // ---------- shell ----------
 const ROLES = {
   applicant: { home: 'precheck?p=3043024-LU', persona: "Applicant's surveyor", nav: [['precheck?p=3043024-LU', 'Pre-check'], ['permits', 'My permits']] },
@@ -255,7 +287,7 @@ const ROLES = {
 const routes = {
   precheck: ['applicant', precheck, 'precheck'], permits: ['applicant', permits, 'permits'], reply: ['applicant', () => fixCheck('applicant'), 'permits'],
   queue: ['city', queue, 'queue'], review: ['city', review, 'queue'], replies: ['city', () => fixCheck('city'), 'queue'],
-  approved: ['city', approved, 'queue'], checks: ['city', checks, 'checks'],
+  approved: ['city', approved, 'queue'], history: ['city', history, 'queue'], checks: ['city', checks, 'checks'],
 };
 document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => { location.hash = ROLES[b.dataset.role].home; }));
 let last;

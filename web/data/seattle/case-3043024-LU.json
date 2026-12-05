@@ -131,5 +131,68 @@
       ],
       "late": "Seattle raised this in cycle 3, eight months after the application."
     }
-  ]
+  ],
+  "timeline": {
+    "source": "Seattle permit records, public documents on 3043024-LU.",
+    "start": "2025-06-01",
+    "end": "2026-05-31",
+    "events": [
+      {
+        "date": "2025-06-20",
+        "who": "applicant",
+        "title": "Applied",
+        "note": "Plan set, 6 sheets"
+      },
+      {
+        "date": "2025-06-27",
+        "to": "2025-07-23",
+        "who": "city",
+        "title": "Letter 1",
+        "note": "City Light, Addressing, Drainage, Land Use"
+      },
+      {
+        "date": "2025-10-27",
+        "who": "applicant",
+        "title": "Reply 1"
+      },
+      {
+        "date": "2025-11-17",
+        "who": "city",
+        "title": "Letter 2",
+        "note": "Land Use"
+      },
+      {
+        "date": "2025-12-01",
+        "who": "applicant",
+        "title": "Reply 2"
+      },
+      {
+        "date": "2026-02-18",
+        "who": "city",
+        "title": "Letter 3",
+        "note": "New: Zoning",
+        "late": true
+      },
+      {
+        "date": "2026-02-27",
+        "who": "applicant",
+        "title": "Reply 3"
+      },
+      {
+        "date": "2026-03-23",
+        "who": "city",
+        "title": "Decision",
+        "note": "Approved, 1 condition"
+      },
+      {
+        "date": "2026-04-29",
+        "who": "applicant",
+        "title": "Issued"
+      }
+    ],
+    "late": {
+      "text": "A new correction, eight months in: the zoning reviewer asked for a 5 foot pedestrian access easement.",
+      "ref": "SMC 23.53.025.F.1"
+    }
+  }
 }
