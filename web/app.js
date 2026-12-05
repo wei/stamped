@@ -386,7 +386,7 @@ const byLine = r => r?.by ? h('p', { class: 'refs' }, [`Checked by the ${r.by} r
 function fillReplies(d, kind) {
   const vague = S.sent.find(id => item(d, id).topic === 'Drainage') ?? S.sent[0], blank = S.sent[S.sent.length - 1];
   S.sent.forEach(id => { S.replies[id] = d.replies.items[id]?.reply ?? ''; });
-  if (kind === 'vague') S.replies[vague] = 'Added the note.';
+  if (kind === 'vague') S.replies[vague] = 'See revised plans.';
   if (kind === 'blank') S.replies[blank] = '';
   S.checked = false; save(); route();
 }
