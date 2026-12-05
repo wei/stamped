@@ -24,6 +24,8 @@ const score = createStep({
   id: 'gate-scores-live-app', description: 'code: score (gate run on the live app worktree)', inputSchema: Q, outputSchema: Scored,
   execute: async ({ inputData }) => {
     const j = readJob(inputData.job), r = await runGate(appWorktree(), j.id, j.checks, cityOf(j))
+    ledger([j.id, `live ${inputData.quarter}`, `gate ${r.pass ? 'PASS' : 'FAIL'}`, `receipt receipts/${j.id}-${r.n}.json`])
+    writeBoard()
     return { ...inputData, pass: r.pass, failing: (r.checks ?? []).filter(c => !c.pass).map(c => c.id), checks: checkLines(r.checks) }
   },
 })
