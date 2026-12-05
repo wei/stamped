@@ -183,6 +183,39 @@
     }
   ],
   "replies": {
+    "source": "Demo replies written to answer each correction, marked by stamped/marker.py (all answered). The applicant's real cycle 1 replies are kept in replies_cy1_actual.",
+    "items": {
+      "1": {
+        "reply": "Sheet 4 now labels Parcel A as 6549 California Ave SW and Parcel B as 6541 California Ave SW, the addresses the city assigned.",
+        "status": "answered"
+      },
+      "2": {
+        "reply": "Sheet 5 adds an address sign easement on Parcel A next to Pedestrian Access Easement 1, 2 ft by 2 ft, with its legal description on sheet 7.",
+        "status": "answered"
+      },
+      "3": {
+        "reply": "Sheet 3 now shows the surveyed overhead electrical service from the pole in the alley to the existing building, with its route dimensioned.",
+        "status": "answered"
+      },
+      "4": {
+        "reply": "The electrical service route is shown on sheet 3. Sheet 5 adds a 10 ft City Light easement along that route, meeting SCL Construction Standard 0214.00 clearances.",
+        "status": "answered"
+      },
+      "5": {
+        "reply": "Typical Drainage Condition #1 from Stormwater Manual Appendix B, Section B-1.1.4 is added word for word to the notes on sheet 1.",
+        "status": "answered"
+      },
+      "6": {
+        "reply": "Sheet 5 adds a 5 ft side sewer and service drain easement across Parcel A for the benefit of Parcel B, described on sheet 7.",
+        "status": "answered"
+      },
+      "7": {
+        "reply": "Pedestrian Access Easement 1 is widened to 5 ft on sheet 5, and its legal description on sheet 7 is updated to match.",
+        "status": "answered"
+      }
+    }
+  },
+  "replies_cy1_actual": {
     "source": "The applicant's real cycle 1 replies (correction response, Oct 27 2025), marked by stamped/marker.py.",
     "items": {
       "1": {
