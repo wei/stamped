@@ -3,7 +3,9 @@ import argparse
 import json
 import sys
 
-from . import fetch, markup, pdftext, permit
+import re
+
+from . import fetch, lint, markup, pdftext, permit
 
 
 def load_letter(doc_id):
@@ -32,6 +34,59 @@ def cmd_permits(a):
     return 0
 
 
+def cmd_lint_build(a):
+    path, rules = lint.build(a.city)
+    print(f"{path}: {len(rules)} rules, {sum(len(r['sources']) for r in rules)} sources, "
+          f"{sum(1 for r in rules if r['check']['kind'] != 'manual')} machine-checked")
+    return 0
+
+
+def _text(doc_id):
+    return pdftext.extract(fetch.pdf(doc_id), "layout")
+
+
+def cmd_lint(a):
+    rules = lint.load(a.city)
+    print(json.dumps(lint.run(rules, _text(a.doc_id), a.permit), indent=1))
+    return 0
+
+
+def plan_sets(p):
+    """A permit's plan sets in date order, one per distinct text, labeled with the cycle they answer."""
+    r = json.loads((fetch.CACHE / "permits" / f"{p}.json").read_text())
+    out, seen = [], set()
+    for d in r["docs"]:
+        if d["class"] not in ("plan_set", "approved_plan_set") or not d.get("chars", 0) > 1000:
+            continue
+        t = _text(d["id"])
+        if t in seen:
+            continue
+        seen.add(t)
+        m = re.search(r"Cycle\s*(\d+)", d["title"])
+        out.append({"doc": d["id"], "date": d["date"], "label": f"cycle {m[1]}" if m else ("approved" if d["class"] == "approved_plan_set" else "submitted"), "text": t})
+    return r, out
+
+
+def cmd_lint_history(a):
+    """Lint every plan set of a permit; mark where the city's own letters asked for the same thing."""
+    rules = lint.load(a.city)
+    built = {r["id"]: r for r in json.loads((lint.LINT / a.city / "rules.json").read_text())}
+    r, plans = plan_sets(a.permit)
+    sym = {"pass": "PASS", "fail": "FAIL", "needs_review": "look", "n/a": "-"}
+    print(f"{a.permit}: " + " | ".join(f"{p['label']} {p['date']} ({p['doc']})" for p in plans))
+    res = {p["doc"]: {x["id"]: x for x in lint.run(rules, p["text"], a.permit)} for p in plans}
+    for rule in rules:
+        row = [res[p["doc"]][rule["id"]]["status"] for p in plans]
+        if set(row) == {"n/a"}:
+            continue
+        asked = sorted({s["cycle"] for s in built[rule["id"]]["sources"] if s["permit"] == a.permit})
+        print(f"  {rule['id']:<44} " + " ".join(f"{sym[s]:<5}" for s in row) + (f"  city asked in cycle {asked}" if asked else ""))
+    if a.json:
+        print(json.dumps({"permit": a.permit, "plans": [{k: v for k, v in p.items() if k != "text"} for p in plans],
+                          "results": res}, indent=1))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="stamped-labels")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -41,6 +96,19 @@ def main(argv=None):
     s = sub.add_parser("permits", help="fetch, classify, download and parse whole permits")
     s.add_argument("permits", nargs="+")
     s.set_defaults(fn=cmd_permits)
+    s = sub.add_parser("lint-build", help="resolve lint rule sources and code text -> lint/<city>/rules.json")
+    s.add_argument("--city", default="seattle")
+    s.set_defaults(fn=cmd_lint_build)
+    s = sub.add_parser("lint", help="lint one plan set by docId")
+    s.add_argument("doc_id")
+    s.add_argument("--permit", help="permit number, for rules scoped to a permit type")
+    s.add_argument("--city", default="seattle")
+    s.set_defaults(fn=cmd_lint)
+    s = sub.add_parser("lint-history", help="lint every plan set of a permit, next to the city's letters")
+    s.add_argument("permit")
+    s.add_argument("--city", default="seattle")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_lint_history)
     a = ap.parse_args(argv)
     return a.fn(a)
 

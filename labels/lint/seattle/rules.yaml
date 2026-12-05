@@ -1,0 +1,236 @@
+# Seattle pseudo-lint rules, written from past review comments.
+#
+# Each rule states one requirement reviewers keep asking for, how to check it on a plan set, and
+# the past comments it came from. `stamped-labels lint-build` resolves `sources` against the parsed
+# letters (permit, cycle, sheet page, redacted quote, link) and `code` against seal/seattle/code.jsonl,
+# and writes rules.json next to this file.
+#
+# check.kind:
+#   text_present  the plan set text must match one of `any` (regexes, case-insensitive)
+#   manual        needs a person (or a vision model) to look at the drawing; never auto-passed
+# applies.permit: regex on the permit number (-CN$ = building permit); applies.plan_all: every regex
+#   must match the plan text; applies.plan_none: none may match. A rule applies only where all hold
+#   (case-insensitive).
+# sources: {doc: letter document id, match: text found in that letter's comment}
+
+- id: sea.addressing.address-sign-easement
+  title: Address sign easement for a lot without street frontage
+  discipline: Addressing
+  cites: ["2015 SBC 501.2"]
+  applies: {plan_all: ['PARCEL B', 'SHORT PLAT|SUBDIVISION|UNIT LOT']}
+  check: {kind: text_present, any: ['EASEMENT[^\n]{0,60}ADDRESS SIGN', 'ADDRESS SIGN[^\n]{0,40}EASEMENT']}
+  message: >-
+    A lot that does not abut the street it is addressed from needs an easement or covenant on the
+    street-abutting lot for posting its address sign. Show the sign area, its dimensions and its
+    legal description.
+  sources:
+    - {doc: 11909032, match: "address sign"}
+    - {doc: 11932765, match: "address sign easement"}
+
+- id: sea.addressing.assigned-address-per-parcel
+  title: Assigned address for each parcel
+  discipline: Addressing
+  cites: ["2012 SBC"]
+  applies: {plan_all: ['PARCEL B', 'SHORT PLAT|SUBDIVISION|UNIT LOT']}
+  check: {kind: manual, what: the address the city assigned, labeled on each parcel of the survey}
+  message: Label each parcel on the survey with the address the city assigned to it.
+  sources:
+    - {doc: 11909032, match: "ADD the assigned address"}
+    - {doc: 11922929, match: "assigned addresses"}
+
+- id: sea.drainage.typical-drainage-condition-1
+  title: Typical Drainage Condition 1 note on the first sheet
+  discipline: Drainage
+  code: SMC 22.807.020
+  cites: ["SMC 22.807.020.A.1.b", "Seattle Stormwater Manual App. B, B-1.1.4"]
+  applies: {plan_all: ['SHORT PLAT|SHORT SUBDIVISION'], plan_none: ['UNIT LOT SUBDIVISION']}  # asked on short plats only so far
+  check: {kind: text_present, any: ['WILL NOT REDUCE THE REQUIREMENTS OF THE SEATTLE STORMWATER CODE']}
+  message: >-
+    When drainage review is deferred to the building permit, add Typical Drainage Condition 1
+    ("The subdivision of the property will not reduce the requirements of the Seattle Stormwater
+    Code and the Seattle Side Sewer Code...") to the first sheet.
+  sources:
+    - {doc: 11924921, match: "Typical Drainage Condition"}
+
+- id: sea.drainage.side-sewer-easement
+  title: Side sewer / service drain easement for the rear parcel
+  discipline: Drainage
+  applies: {plan_all: ['PARCEL B', 'SHORT PLAT|SUBDIVISION|UNIT LOT']}
+  check: {kind: text_present, any: ['(SIDE SEWER|SERVICE DRAIN|SS/SD|UTILITY|SEWER)[^\n]{0,20}EASEMENT', 'EASEMENT[^\n]{0,40}(SIDE SEWER|SERVICE DRAIN|UTILIT)']}
+  message: Show a side sewer / service drain easement across the front parcel for the benefit of the rear parcel.
+  sources:
+    - {doc: 11924921, match: "side sewer/service drain easement"}
+
+- id: sea.citylight.survey-shows-electrical
+  title: Survey shows existing electrical service and lines
+  discipline: City Light
+  applies: {plan_all: ['SURVEY']}
+  check: {kind: text_present, any: ['OVERHEAD', 'SERVICE DROP', 'POWER ?LINE', 'POWER POLE', 'ELECTRICAL SERVICE', '\bSCL\b', 'CITY LIGHT', 'HIGH VOLTAGE', '\bHVL\b']}
+  message: Show the existing electrical service route and any high-voltage lines (location and elevation) on the survey.
+  sources:
+    - {doc: 11843731, match: "electrical service to the existing building"}
+    - {doc: 10538607, match: "High Voltage Lines along the alley"}
+    - {doc: 11370137, match: "Survey requires locations and elevations of HVL"}
+
+- id: sea.citylight.hvl-radial-clearance
+  title: 14 ft radial clearance from high-voltage lines
+  discipline: City Light
+  cites: ["SCL Construction Standard D2-3"]
+  applies: {plan_all: ['HIGH VOLTAGE|\bHVL\b']}
+  check: {kind: manual, what: radial clearance from 26kV lines to any part of the structure, min_ft: 14}
+  message: Keep 14 ft radial clearance between high-voltage lines and any part of the permanent structure.
+  common_mistake: Clearance circles drawn as 14 ft diameter; they must show a 14 ft radius.
+  sources:
+    - {doc: 10538607, match: "Fourteen (14) feet radial clearance"}
+    - {doc: 11370137, match: "not 14' of diameter"}
+    - {doc: 12112006, match: "sag calculations"}
+
+- id: sea.zoning.pedestrian-access-easement-width
+  title: Pedestrian access easement at least 5 ft wide
+  discipline: Zoning
+  code: SMC 23.53.025
+  cites: ["SMC 23.53.025.F.1"]
+  applies: {plan_all: ['ACCESS EASEMENT|PEDESTRIAN ACCESS']}
+  check: {kind: manual, what: width of the pedestrian access easement, min_ft: 5}
+  message: An easement giving a lot pedestrian access to the street must be at least 5 ft wide.
+  sources:
+    - {doc: 12600880, match: "minimum of 5 feet"}
+
+- id: sea.zoning.ev-ready-parking
+  title: New parking spaces are EV-ready
+  discipline: Zoning
+  code: SMC 23.54.030
+  cites: ["SMC 23.54.030.L"]
+  applies: {plan_all: ['PARKING|GARAGE', 'ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|NEW (SINGLE[- ]FAMILY|RESIDENCE|HOUSE|DWELLING|BUILDING)']}
+  check: {kind: text_present, any: ['EV[- ]?READY', 'ELECTRIC VEHICLE', '\bEVSE\b', 'EV CHARG']}
+  message: New parking spaces provided with a new building must be EV-ready. Show the EV charging infrastructure.
+  sources:
+    - {doc: 10574407, match: "EV-Ready"}
+    - {doc: 10899638, match: "EV-Ready"}
+
+- id: sea.zoning.long-term-bike-parking
+  title: Long-term bike parking, one per unit
+  discipline: Zoning
+  code: SMC 23.54.015
+  cites: ["SMC 23.54.015.K", "Director's Rule 6-2020"]
+  applies: {plan_all: ['ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|DWELLING UNITS']}
+  check: {kind: text_present, any: ['\bBI(KE|CYCLE)S?\b']}
+  message: Show long-term bike parking, one space per dwelling unit.
+  sources:
+    - {doc: 10574407, match: "long-term bike parking"}
+
+- id: sea.zoning.light-and-glare-note
+  title: Light and glare compliance note
+  discipline: Zoning
+  cites: ["SMC 23.45.534.A"]
+  applies: {plan_all: ['ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY']}
+  check: {kind: text_present, any: ['GLARE', '23\.45\.534']}
+  message: Add a compliance note on the site plan for exterior lighting and glare (SMC 23.45.534).
+  sources:
+    - {doc: 10574407, match: "compliance note on the site plan sheet for lighting"}
+
+- id: sea.zoning.green-factor
+  title: Green Factor plan
+  discipline: Zoning
+  code: SMC 23.45.524
+  cites: ["SMC 23.45.524", "Director's Rule 11-2020"]
+  applies: {plan_all: ['ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY']}
+  check: {kind: text_present, any: ['GREEN FACTOR']}
+  message: Multifamily projects must include a completed Green Factor plan, landscaping plan and worksheet.
+  sources:
+    - {doc: 10574407, match: "Green Factor Required"}
+
+- id: sea.zoning.street-improvement-plan
+  title: Street improvement plan in the plan set
+  discipline: Zoning
+  applies: {plan_all: ['ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY']}
+  check: {kind: text_present, any: ['STREET IMPROVEMENT', '\bSIP\b']}
+  message: Include the 30% street improvement plan (SIP) or SIP Lite in the plan set.
+  sources:
+    - {doc: 10574407, match: "street improvement plan"}
+
+- id: sea.mha.summary-table
+  title: MHA summary table in the plan set
+  discipline: Mandatory Housing Affordability
+  cites: ["SMC 23.58B", "SMC 23.58C", "SDCI Tip 257"]
+  applies: {plan_all: ['ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY']}
+  check: {kind: text_present, any: ['MHA[^\n]{0,40}(SUMMARY|TABLE|PAYMENT|PERFORMANCE)', 'MANDATORY HOUSING AFFORDABILITY']}
+  message: Include the completed MHA summary table (payment or performance option) in the plan set, as in Tip 257.
+  sources:
+    - {doc: 10653454, match: "MHA Summary Table"}
+    - {doc: 12127496, match: "MHA-R Payment Option Summary Table"}
+
+- id: sea.tree.protection-fence-all-site-plans
+  title: Tree protection fence on every site plan
+  discipline: Tree
+  cites: ["SMC 25.11.060.B.2"]
+  applies: {permit: '-CN$', plan_all: ['\bTREE']}  # building permits: where clearing and grading happen
+  check: {kind: text_present, any: ['TREE PROTECTION']}
+  message: Tree protection areas must be shown and labeled on all site plans, including the DWC sheet, consistently.
+  sources:
+    - {doc: 10976179, match: "tree protectionfences for all off-site"}
+    - {doc: 11287483, match: "SMC 25.11.060.B.2"}
+    - {doc: 11287483, match: "tree protection fences on the DWC sheet"}
+
+- id: sea.drainage.side-sewer-release-agreement
+  title: Release agreement for side sewers under 2% slope
+  discipline: Drainage
+  applies: {permit: '-CN$', plan_all: ['SIDE SEWER']}
+  check: {kind: manual, what: slope of each proposed side sewer; if any is under 2%, a Side Sewer Release and Indemnification Agreement}
+  message: Side sewers with less than 2% slope require a recorded Side Sewer Release and Indemnification Agreement.
+  sources:
+    - {doc: 10947775, match: "Side Sewer Release"}
+    - {doc: 11278516, match: "Side Sewer Release"}
+
+- id: sea.drainage.footing-drains-separate
+  title: Footing drains kept off curb weeps and downspout lines
+  discipline: Drainage
+  cites: ["Side Sewer Director's Rule 4-2011, VII.C.5"]
+  applies: {permit: '-CN$', plan_all: ['FOOTING DRAIN']}
+  check: {kind: manual, what: footing drain connections on the DWC plan}
+  message: Footing drains cannot discharge to a curb weep hole, and downspouts must not connect to a groundwater collection system.
+  sources:
+    - {doc: 10947775, match: "Discharging the footing drains"}
+    - {doc: 11278516, match: "Footing drains cannot be discharged"}
+
+- id: sea.building.garage-fire-separation
+  title: Fire separation between dwelling and attached garage
+  discipline: Ordinance/Structural
+  cites: ["SRC R302.5", "SRC R302.6"]
+  applies: {permit: '-CN$', plan_all: ['GARAGE']}  # building code: reviewed on the building permit
+  check: {kind: text_present, any: ['TYPE ?X', 'R302\.6']}
+  message: Note the garage separation on the plans - 1/2 in. gypsum board on garage walls and 5/8 in. Type X gypsum board on the ceiling below habitable rooms.
+  sources:
+    - {doc: 10940281, match: "fire separation between the dwelling and private garage"}
+
+- id: sea.energy.high-efficacy-lamps-note
+  title: High-efficacy lamps note
+  discipline: Energy
+  cites: ["SEC R404.1"]
+  applies: {permit: '-CN$', plan_all: ['ENERGY|LIGHTING']}  # energy code: reviewed on the building permit
+  check: {kind: text_present, any: ['HIGH[- ]EFFICACY']}
+  message: 'Add the note "A minimum of 90 percent of permanently installed lamps in lighting fixtures shall be high-efficacy lamps."'
+  sources:
+    - {doc: 10894405, match: "high-efficacy lamps"}
+
+- id: sea.zoning.attached-garage-far
+  title: Only 250 sq ft of an attached garage is exempt from FAR
+  discipline: Zoning
+  cites: ["SMC 23.44.011.C.3.b"]
+  applies: {permit: '-CN$', plan_all: ['GARAGE', 'FAR|FLOOR AREA']}
+  check: {kind: manual, what: FAR calculation, max_exempt_sqft: 250}
+  message: Only the first 250 sq ft of an attached garage is exempt from FAR; count the rest.
+  sources:
+    - {doc: 10899638, match: "first 250 square feet"}
+
+- id: sea.zoning.parking-stall-size
+  title: Medium stalls (8 ft x 16 ft) with 22 ft backing
+  discipline: Zoning
+  code: SMC 23.54.030
+  cites: ["SMC 23.54.030.B.1.a", "SMC 23.54.030.E"]
+  applies: {plan_all: ['PARKING|GARAGE', 'ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|NEW (SINGLE[- ]FAMILY|RESIDENCE|HOUSE|DWELLING|BUILDING)']}
+  check: {kind: manual, what: stall size and backing distance, min: ["8 ft x 16 ft", "22 ft backing"]}
+  message: Required stalls must be medium size (8 ft x 16 ft) with a 22 ft minimum backing distance; dimension both.
+  sources:
+    - {doc: 10574407, match: "8x16"}
+    - {doc: 10574407, match: "backing distance"}

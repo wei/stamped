@@ -3,7 +3,7 @@ name = "stamped-labels"
 version = "0.1.0"
 description = "Extract reviewer topics from Seattle permit documents into gate holdout labels and app training data."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pyyaml>=6"]
 
 [project.scripts]
 stamped-labels = "stamped_labels.cli:cli"

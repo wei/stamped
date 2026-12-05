@@ -1,0 +1,46 @@
+from stamped_labels import lint
+
+RULES = {r["id"]: r for r in lint.load("seattle")}
+
+
+def status(rid, text, permit=None):
+    return lint.check(RULES[rid], text, permit)["status"]
+
+
+def test_text_present_fail_then_pass():
+    before = "SHORT PLAT\nPARCEL A\nPARCEL B\nADDRESS SIGN MAINTENANCE AGREEMENT"
+    after = before + "\nTOGETHER WITH AN EASEMENT FOR PEDESTRIAN ACCESS AND ADDRESS SIGN"
+    assert status("sea.addressing.address-sign-easement", before) == "fail"  # an agreement is not the easement
+    assert status("sea.addressing.address-sign-easement", after) == "pass"
+
+
+def test_not_applicable_outside_scope():
+    assert status("sea.zoning.green-factor", "SHORT PLAT PARCEL B") == "n/a"
+    assert status("sea.drainage.typical-drainage-condition-1", "SHORT PLAT\nUNIT LOT SUBDIVISION") == "n/a"
+
+
+def test_permit_type_scope():
+    text = "GARAGE\nFLOOR PLAN"
+    assert status("sea.building.garage-fire-separation", text, "3041357-LU") == "n/a"
+    assert status("sea.building.garage-fire-separation", text, "7004518-CN") == "fail"
+
+
+def test_manual_rules_never_pass():
+    assert status("sea.zoning.pedestrian-access-easement-width", "ACCESS EASEMENT 5 FT WIDE") == "needs_review"
+
+
+def test_every_rule_has_sources_and_a_known_check():
+    for r in RULES.values():
+        assert r["sources"], r["id"]
+        assert r["check"]["kind"] in ("text_present", "manual"), r["id"]
+        assert r["id"].startswith("sea.")
+
+
+def test_built_rules_carry_links():
+    import json
+    built = json.loads((lint.LINT / "seattle" / "rules.json").read_text())
+    assert len(built) == len(RULES)
+    for r in built:
+        for s in r["sources"]:
+            assert s["url"].startswith("https://web.seattle.gov/dpd/edms/GetDocument?id=")
+            assert s["permit"] and s["cycle"] and s["quote"]

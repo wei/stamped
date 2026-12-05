@@ -1,0 +1,954 @@
+[
+ {
+  "id": "sea.addressing.address-sign-easement",
+  "title": "Address sign easement for a lot without street frontage",
+  "discipline": "Addressing",
+  "cites": [
+   "2015 SBC 501.2"
+  ],
+  "applies": {
+   "plan_all": [
+    "PARCEL B",
+    "SHORT PLAT|SUBDIVISION|UNIT LOT"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "EASEMENT[^\\n]{0,60}ADDRESS SIGN",
+    "ADDRESS SIGN[^\\n]{0,40}EASEMENT"
+   ]
+  },
+  "message": "A lot that does not abut the street it is addressed from needs an easement or covenant on the street-abutting lot for posting its address sign. Show the sign area, its dimensions and its legal description.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "11909032",
+    "cycle": 1,
+    "discipline": "Addressing",
+    "date": "2025-07-16",
+    "sheet_page": 5,
+    "subject": "2015 SBC",
+    "quote": "You are proposing a lot configuration that will not abut the street from which the lot will be addressed. Please provide an easement or covenant on the lot abutting the street (Parcel A) near the pedestrian easement to allow for the proper posting of an address sign for the benefit of Parcel B which does not have street frontage. (2015 Seattle Building Code Sec 501.2). Also, show address sign area with the corresponding dimensions and the corresponding legal description.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11909032"
+   },
+   {
+    "permit": "3043026-LU",
+    "doc": "11932765",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2025-07-23",
+    "sheet_page": 1,
+    "subject": "[delete and add subject for zoning]",
+    "quote": "Please include an address sign easement on the plat.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11932765"
+   }
+  ],
+  "permits": [
+   "3043024-LU",
+   "3043026-LU"
+  ]
+ },
+ {
+  "id": "sea.addressing.assigned-address-per-parcel",
+  "title": "Assigned address for each parcel",
+  "discipline": "Addressing",
+  "cites": [
+   "2012 SBC"
+  ],
+  "applies": {
+   "plan_all": [
+    "PARCEL B",
+    "SHORT PLAT|SUBDIVISION|UNIT LOT"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "the address the city assigned",
+   "labeled on each parcel of the survey": null
+  },
+  "message": "Label each parcel on the survey with the address the city assigned to it.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "11909032",
+    "cycle": 1,
+    "discipline": "Addressing",
+    "date": "2025-07-16",
+    "sheet_page": 4,
+    "subject": "2012 SBC",
+    "quote": "Please ADD the assigned address for each parcel as noted on this sheet.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11909032"
+   },
+   {
+    "permit": "3043026-LU",
+    "doc": "11922929",
+    "cycle": 1,
+    "discipline": "Addressing",
+    "date": "2025-07-21",
+    "sheet_page": 4,
+    "subject": "2012 SBC",
+    "quote": "PLEASE ADD the assigned addresses to the survey:",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11922929"
+   }
+  ],
+  "permits": [
+   "3043024-LU",
+   "3043026-LU"
+  ]
+ },
+ {
+  "id": "sea.drainage.typical-drainage-condition-1",
+  "title": "Typical Drainage Condition 1 note on the first sheet",
+  "discipline": "Drainage",
+  "code": "SMC 22.807.020",
+  "cites": [
+   "SMC 22.807.020.A.1.b",
+   "Seattle Stormwater Manual App. B, B-1.1.4"
+  ],
+  "applies": {
+   "plan_all": [
+    "SHORT PLAT|SHORT SUBDIVISION"
+   ],
+   "plan_none": [
+    "UNIT LOT SUBDIVISION"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "WILL NOT REDUCE THE REQUIREMENTS OF THE SEATTLE STORMWATER CODE"
+   ]
+  },
+  "message": "When drainage review is deferred to the building permit, add Typical Drainage Condition 1 (\"The subdivision of the property will not reduce the requirements of the Seattle Stormwater Code and the Seattle Side Sewer Code...\") to the first sheet.",
+  "code_clause": {
+   "code": "SMC 22.807.020",
+   "title": "Drainage control review and application requirements",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT22BUCOCO_SUBTITLE_VIIISTCO_CH22.807DRCOREAPRE_22.807.020DRCOREAPRE",
+   "version": "Sep 25, 2026 (current)",
+   "subsection": "A",
+   "text": "A. Thresholds for drainage control review. Drainage control review and approval as described in subsection 22.807.020.B is required for any of the following:\n\n1.\n\nPreliminary drainage review and approval is required for applications for the following approvals:\n\na.\n\nSubdivisions (Chapter 23.22);\n\nb.\n\nShort plats (Chapter 23.24);\n\nc.\n\nUnit lot subdivisions (Sections 23.22.062 and 23.24.045);\n\nd.\n\nLot boundary adjustments (Chapter 23.28); or\n\ne.\n\nMaster use permits that would allow development that includes 750 square feet or more of new plus replaced hard surface or 5,000 square feet of land disturbing activity where the Director has determined that a preliminary drainage review is required considering, but not limited, to the following attributes of the site:\n\n1)\n\nLocation within an environmentally critical area or buffer;\n\n2)\n\nProximity and tributary to an environmentally critical area or buffer; and\n\n3)\n\nProximity and tributary to an area with adequacy, erosion, water quality, or flooding problems.\n\n2.\n\nStandard drainage review and approval is required for the following:\n\na.\n\nApplications other than those listed in subsection 22.807.020.A.1 that include any land disturbing activity encompassing an area of 5,000 square feet or more, including demolition permits;\n\nb.\n\nApplications for a building permit or other construction permit that authorizes the construction or installation of 750 square feet or more of new plus replaced hard surface;\n\nc.\n\nApplications for which a grading permit or approval is required pursuant to Chapter 22.170;\n\nd.\n\nApplications for street use permits for the cumulative addition of 750 square feet or more of new plus replaced hard surface and land disturbing activity;\n\ne.\n\nCity public works projects or construction contracts, including contracts for day labor and other public works purchasing agreements, for the cumulative addition of 750 square feet or more of new plus replaced hard surface and/or land disturbing activity to the site, except for work performed for the operation and maintenance of park lands under the control or jurisdiction of the Department of Parks and Recreation;\n\nf.\n\nApplications for approvals and contracts that include any new or replaced hard surface or any land disturbing activity on a site deemed a potentially hazardous location, as specified in Section 22.800.050 (Potentially Hazardous Locations);\n\ng.\n\nApplications for approvals that include any new hard surface in a Category I peat settlement-prone area delineated pursuant to Section 25.09.012;\n\nh.\n\nWhenever an exception to a requirement set forth in this Subtitle VIII or in a rule promulgated under this Subtitle VIII is desired, whether or not review and approval would otherwise be required, including, but not limited to, alteration of natural drainage patterns or the obstruction of watercourses;\n\ni.\n\nWhenever roadway project infeasibility pursuant to subsection 22.805.060.E is applied, whether or not review and approval would otherwise be required; or\n\nj.\n\nApplications for approvals for activities or projects for:\n\n1)\n\nFueling at dedicated stations, for new or substantially altered fueling stations.\n\n2)\n\nIn-water and over-water fueling.\n\n3)\n\nMaintenance and repair of vehicles and equipment.\n\n4)\n\nConcrete and asphalt mixing and production.\n\n5)\n\nRecycling, wrecking yard, and scrap yard operations.\n\n6)\n\nStorage of liquids in aboveground tanks.\n\n7)\n\nOther projects that the Director determines pose a hazard to public health, safety, or welfare; endanger any property; adversely affect the safety and operation of City right-of-way, utilities, or other property owned or maintained by the City; or adversely affect the functions and values of an environmentally critical area or buffer.\n\n3.\n\nComprehensive drainage review and approval is required for applications other than those listed in subsection 22.807.020.A.1 that include:\n\na.\n\n5,000 square feet or more of new plus replaced hard surface;\n\nb.\n\n10,000 square feet or more of land disturbing activity;\n\nc.\n\nA project that has no available off-site point of discharge for stormwater as determined by the Director;\n\nd.\n\nAn infiltration facility that is designed to fully infiltrate all stormwater runoff directed to it;\n\ne.\n\nAn installation of a new outfall to a receiving water; or\n\nf.\n\nDemolition of a building with a roof area of 5,000 square feet or greater, even if the existing building slab remains."
+  },
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "11924921",
+    "cycle": 1,
+    "discipline": "Drainage",
+    "date": "2025-07-22",
+    "sheet_page": 5,
+    "subject": "Deferred Drainage Plans to Building Permit",
+    "quote": "In lieu of requiring a drainage plan and report for this MUP application (SMC 22.807.020A.1.b,) review of those items may be deferred until Building Permit review. Please add Typical Drainage Condition #1 from Appendix B, Section B-1.1.4 of the Seattle Stormwater Manual to the first sheet of the MUP application plan set: \" The subdivision of the property will not reduce the requirements of the Seattle Stormwater Code and the Seattle Side Sewer Code. The proposed parcels within this [Subdivision/Short Plat] will meet the standards required by the higher area threshold of the entire property being subdivided rather than the standards required for each of the proposed parcels individually.\"",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11924921"
+   }
+  ],
+  "permits": [
+   "3043024-LU"
+  ]
+ },
+ {
+  "id": "sea.drainage.side-sewer-easement",
+  "title": "Side sewer / service drain easement for the rear parcel",
+  "discipline": "Drainage",
+  "applies": {
+   "plan_all": [
+    "PARCEL B",
+    "SHORT PLAT|SUBDIVISION|UNIT LOT"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "(SIDE SEWER|SERVICE DRAIN|SS/SD|UTILITY|SEWER)[^\\n]{0,20}EASEMENT",
+    "EASEMENT[^\\n]{0,40}(SIDE SEWER|SERVICE DRAIN|UTILIT)"
+   ]
+  },
+  "message": "Show a side sewer / service drain easement across the front parcel for the benefit of the rear parcel.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "11924921",
+    "cycle": 1,
+    "discipline": "Drainage",
+    "date": "2025-07-22",
+    "sheet_page": 5,
+    "subject": "SS/SD Easement",
+    "quote": "Please indicate on the map a side sewer/service drain easement across Parcel A for benefit of Parcel B, in order to have adequacy.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11924921"
+   }
+  ],
+  "permits": [
+   "3043024-LU"
+  ]
+ },
+ {
+  "id": "sea.citylight.survey-shows-electrical",
+  "title": "Survey shows existing electrical service and lines",
+  "discipline": "City Light",
+  "applies": {
+   "plan_all": [
+    "SURVEY"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "OVERHEAD",
+    "SERVICE DROP",
+    "POWER ?LINE",
+    "POWER POLE",
+    "ELECTRICAL SERVICE",
+    "\\bSCL\\b",
+    "CITY LIGHT",
+    "HIGH VOLTAGE",
+    "\\bHVL\\b"
+   ]
+  },
+  "message": "Show the existing electrical service route and any high-voltage lines (location and elevation) on the survey.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "11843731",
+    "cycle": 1,
+    "discipline": "City Light",
+    "date": "2025-06-27",
+    "sheet_page": 3,
+    "subject": "Additional survey or plan details needed",
+    "quote": "The electrical service to the existing building (to remain) is not shown on survey. Survey and show the service for further review.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11843731"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "10538607",
+    "cycle": 1,
+    "discipline": "City Light",
+    "date": "2024-05-31",
+    "sheet_page": 12,
+    "subject": "Additional survey or plan details needed",
+    "quote": "Show both High Voltage Lines along the alley on the survey. Need High Voltage Line locations & elevations to confirm 14' radial clearance from the building.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10538607"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "11370137",
+    "cycle": 2,
+    "discipline": "City Light",
+    "date": "2025-02-12",
+    "sheet_page": 15,
+    "subject": "Additional survey or plan details needed",
+    "quote": "Correction: Survey requires locations and elevations of HVL to confirm clearance.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11370137"
+   }
+  ],
+  "permits": [
+   "3041357-LU",
+   "3043024-LU"
+  ]
+ },
+ {
+  "id": "sea.citylight.hvl-radial-clearance",
+  "title": "14 ft radial clearance from high-voltage lines",
+  "discipline": "City Light",
+  "cites": [
+   "SCL Construction Standard D2-3"
+  ],
+  "applies": {
+   "plan_all": [
+    "HIGH VOLTAGE|\\bHVL\\b"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "radial clearance from 26kV lines to any part of the structure",
+   "min_ft": 14
+  },
+  "message": "Keep 14 ft radial clearance between high-voltage lines and any part of the permanent structure.",
+  "common_mistake": "Clearance circles drawn as 14 ft diameter; they must show a 14 ft radius.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10538607",
+    "cycle": 1,
+    "discipline": "City Light",
+    "date": "2024-05-31",
+    "sheet_page": 12,
+    "subject": "SCL Construction Standard D2-3, Clearance from High Voltage",
+    "quote": "Fourteen (14) feet radial clearance is required between high voltage (26kV) power lines (including other high voltage elements below lines) and any part of the permanent structure.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10538607"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "11370137",
+    "cycle": 2,
+    "discipline": "City Light",
+    "date": "2025-02-12",
+    "sheet_page": 7,
+    "subject": "General Note",
+    "quote": "Comment: Circles should show 14' radial clearance, not 14' of diameter.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11370137"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "12112006",
+    "cycle": 3,
+    "discipline": "City Light",
+    "date": "2025-09-11",
+    "sheet_page": 1,
+    "subject": "Licensed Survey Required",
+    "quote": "Include both HVL phases in Alley West of the property on survey. Please show signed survey page in addition to survey overlay give on plan sheets. HVL elevations are needed for required sag calculations. Sag can be provided prior to re-submittal if elevations are provided to this reviewer in advance. For sag calculations, please contact:",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=12112006"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.zoning.pedestrian-access-easement-width",
+  "title": "Pedestrian access easement at least 5 ft wide",
+  "discipline": "Zoning",
+  "code": "SMC 23.53.025",
+  "cites": [
+   "SMC 23.53.025.F.1"
+  ],
+  "applies": {
+   "plan_all": [
+    "ACCESS EASEMENT|PEDESTRIAN ACCESS"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "width of the pedestrian access easement",
+   "min_ft": 5
+  },
+  "message": "An easement giving a lot pedestrian access to the street must be at least 5 ft wide.",
+  "code_clause": {
+   "code": "SMC 23.53.025",
+   "title": "Access easement standards",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.53RESTALEA_23.53.025ACEAST",
+   "version": "Sep 25, 2026 (current)",
+   "subsection": "F",
+   "text": "F. Pedestrian access easements. Where a lot proposed for a residential use abuts an alley but does not abut a street and the provisions of the zone require access by vehicles from the alley, or where the alley access is an exercised option, an easement providing pedestrian access to a street from the lot shall be provided meeting the following standards:\n\n1.\n\nEasement width shall be a minimum of 5 feet;\n\n2.\n\nEasements serving one or two dwelling units shall provide a paved pedestrian walkway at least 3 feet wide;\n\n3.\n\nEasements serving three or more dwelling units shall provide a paved pedestrian walkway at least 5 feet wide;\n\n4.\n\nEasements over 100 feet in length shall provide lighting at intervals not to exceed 50 feet. Lighting placement shall not exceed 15 feet in height;\n\n5.\n\nPedestrian access easements shall not exceed 200 feet in length."
+  },
+  "sources": [
+   {
+    "permit": "3043024-LU",
+    "doc": "12600880",
+    "cycle": 3,
+    "discipline": "Zoning",
+    "date": "2026-02-18",
+    "sheet_page": 6,
+    "subject": "Zoning - SMC 23.22 - Plats",
+    "quote": "Pedestrian Access Easement. Please refer to sheet 6 of 7, every short subdivision shall include adequate provision for pedestrian access and circulation easements, and where an easement providing pedestrian access to a street from the lot is required,the easement width shall be a minimum of 5 feet, Per SMC 23.53.025.F.1. Please show the 5 feet access easement on the short plat and revise and update the plan set as needed.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=12600880"
+   }
+  ],
+  "permits": [
+   "3043024-LU"
+  ]
+ },
+ {
+  "id": "sea.zoning.ev-ready-parking",
+  "title": "New parking spaces are EV-ready",
+  "discipline": "Zoning",
+  "code": "SMC 23.54.030",
+  "cites": [
+   "SMC 23.54.030.L"
+  ],
+  "applies": {
+   "plan_all": [
+    "PARKING|GARAGE",
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|NEW (SINGLE[- ]FAMILY|RESIDENCE|HOUSE|DWELLING|BUILDING)"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "EV[- ]?READY",
+    "ELECTRIC VEHICLE",
+    "\\bEVSE\\b",
+    "EV CHARG"
+   ]
+  },
+  "message": "New parking spaces provided with a new building must be EV-ready. Show the EV charging infrastructure.",
+  "code_clause": {
+   "code": "SMC 23.54.030",
+   "title": "Parking space and access standards",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.54QUDESTACOREPASOWAST_23.54.030PASPACST",
+   "version": "Sep 25, 2026 (current)"
+  },
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 2,
+    "subject": "Zoning - SMC 23.54 - Parking, Access, and Solid Waste",
+    "quote": "SMC 23.54.030 (Parking and Access): EV-Ready Stall(s): Per SMC 23.54.030.L, new parking spaces provided on a lot when a new building is constructed shall be \"EV-ready.\" Please update the plans to show the required electric vehicle charging infrastructure and demonstrate compliance with SMC 23.54.030.L.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   },
+   {
+    "permit": "7004518-CN",
+    "doc": "10899638",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-09-11",
+    "sheet_page": 5,
+    "subject": "Zoning - SMC 23.54 - Parking, Access, and Solid Waste",
+    "quote": "SMC 23.54.030 (Parking and Access): EV-Ready Stall(s): Per SMC 23.54.030.L, new parking spaces provided on a lot when a new building is constructed shall be \"EV-ready.\" Please update the plans to show the required electric vehicle charging infrastructure and demonstrate compliance with SMC 23.54.030.L.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10899638"
+   }
+  ],
+  "permits": [
+   "3041357-LU",
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.zoning.long-term-bike-parking",
+  "title": "Long-term bike parking, one per unit",
+  "discipline": "Zoning",
+  "code": "SMC 23.54.015",
+  "cites": [
+   "SMC 23.54.015.K",
+   "Director's Rule 6-2020"
+  ],
+  "applies": {
+   "plan_all": [
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|DWELLING UNITS"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "\\bBI(KE|CYCLE)S?\\b"
+   ]
+  },
+  "message": "Show long-term bike parking, one space per dwelling unit.",
+  "code_clause": {
+   "code": "SMC 23.54.015",
+   "title": "Required vehicular parking and maximum vehicular parking limits",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.54QUDESTACOREPASOWAST_23.54.015REVEPAMAVEPALI",
+   "version": "Sep 25, 2026 (current)"
+  },
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 1,
+    "subject": "Zoning - SMC 23.54 - Parking, Access, and Solid Waste",
+    "quote": "SMC 23.54.015 (Required Parking): Bike Parking Quantity: Under SMC 23.54.015.K, FIVE long-term bike parking are required for this project. Please update plans to show long term bike parking (one per unit). Refer to SMC 23.54.015.K.2 and Director's Rule 6-2020 for bike parking standards.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.zoning.light-and-glare-note",
+  "title": "Light and glare compliance note",
+  "discipline": "Zoning",
+  "cites": [
+   "SMC 23.45.534.A"
+  ],
+  "applies": {
+   "plan_all": [
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "GLARE",
+    "23\\.45\\.534"
+   ]
+  },
+  "message": "Add a compliance note on the site plan for exterior lighting and glare (SMC 23.45.534).",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 1,
+    "subject": "Zoning - SMC 23.45 - Multifamily",
+    "quote": "SMC 23.45.534 (Light and Glare): Compliance Note: Provide a compliance note on the site plan sheet for lighting in accordance with SMC 23.45.534.A.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.zoning.green-factor",
+  "title": "Green Factor plan",
+  "discipline": "Zoning",
+  "code": "SMC 23.45.524",
+  "cites": [
+   "SMC 23.45.524",
+   "Director's Rule 11-2020"
+  ],
+  "applies": {
+   "plan_all": [
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "GREEN FACTOR"
+   ]
+  },
+  "message": "Multifamily projects must include a completed Green Factor plan, landscaping plan and worksheet.",
+  "code_clause": {
+   "code": "SMC 23.45.524",
+   "title": "Landscaping standards",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.45MU_23.45.524LAST",
+   "version": "Sep 25, 2026 (current)"
+  },
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 1,
+    "subject": "Zoning - SMC 23.45 - Multifamily",
+    "quote": "SMC 23.45.524 (Landscaping): Green Factor Required: This project is subject to landscaping standards per SMC 23.45.524, including Green Factor requirements. See Director's Rule 11-2020 for additional information about Green Factor. Update the plan set to include a completed Green Factor plan, a landscaping plan, a Green Factor worksheet, and a Green Factor scoresheet.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.zoning.street-improvement-plan",
+  "title": "Street improvement plan in the plan set",
+  "discipline": "Zoning",
+  "applies": {
+   "plan_all": [
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "STREET IMPROVEMENT",
+    "\\bSIP\\b"
+   ]
+  },
+  "message": "Include the 30% street improvement plan (SIP) or SIP Lite in the plan set.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 1,
+    "subject": "Zoning - General and Special Corrections",
+    "quote": "Please include in the plan set the 30% street improvement plan (SIP) or SIP Lite. For the construction permit I will ask for the 60% SIP or 90% SIP Lite.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.mha.summary-table",
+  "title": "MHA summary table in the plan set",
+  "discipline": "Mandatory Housing Affordability",
+  "cites": [
+   "SMC 23.58B",
+   "SMC 23.58C",
+   "SDCI Tip 257"
+  ],
+  "applies": {
+   "plan_all": [
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "MHA[^\\n]{0,40}(SUMMARY|TABLE|PAYMENT|PERFORMANCE)",
+    "MANDATORY HOUSING AFFORDABILITY"
+   ]
+  },
+  "message": "Include the completed MHA summary table (payment or performance option) in the plan set, as in Tip 257.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10653454",
+    "cycle": 1,
+    "discipline": "Housing",
+    "date": "2024-07-02",
+    "sheet_page": 13,
+    "subject": "MHA Summary Table",
+    "quote": "Please include an MHA Summary Table in the plan set. For guidance on summary tables for both payment and performance options, please see Tip257, located at the following link: https://www.seattle.gov/DPD/Publications/CAM/Tip257.pdf",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10653454"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "12127496",
+    "cycle": 3,
+    "discipline": "Mandatory Housing Affordability",
+    "date": "2025-09-16",
+    "sheet_page": 3,
+    "subject": "Mandatory Housing Affordability",
+    "quote": "Provide the completed MHA-R Payment Option Summary Table as shown on page 8 of Tip 257. MHA-R Payment Option Summary Table",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=12127496"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ },
+ {
+  "id": "sea.tree.protection-fence-all-site-plans",
+  "title": "Tree protection fence on every site plan",
+  "discipline": "Tree",
+  "cites": [
+   "SMC 25.11.060.B.2"
+  ],
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "\\bTREE"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "TREE PROTECTION"
+   ]
+  },
+  "message": "Tree protection areas must be shown and labeled on all site plans, including the DWC sheet, consistently.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10976179",
+    "cycle": 1,
+    "discipline": "Tree",
+    "date": "2024-10-03",
+    "sheet_page": 3,
+    "subject": "Tree protection-SMC 25.11.060",
+    "quote": "Please show and clearly label tree protectionfences for all off-site Tier 2 and 3 trees with overhanging canopy on the site plan. Tree protection areas must be consistent across plan sheets.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10976179"
+   },
+   {
+    "permit": "7004518-CN",
+    "doc": "11287483",
+    "cycle": 2,
+    "discipline": "Tree",
+    "date": "2025-01-17",
+    "sheet_page": 3,
+    "subject": "Tree protection-SMC 25.11.060",
+    "quote": "Repeated correction: Please show and clearly label tree protectionfences for all off-site Tier 2 and 3 trees with overhanging canopy on the site plan. Tree protection areas must be consistent across plan sheets. Uppdated: SMC 25.11.060.B.2 states that tree protection areas must be shown on all site plans. Please show and clearly label tree protection fences on all site plans and any applicable civil sheets such as CSC and DWC sheets. Tree protection areas must be shown and consistent across all applicable sheets.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11287483"
+   },
+   {
+    "permit": "7004518-CN",
+    "doc": "11287483",
+    "cycle": 2,
+    "discipline": "Tree",
+    "date": "2025-01-17",
+    "sheet_page": 38,
+    "subject": "Tree protection-DWC",
+    "quote": "Please show and clearly label tree protection fences on the DWC sheet.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11287483"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.drainage.side-sewer-release-agreement",
+  "title": "Release agreement for side sewers under 2% slope",
+  "discipline": "Drainage",
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "SIDE SEWER"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "slope of each proposed side sewer; if any is under 2%",
+   "a Side Sewer Release and Indemnification Agreement": null
+  },
+  "message": "Side sewers with less than 2% slope require a recorded Side Sewer Release and Indemnification Agreement.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10947775",
+    "cycle": 1,
+    "discipline": "Drainage",
+    "date": "2024-09-26",
+    "sheet_page": 37,
+    "subject": "Side Sewer Release and Indemnification Agreement",
+    "quote": "Sheet C3.1: Since some of the proposed side sewers (drainage and/or sanitary) have less than a 2% slope, a Side Sewer Release and Indemnification Agreement is required. Please fill out the form at the link below and submit a Draft Side Sewer Release and Indemnification Agreement with the next submittal. Once I approve it, it will need to be signed, notarized and recorded. http://www.seattle.gov/documents/Departments/SDCI/Forms/SideSewerReleaseIndemnificationAgreement.pdf",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10947775"
+   },
+   {
+    "permit": "7004518-CN",
+    "doc": "11278516",
+    "cycle": 2,
+    "discipline": "Drainage",
+    "date": "2025-01-14",
+    "sheet_page": 38,
+    "subject": "DWC",
+    "quote": "Sheet C3.1: Side Sewer Release and Indemnification Agreement: Since some of the proposed side sewers (drainage and/or sanitary) have less than a 2% slope, a recorded Side Sewer Release and Indemnification Agreement is required with side sewer permit application. http://www.seattle.gov/documents/Departments/SDCI/Forms/SideSewerReleaseIndemnificationAgreement.pdf",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11278516"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.drainage.footing-drains-separate",
+  "title": "Footing drains kept off curb weeps and downspout lines",
+  "discipline": "Drainage",
+  "cites": [
+   "Side Sewer Director's Rule 4-2011, VII.C.5"
+  ],
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "FOOTING DRAIN"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "footing drain connections on the DWC plan"
+  },
+  "message": "Footing drains cannot discharge to a curb weep hole, and downspouts must not connect to a groundwater collection system.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10947775",
+    "cycle": 1,
+    "discipline": "Drainage",
+    "date": "2024-09-26",
+    "sheet_page": 37,
+    "subject": "Separated Lines Storm and Footings",
+    "quote": "Sheet C3.1: Per the Side Sewer Director's Rule 4-2011, Section VII.C.5 “In no case shall downspouts be connected directly to a groundwater collection system or the tightline connection from a groundwater collection system.” Discharging the footing drains to Curb Weep Hole is not permitted. https://www.seattle.gov/dpd/codes/dr/DR2011-4.pdf Please show a separate foundation/footing drain collection line and a separate storm drain collection system. Footing drains must be infiltrate on site(If feasible). If Footing Drains are not proposed, please add this note: \"NO FOOTING DRAINS PROPOSED ON THIS PROJECT\".",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10947775"
+   },
+   {
+    "permit": "7004518-CN",
+    "doc": "11278516",
+    "cycle": 2,
+    "discipline": "Drainage",
+    "date": "2025-01-14",
+    "sheet_page": 38,
+    "subject": "DWC",
+    "quote": "C 3.1: Footing drains cannot be discharged to the Non Infiltrating Bio Retention Planter. Per the Side Sewer Director's Rule 4-2011, Section VII.C.5 “In no case shall downspouts be connected directly to a groundwater collection system or the tight line connection from a groundwater collection system.” On the DWC Plan, please show a separate foundation/footing drain collection line and a separate storm drain collection system. Please show and label the Footing drains being routed to an onsite catch basin with a minimum 2-foot-deep sump with a down-turned elbow on the outlet prior to connecting to the proposed Infiltrating Drywell.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=11278516"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.building.garage-fire-separation",
+  "title": "Fire separation between dwelling and attached garage",
+  "discipline": "Ordinance/Structural",
+  "cites": [
+   "SRC R302.5",
+   "SRC R302.6"
+  ],
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "GARAGE"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "TYPE ?X",
+    "R302\\.6"
+   ]
+  },
+  "message": "Note the garage separation on the plans - 1/2 in. gypsum board on garage walls and 5/8 in. Type X gypsum board on the ceiling below habitable rooms.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10940281",
+    "cycle": 1,
+    "discipline": "Ordinance/Structural",
+    "date": "2024-09-24",
+    "sheet_page": 5,
+    "subject": "302 Fire Separation",
+    "quote": "SRC R302.5 and R302.6 - Provide a fire separation between the dwelling and private garage. Show or note on the plans the following: a) Min. 1/2” gypsum wallboard at garage walls and 5/8” Type X gypsum board ceiling separating the garage from the dwelling b) Min. 1/2” gypsum wallboard wrapping posts, beams and walls supporting the dwelling above the garage.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10940281"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.energy.high-efficacy-lamps-note",
+  "title": "High-efficacy lamps note",
+  "discipline": "Energy",
+  "cites": [
+   "SEC R404.1"
+  ],
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "ENERGY|LIGHTING"
+   ]
+  },
+  "check": {
+   "kind": "text_present",
+   "any": [
+    "HIGH[- ]EFFICACY"
+   ]
+  },
+  "message": "Add the note \"A minimum of 90 percent of permanently installed lamps in lighting fixtures shall be high-efficacy lamps.\"",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10894405",
+    "cycle": 1,
+    "discipline": "Energy",
+    "date": "2024-09-10",
+    "sheet_page": 14,
+    "subject": "Missing Lighting, high efficacy lamps",
+    "quote": "Sheet A6.0 SEC R404.1: Provide a note on the drawing, \"A minimum of 90 percent of permanently installed lamps in lighting fixtures shall be high-efficacy lamps.\"",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10894405"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.zoning.attached-garage-far",
+  "title": "Only 250 sq ft of an attached garage is exempt from FAR",
+  "discipline": "Zoning",
+  "cites": [
+   "SMC 23.44.011.C.3.b"
+  ],
+  "applies": {
+   "permit": "-CN$",
+   "plan_all": [
+    "GARAGE",
+    "FAR|FLOOR AREA"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "FAR calculation",
+   "max_exempt_sqft": 250
+  },
+  "message": "Only the first 250 sq ft of an attached garage is exempt from FAR; count the rest.",
+  "code_clause": null,
+  "sources": [
+   {
+    "permit": "7004518-CN",
+    "doc": "10899638",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-09-11",
+    "sheet_page": 3,
+    "subject": "Zoning - SMC 23.44 - Neighborhood Residential",
+    "quote": "SMC 23.44.011 (Floor Area Ratio): SMC 23.44.011.C.3.b only exempts the first 250 square feet of an attached garage. Please add the remaining 13 square feet into the FAR calculations.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10899638"
+   }
+  ],
+  "permits": [
+   "7004518-CN"
+  ]
+ },
+ {
+  "id": "sea.zoning.parking-stall-size",
+  "title": "Medium stalls (8 ft x 16 ft) with 22 ft backing",
+  "discipline": "Zoning",
+  "code": "SMC 23.54.030",
+  "cites": [
+   "SMC 23.54.030.B.1.a",
+   "SMC 23.54.030.E"
+  ],
+  "applies": {
+   "plan_all": [
+    "PARKING|GARAGE",
+    "ROWHOUSE|TOWNHOUSE|APARTMENT|MULTIFAMILY|NEW (SINGLE[- ]FAMILY|RESIDENCE|HOUSE|DWELLING|BUILDING)"
+   ]
+  },
+  "check": {
+   "kind": "manual",
+   "what": "stall size and backing distance",
+   "min": [
+    "8 ft x 16 ft",
+    "22 ft backing"
+   ]
+  },
+  "message": "Required stalls must be medium size (8 ft x 16 ft) with a 22 ft minimum backing distance; dimension both.",
+  "code_clause": {
+   "code": "SMC 23.54.030",
+   "title": "Parking space and access standards",
+   "url": "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=TIT23LAUSCO_SUBTITLE_IIILAUSRE_CH23.54QUDESTACOREPASOWAST_23.54.030PASPACST",
+   "version": "Sep 25, 2026 (current)",
+   "subsection": "B",
+   "text": "B. Parking space requirements. The required size of parking spaces shall be determined by whether the parking is for a residential, live-work, or nonresidential use. In structures containing residential uses and also containing either nonresidential uses or live-work units, parking that is clearly set aside and reserved for residential or live-work use shall meet the standards of subsection 23.54.030.B.1. Parking for all other uses within the structure shall meet the standards of subsection 23.54.030.B.2. All uses shall provide barrier-free accessible parking if required by the Seattle Building Code or the Seattle Residential Code.\n\n1.\n\nResidential uses\n\na.\n\nWhen five or fewer parking spaces are provided, the minimum required size of a parking space shall be for a medium vehicle, as described in subsection 23.54.030.A.2, except as provided in subsection 23.54.030.B.1.d.\n\nb.\n\nWhen more than five parking spaces are provided, a minimum of 60 percent of the parking spaces shall be striped for medium vehicles. The minimum size for a medium parking space shall also be the maximum size. Forty percent of the parking spaces may be striped for any size category in subsection 23.54.030.A, provided that when parking spaces are striped for large vehicles, the minimum required aisle width shall be as shown for medium vehicles.\n\nc.\n\nAssisted living facilities. Parking spaces shall be provided as in subsections 23.54.030.B.1.a and 23.54.030.B.1.b, except that a minimum of two spaces shall be striped for a large vehicle.\n\nd.\n\nFor an individual garage serving an individual dwelling unit, the minimum required size of a parking space shall be for a medium vehicle, as described in subsection 23.54.030.A.\n\n2.\n\nNonresidential uses\n\na.\n\nWhen ten or fewer parking spaces are provided, a maximum of 25 percent of the parking spaces may be striped for small vehicles. A minimum of 75 percent of the spaces shall be striped for large vehicles.\n\nb.\n\nWhen between 11 and 19 parking spaces are provided, a minimum of 25 percent of the parking spaces shall be striped for small vehicles. The minimum required size for these small parking spaces shall also be the maximum size. A maximum of 65 percent of the parking spaces may be striped for small vehicles. A minimum of 35 percent of the spaces shall be striped for large vehicles.\n\nc.\n\nWhen 20 or more parking spaces are provided, a minimum of 35 percent of the parking spaces shall be striped for small vehicles. The minimum required size for small parking spaces shall also be the maximum size. A maximum of 65 percent of the parking spaces may be striped for small vehicles. A minimum of 35 percent of the spaces shall be striped for large vehicles.\n\nd.\n\nThe minimum vehicle clearance shall be at least 6 feet 9 inches on at least one floor, and there shall be at least one direct entrance that is at least 6 feet 9 inches in height for all parking garages accessory to nonresidential uses and live-work units and for all flexible-use parking garages.\n\n3.\n\nLive-work uses. The first required parking space shall meet the parking standards for residential use. Additional required parking for a live-work use shall meet the parking standards for nonresidential use."
+  },
+  "sources": [
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 2,
+    "subject": "Zoning - SMC 23.54 - Parking, Access, and Solid Waste",
+    "quote": "SMC 23.54.030 (Parking and Access): Parking Space Size: The parking size shown on the floor plans is 7.5x15' or \"small vehicle\" size. Per SMC 23.54.030.B.1.a, the parking should be \"medium vehicle\" size or 8x16'. On the floor plans and site plan, show and dimension 8'x16' parking space consistent with SMC 23.54.030.B.1.a, and 23.54.030.A.2.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   },
+   {
+    "permit": "3041357-LU",
+    "doc": "10574407",
+    "cycle": 1,
+    "discipline": "Zoning",
+    "date": "2024-06-10",
+    "sheet_page": 1,
+    "subject": "Zoning - SMC 23.54 - Parking, Access, and Solid Waste",
+    "quote": "SMC 23.54.030 (Parking and Access): Backing Distance: Per SMC 23.54.030.E, the minimum backing distance for the medium-sized parking space shall be 22-ft. Please dimension this distance on the site plan or floor plan in order to demonstrate that the proposed parking configuration meets this standard.",
+    "url": "https://web.seattle.gov/dpd/edms/GetDocument?id=10574407"
+   }
+  ],
+  "permits": [
+   "3041357-LU"
+  ]
+ }
+]
