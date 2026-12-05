@@ -462,8 +462,10 @@ async function timeline() {
 const FACTORY = `${location.protocol}//${location.hostname}:4111/api/workflows`;
 const RKEY = `stamped:rules:${city}`;
 const RULE_JOB = 'seattle-round-one', RULE_QUARTER = '2025Q2';
+// Presets: a plain title the admin reads, and the exact instruction the agents get.
 const PRESETS = [
-  ['Show the rule behind each suggestion', `Show the code clause behind each suggestion. In cities/${city}/build.py add code and code_text to each topic: the clause cited most often in that topic's training comments, with its text taken word for word from ~/.stamped/train/${city}/code.jsonl; code: null when the topic's comments cite no clause in code.jsonl. Carry code and code_text into each draft of web/data/${city}/round-one.json.`],
+  { title: 'Show the rule behind each suggestion', hint: 'Each suggestion gets the code clause reviewers cite for it.',
+    ask: `Show the code clause behind each suggestion. In cities/${city}/build.py add code and code_text to each topic: the clause cited most often in that topic's training comments, with its text taken word for word from ~/.stamped/train/${city}/code.jsonl; code: null when the topic's comments cite no clause in code.jsonl. Carry code and code_text into each draft of web/data/${city}/round-one.json.` },
 ];
 // Every proposal ends with this, so a passing change shows up on screen and leaves the ranking alone unless asked.
 const SUFFIX = ` Then rebuild the rules and regenerate web/data/${city}/round-one.json with stamped-screen for the same permit, keeping its measured line. Do not change the topic ranking unless this change asks for it.`;
@@ -511,66 +513,113 @@ async function watchRun() {
   if (!R.outcome) poll = setTimeout(watchRun, 3000);
 }
 
-async function startRun(text) {
+async function startRun(text, ask) {
   const counts = await api('/run-counts');
   if (Object.values(counts).some(c => c.running || c.suspended)) throw new Error('The factory is busy with another run. Try again when it finishes.');
   const before = (await freshRules()).drafts;
   const { runId } = await api('/improve/create-run', {});
   // /start answers once the run is going (start-async would wait for the whole run)
-  await api(`/improve/start?runId=${encodeURIComponent(runId)}`, { inputData: { job: RULE_JOB, quarter: RULE_QUARTER, proposal: text + SUFFIX } });
-  R ={ runId, text, before, at: Date.now(), steps: [] }; rsave();
+  await api(`/improve/start?runId=${encodeURIComponent(runId)}`, { inputData: { job: RULE_JOB, quarter: RULE_QUARTER, proposal: ask + SUFFIX } });
+  R = { runId, text, ask, before, at: Date.now(), steps: [] }; rsave();
 }
 
 const draftKey = x => JSON.stringify([x.topic, x.text, x.code ?? null, x.code_text ?? null]);
-const checkRows = (title, cs) => cs.length ? h('div', {}, h('h3', {}, title), h('ul', { class: 'checks' },
-  cs.map(c => h('li', {}, h('span', { class: `tag ${c.pass ? 'ok' : 'cond'}` }, `${c.id} ${c.pass ? 'pass' : 'fail'}`), ' ', c.summary || '')))) : null;
+// The run in four stages a judge can follow; every factory step belongs to one.
+const STAGES = [
+  ['check', "Check today's app", ['replay-quarter-of-letters', 'gate-scores-live-app', 'refresh-second-letter-rates', 'report-failing-checks']],
+  ['build', 'Agents build the change', ['open-change-job', 'read-job-file', 'cut-job-branch-from-app', 'agent-writes-spec', 'agent-writes-code', 'agent-reviews-diff', 'agent-fixes-review-issues', 'block-forbidden-paths']],
+  ['test', 'Gate tests it on 100 unseen permits', ['gate-scores-held-out-permits']],
+  ['live', 'Goes live only if it passes', ['merge-into-app-or-reject', 'retry-or-person-decides']],
+];
+function stageStates() {
+  const steps = R.steps || [], seen = STAGES.map(([, , ids]) => steps.filter(([id]) => ids.includes(id)));
+  return STAGES.map(([key, label], i) => {
+    const mine = seen[i], later = seen.slice(i + 1).some(x => x.length);
+    const now = mine.find(([, st]) => st === 'running');
+    let state = !mine.length ? 'wait' : mine.some(([, st]) => st === 'failed') ? 'failed' : now || !(later || R.outcome) ? 'now' : 'done';
+    const lost = R.outcome === 'rejected' || R.outcome === 'needs-decision'; // the test said no: nothing went live
+    if (key === 'test' && lost) state = 'failed';
+    if (key === 'live' && R.outcome) state = R.outcome === 'passed' ? 'done' : lost ? 'wait' : 'failed';
+    if (R.outcome === 'error' && state === 'now') state = 'failed';
+    return { key, label, state, detail: now ? STEP[now[0]] || now[0] : null };
+  });
+}
+const mins = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const r1 = cs => { const m = (cs.find(c => c.id === 'R1')?.summary || '').match(/([+-][\d.]+)%/); return m ? `${m[1]} pts` : null; };
+const checkRows = cs => h('ul', { class: 'checks' }, cs.map(c => h('li', {}, h('span', { class: `tag ${c.pass ? 'ok' : 'cond'}` }, `${c.id} ${c.pass ? 'pass' : 'fail'}`), ' ', c.summary || '')));
 
 async function rules() {
   let r, online = true;
   try { r = await freshRules(); } catch { r = { drafts: [] }; }
-  try { await api('/run-counts'); R.offline = false; } catch { online = false; }
+  // don't hold the page on a slow or missing factory
+  try { await Promise.race([api('/run-counts'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1500))]); } catch { online = false; }
   const busy = R.runId && !R.outcome;
   if (busy && !poll) watchRun();
   const prev = R.outcome === 'passed' && R.before ? new Set(R.before.map(draftKey)) : null;
-  const changed = x => prev && !prev.has(draftKey(x));
-  const box = h('textarea', { rows: 3, id: 'change', placeholder: 'What changed? e.g. a rule, a reviewer request' }, ui.ruleText || '');
-  box.addEventListener('input', e => { ui.ruleText = e.target.value; });
-  const start = h('button', { class: 'btn primary', type: 'button', disabled: busy || !online, onclick: async () => {
-    const t = (ui.ruleText || '').trim();
-    if (!t) { ui.ruleErr = 'Say what changed first.'; route(); return; }
+  const changed = x => !!prev && !prev.has(draftKey(x));
+  const nChanged = (r.drafts || []).filter(changed).length;
+  const preset = PRESETS.find(p => p.title === ui.rulePreset);
+
+  // 1. What to change
+  const box = h('textarea', { rows: 2, id: 'change', placeholder: 'Or describe a change in your own words, e.g. "Reviewers now ask for an arborist report on every lot with a tree over 24 inches."', disabled: busy }, preset ? '' : ui.ruleText || '');
+  box.addEventListener('input', e => { ui.ruleText = e.target.value; if (ui.rulePreset) { ui.rulePreset = null; route(); } });
+  const ask = preset ? preset.ask : (ui.ruleText || '').trim();
+  const start = h('button', { class: 'btn primary', type: 'button', disabled: busy || !online || !ask, onclick: async () => {
     ui.ruleErr = null;
-    try { await startRun(t); poll = null; watchRun(); } catch (e) { ui.ruleErr = e.message; }
+    try { await startRun(preset ? preset.title : ask, ask); poll = null; watchRun(); ui.rulePreset = null; ui.ruleText = ''; } catch (e) { ui.ruleErr = e.message; }
     route();
-  } }, busy ? 'Factory is working…' : 'Update rules');
-  const outcome = {
-    passed: ['ok', 'Passed and merged', 'The gate passed the change, it was merged, and the suggestions below are live. Changed ones are marked.'],
-    rejected: ['cond', 'Rejected by the gate', 'The gate did not pass the change on held-out permits, so nothing changed here.'],
-    'needs-decision': ['human', 'Needs a person', 'The change failed the gate on every try. A person decides whether to retry or drop it (factory decision inbox).'],
-    error: ['cond', 'Run failed', 'The factory run stopped before the gate decided. Nothing changed here.'],
-  }[R.outcome];
-  return [
-    h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Rules'), h('p', { class: 'meta' }, `What Stamped suggests for ${r.kind || 'permit'}s, learned from past ${cityName} reviews.`))),
-    h('section', { class: 'card rulesform' },
-      h('div', { class: 'top' }, h('h2', {}, 'Update rules'), h('span', { class: 'tag fix' }, 'Admin')),
-      h('p', { class: 'lead' }, 'Describe the change. The software factory builds it, the gate scores it on 100 permits the factory never saw, and only a pass goes live.'),
-      online ? null : h('p', { class: 'err' }, 'The factory is offline (start it with pnpm run dev in factory/).'),
-      h('div', { class: 'presets' }, PRESETS.map(([label, text]) => h('button', { class: 'link', type: 'button', disabled: busy, onclick: () => { ui.ruleText = text; route(); } }, label))),
-      box, ui.ruleErr ? h('p', { class: 'err' }, ui.ruleErr) : null, start,
-      R.runId ? h('div', { class: 'runbox' },
-        h('p', { class: 'meta' }, `Run ${R.runId.slice(0, 8)} · started ${when(R.at)}${R.ended ? ` · ended ${when(R.ended)}` : ''}`),
-        h('p', { class: 'refs' }, R.text),
-        h('ol', { class: 'steps' }, (R.steps || []).map(([id, st]) => h('li', { class: st }, STEP[id] || id, ' ', h('span', { class: 'dim' }, st)))),
-        outcome ? [h('p', {}, h('span', { class: `tag ${outcome[0]}` }, outcome[1]), ' ', outcome[2]),
-          checkRows('Live app, before', R.gate?.before || []), checkRows('With the change', R.gate?.after || []),
-          R.gate?.receipt ? h('p', { class: 'refs' }, `Receipt ${R.gate.receipt} (factory board)`) : null,
-          R.error ? h('p', { class: 'err' }, R.error) : null] : null) : null),
-    h('section', { class: 'card' }, h('h2', {}, `Suggestions for ${r.permit || 'a sample permit'}`),
-      r.measured ? h('p', { class: 'lead' }, r.measured) : null,
-      h('ul', { class: 'rows' }, (r.drafts || []).map(x => h('li', { class: `item${changed(x) ? ' upd' : ''}` },
-        h('div', { class: 'top' }, h('h3', {}, cap(x.topic)), changed(x) ? h('span', { class: 'tag ok' }, 'Updated by the factory') : null),
-        h('p', {}, x.text),
-        x.code ? h('details', { class: 'clause' }, h('summary', {}, h('b', {}, x.code), ' · the rule'), x.code_text ? h('p', {}, x.code_text) : null) : null,
-        h('p', { class: 'refs' }, `From ${x.source_permit}`)))))];
+  } }, busy ? 'The factory is working…' : 'Update rules');
+  const form = h('section', { class: 'card rulesform' },
+    h('div', { class: 'top' }, h('h2', {}, 'Update rules'), h('span', { class: 'tag fix' }, 'Admin')),
+    h('p', { class: 'lead' }, 'Pick a change or describe one. AI agents build it, an independent test checks it on 100 past permits they never saw, and it goes live only if it passes.'),
+    online ? null : h('p', { class: 'err' }, 'The factory is offline. Start it with pnpm run dev in factory/.'),
+    h('div', { class: 'presets' }, PRESETS.map(p => h('button', { type: 'button', class: `preset${preset === p ? ' on' : ''}`, 'aria-pressed': String(preset === p), disabled: busy,
+      onclick: () => { ui.rulePreset = preset === p ? null : p.title; route(); } }, h('b', {}, p.title), h('span', {}, p.hint)))),
+    box, ui.ruleErr ? h('p', { class: 'err' }, ui.ruleErr) : null, start);
+
+  // 2. Progress and result
+  let run = null;
+  if (R.runId) {
+    const st = stageStates(), icon = { done: '✓', now: '…', failed: '✕', wait: '' };
+    const end = R.ended || Date.now();
+    const banner = {
+      passed: ['ok', 'Live now', `It passed the test and the suggestions below are updated${nChanged ? ` (${nChanged} changed, highlighted)` : ''}.`],
+      rejected: ['bad', 'Not shipped', 'It did not pass the test on unseen permits, so nothing changed. That is the point: only proven changes go live.'],
+      'needs-decision': ['warn', 'Needs a person', 'It failed the test on every try. A person decides whether to retry or drop it.'],
+      error: ['bad', 'Stopped', 'The run stopped before the test could decide. Nothing changed.'],
+    }[R.outcome];
+    const b4 = r1(R.gate?.before || []), af = r1(R.gate?.after || []);
+    run = h('section', { class: `card runcard${R.outcome ? ` ${banner[0]}` : ''}`, 'aria-live': 'polite' },
+      h('div', { class: 'top' }, h('h2', {}, R.outcome ? banner[1] : 'Working on it'), h('span', { class: 'meta' }, `${R.outcome ? 'took' : 'running'} ${mins(end - R.at)}`)),
+      h('p', { class: 'asked' }, '“', R.text, '”'),
+      h('ol', { class: 'stages' }, st.map(s => h('li', { class: s.state }, h('i', { 'aria-hidden': 'true' }, icon[s.state]), h('span', {}, s.label, s.detail ? h('small', {}, s.detail) : null)))),
+      banner ? h('p', { class: 'say' }, banner[2]) : null,
+      b4 ? h('p', { class: 'score' }, 'Reviewer topics found, compared with one list for every permit: ', h('b', {}, `today ${b4}`), af ? [' → ', h('b', {}, `with the change ${af}`), af === b4 ? ' (unchanged)' : ''] : null) : null,
+      R.outcome === 'passed' && nChanged ? h('p', {}, h('a', { href: '#rules', onclick: e => { e.preventDefault(); ui.onlyChanged = true; route().then(() => document.getElementById('suggestions')?.scrollIntoView({ behavior: 'smooth' })); } }, `See the ${nChanged} changed suggestions`)) : null,
+      R.error ? h('p', { class: 'err' }, R.error) : null,
+      h('details', { class: 'more' }, h('summary', {}, 'Details'),
+        R.gate?.before?.length ? [h('h3', {}, "Test results, today's app"), checkRows(R.gate.before)] : null,
+        R.gate?.after?.length ? [h('h3', {}, 'Test results, with the change'), checkRows(R.gate.after)] : null,
+        h('h3', {}, 'Every step'), h('ol', { class: 'steps' }, (R.steps || []).map(([id, s]) => h('li', { class: s }, STEP[id] || id, ' ', h('span', { class: 'dim' }, s)))),
+        h('h3', {}, 'What the agents were told'), h('p', { class: 'refs' }, R.ask || R.text),
+        h('p', { class: 'refs' }, `Run ${R.runId}${R.gate?.receipt ? ` · receipt ${R.gate.receipt}` : ''}`)));
+  }
+
+  // 3. The suggestions, with changes marked
+  const only = ui.onlyChanged && nChanged;
+  const shown = (r.drafts || []).filter(x => !only || changed(x));
+  const list = h('section', { class: 'card', id: 'suggestions' },
+    h('div', { class: 'top' }, h('h2', {}, `Suggestions for ${r.kind || 'permit'}s`),
+      nChanged ? h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !!ui.onlyChanged, onchange: e => { ui.onlyChanged = e.target.checked; route(); } }), ` Only the ${nChanged} changed`) : null),
+    h('p', { class: 'lead' }, `What a reviewer sees first on a new ${r.kind || 'permit'}, e.g. ${r.permit}. Each one is a real comment from a past ${cityName} review.`),
+    h('ul', { class: 'rows' }, shown.map(x => h('li', { class: `item${changed(x) ? ' upd' : ''}` },
+      h('div', { class: 'top' }, h('h3', {}, cap(x.topic)), changed(x) ? h('span', { class: 'tag ok' }, 'Changed') : null),
+      h('p', {}, x.text),
+      x.code ? h('details', { class: 'clause' }, h('summary', {}, 'Rule: ', h('b', {}, x.code)), x.code_text ? h('p', {}, x.code_text) : null) : null,
+      h('p', { class: 'refs' }, `From ${x.source_permit}`)))));
+
+  return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Rules'), h('p', { class: 'meta' }, `What Stamped suggests to ${cityName} reviewers, and how to change it.`))),
+    run, form, list];
 }
 
 // ---------- shell ----------
