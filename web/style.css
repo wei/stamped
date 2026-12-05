@@ -303,6 +303,51 @@ details.doc summary{cursor:pointer;font-weight:600}
 body.applicant .side{background:#8fb3e0;color:#0f161e}
 body.city .side{background:#e0583f;color:#fff}
 
+/* Rules page: Update rules panel (city admin) */
+.rulesform .top,.runcard .top,.card > .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+.rulesform .top{justify-content:flex-start}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:4px 0 14px}
+.preset{text-align:left;font:inherit;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line-2);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.preset span{color:var(--mute);font-size:.9rem}
+.preset:hover{border-color:var(--blue)}
+.preset.on{border-color:var(--blue);background:var(--blue-bg);box-shadow:0 0 0 1px var(--blue)}
+.preset:disabled{opacity:.5;cursor:default}
+.rulesform textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:8px;background:var(--sheet);color:var(--ink);resize:vertical;margin:0 0 14px}
+.rulesform textarea:focus-visible{border-color:var(--blue)}
+.runcard{margin-bottom:20px;border-left:6px solid var(--blue)}
+.runcard.ok{border-left-color:var(--ok)}
+.runcard.bad{border-left-color:var(--stamp)}
+.runcard.warn{border-left-color:var(--warn)}
+.asked{font-size:1.05rem;margin:4px 0 18px}
+.stages{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stages li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.stages li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;border:2px solid var(--line-2)}
+.stages li span{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.92rem}
+.stages li small{font-weight:400;color:var(--mute)}
+.stages li.done{color:var(--ink)}
+.stages li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.stages li.now{color:var(--ink);border-color:var(--blue);background:var(--blue-bg)}
+.stages li.now i{border-color:var(--blue);color:var(--blue);animation:blink 1.2s ease-in-out infinite}
+.stages li.failed{color:var(--stamp-ink);border-color:var(--stamp);background:var(--stamp-bg)}
+.stages li.failed i{background:var(--stamp);border-color:var(--stamp);color:#fff}
+@keyframes blink{50%{opacity:.35}}
+@media (max-width:760px){.stages{grid-template-columns:1fr 1fr}}
+.say{font-size:1.02rem;margin:0 0 8px}
+.score{margin:0 0 8px}
+.more{margin-top:10px}
+.more summary{cursor:pointer;color:var(--mute)}
+.more h3{margin:14px 0 4px;font-size:.95rem}
+.steps{margin:4px 0 8px;padding-left:22px}
+.steps li{margin:2px 0}
+.steps li.failed{color:var(--stamp-ink)}
+.checks{list-style:none;margin:4px 0 8px;padding:0}
+.checks li{margin:4px 0;font-size:.92rem}
+.toggle{font-size:.92rem;color:var(--mute);cursor:pointer}
+.clause{border-left:3px solid var(--blue);padding-left:10px;color:var(--mute);font-size:.92rem;margin:4px 0 8px}
+.clause summary{cursor:pointer}
+.clause p{white-space:pre-line;max-height:16em;overflow:auto;margin-top:6px}
+.item.upd{background:var(--ok-bg);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:8px}
+
 /* next-step bar: one sentence, what Stamped did, one action */
 .nextbar{display:flex;align-items:center;gap:20px;padding:14px var(--gut);background:var(--sheet);border-bottom:1px solid var(--line-2);min-height:72px}
 .nextbar .nt{flex:1;min-width:0}
