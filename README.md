@@ -1,6 +1,22 @@
-# Stamped
+<div align="center">
+
+<img src="https://socialify.git.ci/wei/stamped/image?description=1&descriptionEditable=Permit%20review%20that%20learns%20from%20the%20city%27s%20own%20past%20letters%2C%20gated%20on%20held-out%20permits.&font=Inter&language=1&name=1&owner=1&pattern=Plus&theme=Light" alt="Stamped" width="640">
 
 **Permit review that learns from the city's own past letters, and proves every change on permits it has never seen.**
+
+[![Built at c0mpiled-15](https://img.shields.io/badge/built%20at-c0mpiled--15-0f172a)](#)
+[![Mastra 1.87](https://img.shields.io/badge/Mastra-1.87-2563eb)](https://mastra.ai)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?logo=python&logoColor=white)](https://www.python.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![OpenAI](https://img.shields.io/badge/OpenAI-gpt--6.2--astra-111?logo=openai&logoColor=white)](https://platform.openai.com)
+[![Data: Seattle open data](https://img.shields.io/badge/data-Seattle%20open%20data-15803d)](https://data.seattle.gov)
+[![Gate receipts](https://img.shields.io/badge/gate%20receipts-in%20repo-d97706)](receipts/)
+
+</div>
+
+| **+11.2 pts** | **p = 0.0013** | **10 checks** | **0 merges** |
+|:---:|:---:|:---:|:---:|
+| round-one recall over one city-wide list, on 100 held-out permits | flagged replies really get a second letter more often, on 114 held-out replies (GLM-5.3 run, see Known limits) | per correction, in parallel: 8 AI reviewers by discipline, 2 in code | by an agent without a passing gate |
 
 Every extra review round costs a building applicant 30 to 45 days. Most second letters ask for the same things the
 first letter did, because a reply pointed elsewhere, deferred, or skipped an item. Stamped catches that before the
@@ -8,7 +24,8 @@ reply is sent, and lets the city reviewer read only what is weak or missing.
 
 Built in one day at c0mpiled-15 on public Seattle data. Two parts:
 
-- **The app** (`app` branch): a permit portal with an applicant view and a city reviewer view.
+- **The app** (`app` branch): a permit portal with an applicant view and a city reviewer view, and the
+  **permit factory** that checks every application.
 - **The software factory** (`master`, this branch): AI agents that onboard a new city and improve the app,
   where nothing ships unless a gate passes on held-out past permits.
 
@@ -27,54 +44,25 @@ holdout before any agent ran.
 
 ## How it works
 
-### 1. The software factory inside the app: every submission
+### 1. Permit factory inside the app: every application
 
 When an applicant sends replies to a correction letter, each correction goes to the reviewer for its discipline. Eight
 AI reviewers and two code checks run in parallel, then code verifies every quote before anything is approved.
 
-```mermaid
-flowchart TD
-  A[/"Applicant submits replies<br/>and revised plan set"/] --> SP["Sort each correction<br/>by review discipline"]
-  R[("City rules, learned<br/>from past letters")] --> SP
-  SP --> Z(["Zoning"]) & DR(["Drainage"]) & ST(["Structural"]) & EN(["Energy"]) & TR(["Tree"]) & AD(["Addressing"]) & GE(["Geotech"]) & OT(["Other"])
-  SP --> RX["Required text<br/>on plan"] & XS["Cited sheet really<br/>changed"]
-  Z & DR & ST & EN & TR & AD & GE & OT & RX & XS --> MG["Merge: answered /<br/>weak / missing"]
-  MG --> VF["Verify: every 'answered' quote<br/>is word for word in the reply"]
-  VF --> C{"All answered<br/>and verified?"}
-  C -->|yes| AP["Approved automatically<br/>(city's switch)"]
-  C -->|no| RV{{"City reviewer reads<br/>only weak and missing"}}
-  RV -->|accept| AP2["Approved"]
-  RV -->|ask again| L["Next letter"]
-  classDef ai fill:#dbeafe,stroke:#2563eb
-  classDef person fill:#fef3c7,stroke:#d97706
-  class Z,DR,ST,EN,TR,AD,GE,OT ai
-  class RV person
-```
+<img src="docs/flows/permit-factory.svg" alt="Permit factory: a permit application and the city rules go to sort by discipline; eight AI checks and two code checks run in parallel; merge; code verifies every quote; a city reviewer reads only weak and missing items, or the permit is approved automatically" width="100%">
 
-Blue: AI reviewer. Amber: person. Everything else is plain code. Runs as the Mastra workflow `review-panel`
-(`app:panel/`).
+Blue: AI. Grey: code. Amber: the city reviewer. Red puffs: a quote not found word for word, demoted to weak.
+The loop shows a weak application (the reviewer steps in) and then a clean one (approved automatically).
+Runs as the Mastra workflow `review-panel` (`app:panel/`). *Required text* looks for wording a correction asks for in
+the plan set's text; *Sheet changed* checks that a sheet a reply points to really changed in the new plan version.
 
 ### 2. Onboard a city (`onboard-city`)
 
-```mermaid
-flowchart LR
-  J[/"New city"/] --> SE["Download public permits,<br/>seal a held-out test set"] --> P{{"Person checks<br/>the sources"}}
-  P -->|no| X["Stop"]
-  P -->|ok| PL(["Agents plan, build,<br/>review and fix"]) --> GU["Guard: block edits to<br/>the gate and other cities"] --> G{"Gate: score on<br/>held-out permits"}
-  G -->|pass| L["City goes live"]
-  G -->|fail| D{{"Retry; a person<br/>decides after 3"}} -->|retry| PL
-```
+<img src="docs/flows/onboard-city.svg" alt="Onboard a city: seal a hidden test set, a person checks the sources, AI agents plan, build, review and fix, a guard blocks edits to the gate, the gate scores held-out permits; the first try fails and retries, the second passes and the city goes live" width="100%">
 
 ### 3. Improve (`improve`)
 
-```mermaid
-flowchart LR
-  Q[/"New quarter of<br/>city letters"/] --> S["Score the live app"] --> C{"Missed something,<br/>or a proposed change?"}
-  C -->|no| OK["No change"]
-  C -->|yes| PL(["Agents plan, build,<br/>review and fix"]) --> GU["Guard"] --> G{"Gate: score on<br/>held-out permits"}
-  G -->|pass| L["Change goes live"]
-  G -->|fail| D{{"Retry; a person<br/>decides after 3"}} -->|retry| PL
-```
+<img src="docs/flows/improve.svg" alt="Improve: a new quarter of letters is scored on the live app, each miss opens a job, AI agents build the change, the guard and the gate decide, and the change goes live on a pass" width="100%">
 
 Every gate run writes a receipt and a line in [`ledger.md`](ledger.md), including failures and human decisions.
 
@@ -102,6 +90,7 @@ master (factory)
 ├── board/       Receipts panel: live view of jobs, gate runs and counters
 ├── jobs/        One JSON file per factory job
 ├── receipts/    One JSON receipt per gate run
+├── docs/flows/  Animated flow charts (build_flows.py regenerates them)
 ├── ledger.md    Append-only log of every try, gate result and human decision
 └── CONTRACTS.md Interfaces every part agrees on
 
