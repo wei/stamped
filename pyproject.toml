@@ -1,12 +1,16 @@
 [project]
 name = "stamped"
 version = "0.1.0"
-description = "Stamped predict entrypoint (baseline)"
+description = "Stamped app: predict, build and screen entrypoints"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
 stamped-predict = "stamped.predict:main"
+stamped-build = "stamped.build:main"
+stamped-screen = "stamped.screen:main"
 
 [dependency-groups]
 dev = ["pytest"]

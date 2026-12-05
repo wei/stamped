@@ -10,7 +10,9 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : mask(c));
   return e;
 };
-const load = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
+const city = new URLSearchParams(location.search).get('city') || 'seattle';
+const cityName = city.replace(/(^|-)(\w)/g, (_, d, c) => (d && ' ') + c.toUpperCase());
+const load = n => fetch(`data/${city}/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 const pct = x => Math.round(x * 100) + '%';
 const state = { view: 'applicant', draft: {} }; // draft[id] = {status:'pending|accepted|removed', text}
 
@@ -18,7 +20,7 @@ async function roundOne() {
   const d = await load('round-one');
   d.drafts.forEach(x => state.draft[x.id] ??= { status: 'pending', text: x.text, editing: false });
   const sheet = h('div', { class: 'sheet' }, 'Plan sheet not available');
-  const img = new Image(); img.alt = 'Plan sheet'; img.onload = () => sheet.replaceChildren(img); img.src = d.sheet_image;
+  const img = new Image(); img.alt = 'Plan sheet'; img.onload = () => sheet.replaceChildren(img); if (d.sheet_image) img.src = d.sheet_image;
   const right = h('div');
   const render = () => {
     const city = state.view === 'city';
@@ -47,7 +49,7 @@ async function roundOne() {
         h('small', {}, 'Draft only. Nothing is sent.')) : null);
   };
   render();
-  return [h('h1', {}, `${d.kind[0].toUpperCase()}${d.kind.slice(1)}`), h('p', { class: 'sub' }, `${d.permit}, ${d.address}. Measured: ${d.measured}.${d.sample ? ' (sample data)' : ''}`),
+  return [h('h1', {}, `${d.kind[0].toUpperCase()}${d.kind.slice(1)}`), h('p', { class: 'sub' }, `${cityName}, ${d.permit}, ${d.address}.${d.measured ? ` Measured: ${d.measured}.` : ''}${d.sample ? ' (sample data)' : ''}`),
     h('div', { class: 'cols' }, sheet, right)];
 }
 
@@ -56,7 +58,7 @@ async function fixCheck() {
   const auto = h('input', { type: 'checkbox', id: 'auto' });
   auto.checked = !!d.approval.auto_enabled;
   const said = h('p', { class: 'src' });
-  return [h('h1', {}, `${d.discipline}, ${d.permit}`),
+  return [h('h1', {}, `${d.discipline}, ${d.permit}`), h('p', { class: 'sub' }, cityName),
     h('p', { class: 'rate' }, `This discipline sends a second letter ${pct(d.usual_rate)} of the time.${d.sample ? ' (sample data)' : ''}`),
     ...d.items.map(i => h('div', { class: 'item row' },
       h('div', {}, h('span', { class: 'lbl' }, 'Correction'), i.correction),
@@ -75,7 +77,7 @@ function flow() {
     ['Reply', 'Applicant answers each correction.'],
     ['Check each fix', 'Each reply is marked answered, weak or missing.', 'fix-check'],
     ['Approval', 'Reviewer approves. Automatic approval is off by default.', 'fix-check']];
-  return [h('h1', {}, 'How Stamped works'), h('p', { class: 'sub' }, 'One app, two views, Seattle first.'),
+  return [h('h1', {}, 'How Stamped works'), h('p', { class: 'sub' }, `One app, two views. City: ${cityName}.`),
     h('ol', { class: 'steps' }, s.map(([t, x, r]) => h('li', {}, h('b', {}, t), ': ', x, r ? h('a', { href: '#' + r }, 'open') : null)))];
 }
 
