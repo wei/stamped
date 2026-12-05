@@ -467,7 +467,8 @@ const PRESETS = [
 ];
 // Every proposal ends with this, so a passing change shows up on screen and leaves the ranking alone unless asked.
 const SUFFIX = ` Then rebuild the rules and regenerate web/data/${city}/round-one.json with stamped-screen for the same permit, keeping its measured line. Do not change the topic ranking unless this change asks for it.`;
-const STEP = { 'replay-quarter-of-letters': 'Load the quarter', 'gate-scores-live-app': 'Gate scores the live app', 'open-change-job': 'Open a job',
+const STEP = { 'replay-quarter-of-letters': 'Load the quarter', 'gate-scores-live-app': 'Gate scores the live app', 'refresh-second-letter-rates': 'Refresh rates',
+  'report-failing-checks': 'Report failing checks', 'open-change-job': 'Open a job',
   'read-job-file': 'Read the job', 'cut-job-branch-from-app': 'Copy the app for the agents', 'agent-writes-spec': 'Planner writes the spec',
   'agent-writes-code': 'Implementer writes the change', 'agent-reviews-diff': 'Reviewer checks the change', 'agent-fixes-review-issues': 'Fixer addresses review',
   'block-forbidden-paths': 'Guard checks the files touched', 'gate-scores-held-out-permits': 'Gate scores 100 unseen permits',
@@ -480,7 +481,9 @@ const api = (path, body) => fetch(`${FACTORY}${path}`, body === undefined ? {} :
 const freshRules = () => fetch(`data/${city}/round-one.json`, { cache: 'no-store' }).then(r => r.json());
 
 // Every step output in a run, nested workflows included, in the order the run reports them.
-const stepList = steps => Object.entries(steps || {}).map(([id, s]) => ({ id: id.split('.').pop(), status: s.status, output: s.output }));
+const WRAPPERS = new Set(['agents-build-change', 'build-and-gate-try', 'fix-then-review-again', 'no-change-needed']); // nested workflows: their steps are listed
+const stepList = steps => Object.entries(steps || {}).map(([id, s]) => ({ id: id.split('.').pop(), status: s.status, output: s.output }))
+  .filter(s => !WRAPPERS.has(s.id));
 // The run's gate results: the live app's ("before") and the last try's ("after").
 function gateOf(run) {
   const list = stepList(run.steps);
