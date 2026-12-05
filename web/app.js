@@ -725,7 +725,8 @@ function flowChart(states) {
   const d = h('div', { class: 'flow' });
   d.innerHTML = FLOW;
   for (const s of states) d.querySelector(`[data-k="${s.key}"]`)?.classList.add(s.state);
-  if (states.find(s => s.key === 'plan')?.state === 'done') d.querySelector('[data-k="job"]').classList.add('done');
+  // "Open a job" is the first moment of the plan step: done as soon as planning is under way
+  if (['now', 'done', 'failed'].includes(states.find(s => s.key === 'plan')?.state)) d.querySelector('[data-k="job"]').classList.add('done');
   return d;
 }
 
