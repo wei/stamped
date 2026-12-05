@@ -3,3 +3,5 @@
 - 2026-12-05 15:33 JST | seattle-fix-check | decision | human DECISION | A4 failed on items (p=0.27); ship reply-level flag as the claim via new check A4R; A4 unchanged; item marks shown as where to read, not claimed
 - 2026-12-05 15:33 JST | seattle-fix-check | try 2 | gate PASS | receipt receipts/seattle-fix-check-2.json | merged e69c3e1 (A4R reply level within letter length p=0.0013)
 - 2026-12-05 15:43 JST | improve-seattle-fix-check-2025Q2-mxa1gm8v | try 1 | run ERROR | reviewer reply was not valid JSON, workflow crashed before the gate (fixed: retry then fall back) | rejected, branch job/improve-seattle-fix-check-2025Q2-mxa1gm8v-1
+- 2026-12-05 15:51 JST | improve-seattle-fix-check-2025Q2-mxa1qv3z | try 1 | gate FAIL | receipt receipts/improve-seattle-fix-check-2025Q2-mxa1qv3z-1.json | rejected, branch job/improve-seattle-fix-check-2025Q2-mxa1qv3z-1
+- 2026-12-05 15:55 JST | improve-seattle-fix-check-2025Q2-mxa1qv3z | try 2 | run ERROR | implementer hit GLM's output limit; run stopped (fixed: agent errors now count as a failed try) | proposal stays rejected on try 1's gate result

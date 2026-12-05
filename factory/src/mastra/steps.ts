@@ -69,10 +69,13 @@ const plan = step('agent-writes-spec', 'agent: plan (job -> short spec + file li
 })
 
 const build = step('agent-writes-code', 'agent: build (implementer writes code with worktree tools)', async ({ inputData, mastra }) => {
-  await mastra.getAgent('implementer').generate(
-    `Spec:\n${inputData.spec}\nFiles to touch: ${inputData.files.join(', ')}`,
-    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
-  )
+  // an agent error (e.g. GLM spent its whole output budget reasoning) is a failed build, not a crashed run: review sees the diff as is
+  try {
+    await mastra.getAgent('implementer').generate(
+      `Spec:\n${inputData.spec}\nFiles to touch: ${inputData.files.join(', ')}`,
+      { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
+    )
+  } catch (e) { console.warn(`[factory] implementer error: ${(e as Error).message.slice(0, 200)}`) }
   return inputData
 })
 
@@ -89,10 +92,12 @@ export const review = step('agent-reviews-diff', 'agent: review (reads diff, ret
 
 const fix = step('agent-fixes-review-issues', 'agent: fix (fixer addresses review issues)', async ({ inputData, mastra }) => {
   if (inputData.approve) return inputData
-  await mastra.getAgent('fixer').generate(
-    `Spec:\n${inputData.spec}\nReview issues:\n- ${inputData.issues.join('\n- ')}`,
-    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
-  )
+  try {
+    await mastra.getAgent('fixer').generate(
+      `Spec:\n${inputData.spec}\nReview issues:\n- ${inputData.issues.join('\n- ')}`,
+      { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
+    )
+  } catch (e) { console.warn(`[factory] fixer error: ${(e as Error).message.slice(0, 200)}`) }
   return inputData
 })
 const fixRound = createWorkflow({ id: 'fix-then-review-again', inputSchema: State, outputSchema: State }).then(fix).then(review).commit()

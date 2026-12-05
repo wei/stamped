@@ -1,0 +1,95 @@
+{
+  "job": "improve-seattle-fix-check-2025Q2-mxa1qv3z",
+  "city": "seattle",
+  "n": 1,
+  "pass": false,
+  "commit": "c1b1842b6913b82ab50c4590347487f9b9ec6ef5",
+  "gate_hash": "f460c2bf58a4180ed3ccaa23cdc93bb8451508e99fb1c4e63a6031865611f8e9",
+  "data_hash": "811546f97838851fa7bdc601db5ecdd457bd5670872c3411b3d87794a81b3c9f",
+  "holdout_hash": "aec6c260643469d08e038eecacb64c9648df63dddff3114b96c308b373a36085",
+  "checks": [
+    {
+      "id": "A1",
+      "pass": true,
+      "summary": "row counts match",
+      "metrics": {}
+    },
+    {
+      "id": "A4R",
+      "pass": false,
+      "metrics": {
+        "strata": {
+          "6": [
+            [
+              3,
+              1
+            ],
+            [
+              12,
+              11
+            ]
+          ],
+          "4": [
+            [
+              7,
+              4
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "1": [
+            [
+              12,
+              1
+            ],
+            [
+              19,
+              3
+            ]
+          ],
+          "3": [
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          "2": [
+            [
+              6,
+              0
+            ],
+            [
+              9,
+              0
+            ]
+          ]
+        },
+        "p_mh": 0.346228281951089,
+        "observed": 20.0,
+        "expected": 19.223687423687423
+      },
+      "summary": "reply level within letter length: clean 20% (n=40) vs flagged 27% (n=74); flagged replies with a second letter 20 vs 19.2 expected at the same letter length, p=0.3462"
+    },
+    {
+      "id": "S1",
+      "pass": true,
+      "summary": "0 phone/email hits",
+      "metrics": {
+        "hits": 0
+      }
+    },
+    {
+      "id": "S0",
+      "pass": true,
+      "summary": "random marks and random topics fail",
+      "metrics": {}
+    }
+  ],
+  "at": "2026-12-05T15:51:40+09:00"
+}
