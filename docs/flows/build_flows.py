@@ -13,6 +13,8 @@ KIND = {  # fill, stroke, title colour, sub colour
     "agent": ("#dbeafe", "#93b4f5", "#0f172a", "#5d6475"),
     "human": ("#fef3c7", "#e5b45a", "#0f172a", "#5d6475"),
     "io": ("#334155", "#334155", "#ffffff", "#dbe4ff"),
+    "bad": ("#fef2f2", "#fca5a5", "#991b1b", "#b91c1c"),
+    "good": ("#dcfce7", "#4ade80", "#14532d", "#166534"),
 }
 EPS = 0.01
 
@@ -78,7 +80,7 @@ class Chart:
             node["bar"] = b
         return node
 
-    def path(self, key, d, dashed=False):
+    def path(self, key, d, dashed=False, color=BLUE):
         self.paths[key] = d
         if dashed:
             self.static.append(f'<path d="{d}" fill="none" stroke="#b5bbd1" stroke-width="1.5" stroke-dasharray="4 6"/>')
@@ -88,11 +90,11 @@ class Chart:
         self.init(ink, "stroke-dashoffset", 1)
         self.init(dot, "opacity", 0)
         self.anim[(dot, "motion")] = [(0, 0)]
-        self.tracks[key] = (ink, dot)
+        self.tracks[key] = (ink, dot, color)
 
     # ---------- actions ----------
     def travel(self, key, t0, dur):
-        ink, dot = self.tracks[key]
+        ink, dot, _ = self.tracks[key]
         self.at(ink, "stroke-dashoffset", t0, 1)
         self.tween(ink, "stroke-dashoffset", t0, t0 + dur, 1, 0)
         self.at(dot, "opacity", t0, 1)
@@ -101,8 +103,8 @@ class Chart:
         self.tween(dot, "motion", t0, t0 + dur, 0, 1)
         return t0 + dur
 
-    def on(self, node, t):
-        self.at(node["id"], "stroke", t, BLUE)
+    def on(self, node, t, color=BLUE):
+        self.at(node["id"], "stroke", t, color)
         self.at(node["id"], "stroke-width", t, 2.5)
         if node["kind"] == "io":
             self.at(node["id"], "fill", t, "#1e3a8a")
@@ -143,7 +145,7 @@ class Chart:
         self.flashes.append((f, x, y, s, fill, size))
 
     def reset(self, t):
-        for ink, dot in self.tracks.values():
+        for ink, dot, _ in self.tracks.values():
             self.at(ink, "stroke-dashoffset", t, 1)
         for n in self.nodes:
             _, stroke, _, _ = KIND[n["kind"]]
@@ -165,9 +167,9 @@ class Chart:
                 parts.append(f'<circle fill="{RED}" opacity="0" cx="0" cy="0" r="5">' + "".join(self.smil(p, a) for a in ("opacity", "cx", "cy", "r")) + "</circle>")
             else:
                 parts.append(s)
-        for key, (ink, dot) in self.tracks.items():
+        for key, (ink, dot, color) in self.tracks.items():
             d = self.paths[key]
-            parts.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="2.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1">{self.smil(ink, "stroke-dashoffset")}</path>')
+            parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1">{self.smil(ink, "stroke-dashoffset")}</path>')
         for n in self.nodes:
             i = n["id"]
             fill, stroke, _, _ = KIND[n["kind"]]
@@ -178,14 +180,14 @@ class Chart:
         parts += self.top
         parts += [f'<text x="{x}" y="{y}" font-size="{size}" font-weight="700" fill="{fill}" text-anchor="middle" opacity="0">{escape(s)}{self.smil(f, "opacity")}</text>'
                   for f, x, y, s, fill, size in self.flashes]
-        for key, (ink, dot) in self.tracks.items():
+        for key, (ink, dot, color) in self.tracks.items():
             pts = self.anim[(dot, "motion")] + [(self.T, 0)]
             kt, kp, last = [], [], -1
             for t, v in pts:
                 t = min(max(t, last + 0.0001), self.T) if kt else 0
                 kt.append(t / self.T); kp.append(v); last = t
             kt[-1] = 1
-            parts.append(f'<circle r="6.5" fill="{BLUE}" opacity="0">{self.smil(dot, "opacity")}'
+            parts.append(f'<circle r="6.5" fill="{color}" opacity="0">{self.smil(dot, "opacity")}'
                          f'<animateMotion dur="{self.T}s" repeatCount="indefinite" calcMode="linear" path="{self.paths[key]}" '
                          f'keyTimes="{";".join(f"{k:.4f}" for k in kt)}" keyPoints="{";".join(f"{p:g}" for p in kp)}"/></circle>')
         parts.append("</svg>")
@@ -365,8 +367,82 @@ def improve():
         None, "Change goes live", False)
 
 
+def impact():
+    c = Chart(1240, 408, 10, "Impact of Stamped: before Stamped, applicants wait 30 to 45 days per cycle and city staff "
+              "re-read full packets on repeat letters; with Stamped, browser pre-checks and parallel review catch weak "
+              "replies early so reviewers read only what needs attention or clean packets auto-approve; the software "
+              "factory automates city onboarding and rule updates behind a held-out gate.")
+
+    # Section 1: Before Stamped
+    c.static.append('<rect x="8" y="10" width="1224" height="106" rx="10" fill="#fffafa" stroke="#f5c2c7" stroke-dasharray="4 6"/>')
+    c.text(24, 30, "Before Stamped: multi-month wait and full manual re-reads", 12, 700, "#991b1b", anchor="start")
+    b1 = c.box(24, 44, 156, 58, "io", "Applicant files", "replies + plans")
+    b2 = c.box(212, 44, 156, 58, "bad", "30-45 day wait", "in city queue")
+    b3 = c.box(400, 44, 176, 58, "human", "City reads all", "every discipline")
+    b4 = c.box(608, 44, 188, 58, "bad", "Repeat letter", "missed sheet or gap")
+    b5 = c.box(828, 44, 176, 58, "bad", "+30-45 days", "full packet re-read")
+    b6 = c.box(1036, 44, 180, 58, "io", "Approved", "after extra cycles")
+    before = [b1, b2, b3, b4, b5, b6]
+    for i in range(len(before) - 1):
+        u, v = before[i], before[i + 1]
+        c.path(f"b{i}", f"M{u['x'] + u['w']} 73H{v['x']}", color=RED)
+
+    # Section 2: With Stamped (App)
+    c.static.append('<rect x="8" y="130" width="1224" height="132" rx="10" fill="#f8fbff" stroke="#bfdbfe" stroke-dasharray="4 6"/>')
+    c.text(24, 150, "With Stamped: gaps caught before filing, reviewers read only weak items", 12, 700, "#1e3a8a", anchor="start")
+    a1 = c.box(24, 184, 182, 62, "code", "Browser pre-check", "gaps caught early")
+    a2 = c.box(246, 184, 206, 62, "agent", "Parallel review", "8 AI + 2 code checks", bar=True)
+    a3 = c.box(492, 184, 186, 62, "code", "Quote check", "flags weak replies")
+    a4 = c.box(718, 184, 208, 62, "human", "City reviewer", "weak + missing only")
+    a5 = c.box(966, 184, 250, 62, "good", "Approved faster", "avoids 30-45 day cycles")
+    for i, (u, v) in enumerate(((a1, a2), (a2, a3), (a3, a4), (a4, a5))):
+        c.path(f"a{i}", f"M{u['x'] + u['w']} 215H{v['x']}")
+    c.path("afast", "M585 184V160H1091V184", dashed=True, color="#16a34a")
+    c.text(838, 152, "clean packet: auto-approved", 12, 600, "#166534")
+
+    # Section 3: Software factory (master)
+    c.static.append('<rect x="8" y="276" width="1224" height="118" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 6"/>')
+    c.text(24, 296, "Software factory (master): automated city onboarding and rule updates", 12, 700, "#0f172a", anchor="start")
+    f1 = c.box(24, 314, 198, 62, "io", "New city or rule", "records or proposal")
+    f2 = c.box(262, 314, 212, 62, "agent", "Factory agents", "plan, build, review, fix", bar=True)
+    f3 = c.box(514, 314, 214, 62, "code", "Guard + gate", "scored on held-out permits", bar=True)
+    f4 = c.box(768, 314, 196, 62, "human", "Person decides", "sources or 3 fails only")
+    f5 = c.box(1004, 314, 212, 62, "good", "Live on app", "receipt + ledger logged")
+    factory_nodes = [f1, f2, f3, f4, f5]
+    for i in range(len(factory_nodes) - 1):
+        u, v = factory_nodes[i], factory_nodes[i + 1]
+        c.path(f"c{i}", f"M{u['x'] + u['w']} 345H{v['x']}")
+
+    # Animate Before (slow, red) in parallel with Stamped App + Factory (fast)
+    tb = 0.2
+    c.on(b1, tb, RED)
+    for i, node in enumerate(before[1:]):
+        tb = c.travel(f"b{i}", tb, 0.9 if i in (0, 3) else 0.55)
+        c.on(node, tb, RED)
+        if i in (0, 3):
+            tb += 0.7
+
+    ta = 0.2
+    c.on(a1, ta); ta = c.travel("a0", ta + 0.25, 0.35)
+    c.on(a2, ta); ta = c.fill_bar(a2, ta, 0.75)
+    ta = c.travel("a1", ta, 0.3); c.on(a3, ta)
+    c.travel("afast", ta + 0.2, 0.95)
+    ta = c.travel("a2", ta + 0.2, 0.35); ta = c.wait(a4, ta, 0.8)
+    ta = c.travel("a3", ta, 0.35); c.on(a5, ta, "#16a34a")
+
+    tf = 0.2
+    c.on(f1, tf); tf = c.travel("c0", tf + 0.25, 0.35)
+    c.on(f2, tf); tf = c.fill_bar(f2, tf, 0.8)
+    tf = c.travel("c1", tf, 0.3); c.on(f3, tf); tf = c.fill_bar(f3, tf, 0.65)
+    tf = c.travel("c2", tf, 0.3); c.on(f4, tf)
+    tf = c.travel("c3", tf + 0.4, 0.35); c.on(f5, tf, "#16a34a")
+
+    c.T = round(max(tb, ta, tf) + 1.4, 2)
+    return c
+
+
 def main():
-    for name, chart in (("permit-factory", permit_factory()), ("onboard-city", onboard()), ("improve", improve())):
+    for name, chart in (("impact", impact()), ("permit-factory", permit_factory()), ("onboard-city", onboard()), ("improve", improve())):
         (OUT / f"{name}.svg").write_text(chart.svg())
         print(OUT / f"{name}.svg", f"{chart.T}s")
 

@@ -24,9 +24,7 @@ Built in a day at c0mpiled-15 on public Seattle records, in two parts:
 
 ## Impact
 
-- **Applicants:** Browser PDF checks scan plan sets and flag vague or ungrounded replies before a filing enters a 30 to 45 day queue.
-- **City reviewers:** Round-one comments start from past letters and Seattle code clauses. On resubmissions, reviewers skip verified answers and read only weak or missing items, or let clean packets auto-approve.
-- **Onboarding and updates:** Adding a city or changing a rule runs as a factory job checked against real historical permits instead of hand-coding and guessing.
+<img src="docs/flows/impact.svg" alt="Impact of Stamped: before Stamped, applicants wait 30 to 45 days per cycle and city staff re-read full packets on repeat letters; with Stamped, browser pre-checks and parallel review catch weak replies early so reviewers read only what needs attention or clean packets auto-approve; the software factory automates city onboarding and rule updates behind a held-out gate" width="100%">
 
 ## How the software factory works (`master`)
 
