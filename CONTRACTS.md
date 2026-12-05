@@ -80,7 +80,7 @@ One line per event, newest last:
 ```json
 {"permit": "3040123-LU", "kind": "unit lot subdivision", "address": "...",
  "sheet_image": "sheets/3040123-LU.png", "measured": "names 69% of reviewer topics on 100 held-out permits; one list for every permit 59%",
- "drafts": [{"id": "t1", "topic": "Tree protection", "text": "past comment text", "source_permit": "..."}],
+ "drafts": [{"id": "t1", "topic": "Tree protection", "text": "past comment text", "source_permit": "...", "code": "SMC 25.11.050", "code_text": "..."}],
  "real_notes": ["optional, for the reveal"]}
 ```
 
@@ -123,3 +123,25 @@ Every job, gate run and prediction names one city. Seattle is city 1.
   `$STAMPED_HOLDOUT/<city>/`; `data_hash` = hash of the city's train manifest.
 - Guard: a job may touch `cities/<its city>/`, `web/data/<its city>/` and shared
   code, never another city's folders.
+
+## Code clauses (added 2026-12-05, agreed with Wei)
+
+- Seal saves the city's code text into the training snapshot as
+  `~/.stamped/train/<city>/code.jsonl`, one row per clause:
+  `{"code": "SMC 25.11.050", "text": "...", "source_url": "...", "fetched": "2026-12-05"}`.
+  Its sha256 goes in the manifest like every other train file.
+- Each topic in `cities/<city>/rules/*.yaml` gains three fields:
+
+```yaml
+- topic: Tree protection
+  draft: "past comment text"
+  source_permit: 3038811-LU
+  code: SMC 25.11.050        # clause the topic rests on; null if none confirmed
+  code_text: "..."           # exact wording copied from code.jsonl
+  check: none                # or {field: side_setback_ft, min: 5} / {field: ..., max: ...}
+```
+
+- `code` comes from a clause cited in past comments, or a model suggestion a
+  person confirmed. Never an unconfirmed model guess: leave it null instead.
+- `code_text` must match the `code.jsonl` row for that clause word for word.
+- Each `round-one.json` draft gains `"code"` and `"code_text"`.
