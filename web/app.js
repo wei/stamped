@@ -40,7 +40,11 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 addEventListener('storage', e => { if (e.key !== KEY) return; try { S = JSON.parse(e.newValue) || fresh(); } catch { S = fresh(); } route(); });
 const log = (who, title, note) => S.events.push({ at: Date.now(), who, title, note });
 const nav = hash => { if (location.hash === `#${hash}`) route(); else location.hash = hash; };
-const go = (stage, hash) => { S.stage = stage; save(); nav(hash); };
+let flash = null; // one-line confirmation shown once on the list page an action lands on
+const go = (stage, hash, msg) => { S.stage = stage; save(); flash = msg; nav(hash); };
+// A page with nothing to do at this stage goes back to the list instead of showing a dead end.
+const home = () => { location.replace(`#${ROLES[ROLE].home}`); return []; };
+const flashLine = () => { const f = flash; flash = null; return f ? h('p', { class: 'sent', role: 'status' }, f) : null; };
 document.getElementById('reset').addEventListener('click', () => { if (confirm('Start the case over? Both sides are cleared.')) reset(); });
 const reset = () => { S = fresh(); ui = { sel: null, sheet: null, edit: {} }; save(); nav(ROLES[ROLE].home); };
 
@@ -68,16 +72,14 @@ const markOf = (d, id) => {
   if (!r) return 'missing';
   return m && m.reply === r ? m.status : 'changed';
 };
-const waiting = (title, text, link) => [head(null, title, text),
-  h('section', { class: 'card wait' }, h('p', { class: 'actions' }, link ? h('a', { class: 'btn', href: link[0] }, link[1]) : null, h('a', { class: 'btn', href: '#timeline' }, 'See the timeline')))];
 
 // ---------- applicant ----------
 async function precheck() {
   const d = await loadCase();
-  if (S.stage !== 'draft') return applicantStatus(d);
+  if (S.stage !== 'draft') return home();
   const n = Object.values(S.fixed).filter(Boolean).length;
   const submit = h('button', { class: 'btn primary', type: 'button', onclick: () => {
-    log('applicant', 'Applied', n ? `Fixed ${n} before submitting` : `Plan set, ${d.plan_set.sheets} sheets`); go('submitted', 'precheck');
+    log('applicant', 'Applied', n ? `Fixed ${n} before submitting` : `Plan set, ${d.plan_set.sheets} sheets`); go('submitted', 'permits', 'Submitted. The city has your plan set.');
   } }, 'Submit application');
   return [
     head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit),
@@ -100,7 +102,7 @@ async function permits() {
   const d = await loadCase();
   const st = { draft: ['Draft, not submitted', 'cycle', '#precheck', 'Open pre-check'], submitted: ['With the city', null, '#timeline', 'Timeline'],
     letter: [`Letter ${S.cycle} to answer`, 'human', '#letter', 'Answer the letter'], replied: ['Replies sent', null, '#timeline', 'Timeline'], approved: ['Approved', 'ok', '#timeline', 'Timeline'] }[S.stage];
-  return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'My permits'), h('p', { class: 'meta' }, `${cityName} land use.`))),
+  return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'My permits'), h('p', { class: 'meta' }, `${cityName} land use.`))), flashLine(),
     h('section', { class: 'card' }, h('div', { class: 'scroll' }, h('table', { class: 'tbl' },
       h('thead', {}, h('tr', {}, ['Permit', 'Project', 'Status', ''].map(t => h('th', {}, t)))),
       h('tbody', {}, h('tr', {}, h('td', { class: 'mono' }, PERMIT), h('td', {}, `${cap(d.kind)}, ${d.address.replace(`, ${cityName}`, '')}`),
@@ -108,23 +110,16 @@ async function permits() {
         h('td', { class: 'r' }, h('a', { href: st[2] }, st[3])))))))];
 }
 
-function applicantStatus(d) {
-  if (S.stage === 'submitted') return waiting('With the city', `Submitted. A ${cityName} land use planner is reviewing your plan set.`);
-  if (S.stage === 'replied') return waiting('Replies sent', `The planner is reading your replies to letter ${S.cycle}.`);
-  if (S.stage === 'letter') return waiting('A letter from the city', `Letter ${S.cycle} has ${S.sent.length} correction${S.sent.length === 1 ? '' : 's'} to answer.`, ['#letter', 'Answer the letter']);
-  return waiting('Approved', `Your ${d.kind} is approved.`, ['#timeline', 'See the timeline']);
-}
-
 async function letter() {
   const d = await loadCase();
-  if (S.stage !== 'letter') return applicantStatus(d);
+  if (S.stage !== 'letter') return home();
   const byId = Object.fromEntries(d.drafts.map(x => [x.id, x]));
   const check = h('button', { class: 'btn', type: 'button', onclick: () => {
     check.disabled = true; check.textContent = 'Checking…';
     setTimeout(() => { S.checked = true; save(); route(); }, 700); // shortcut: stored marks for the real replies; a backend would call stamped/marker.py
   } }, S.checked ? 'Check again' : 'Check my replies');
   const send = h('button', { class: 'btn primary', type: 'button', onclick: () => {
-    log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false; go('replied', 'letter');
+    log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false; go('replied', 'permits', `Replies to letter ${S.cycle} sent.`);
   } }, 'Send replies');
   return [
     head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', 'Reply to each correction. Check your replies before you send them.', [check, send]),
@@ -142,11 +137,11 @@ async function letter() {
 // ---------- city ----------
 async function queue() {
   const [q, d] = await Promise.all([load('queue'), loadCase()]);
-  const live = { draft: ['Not submitted yet', null], submitted: ['New submission', 'warn', '#review'], letter: [`Letter ${S.cycle} sent`, null, '#review'],
+  const live = { draft: ['Not submitted yet', null], submitted: ['New submission', 'warn', '#review'], letter: [`Letter ${S.cycle} sent`, null, '#timeline'],
     replied: ['Replies to check', 'warn', '#replies'], approved: ['Approved', 'ok', '#approved'] }[S.stage];
   const rows = [{ permit: PERMIT, kind: d.kind === 'short plat' ? 'Short plat' : cap(d.kind), address: d.address.replace(`, ${cityName}`, ''), status: live[0], tone: live[1], href: live[2] },
     ...q.filter(p => p.permit !== PERMIT && !p.permit.endsWith('-CN')).map(p => ({ ...p, href: `#permit?p=${p.permit}`, tone: null, status: 'Not opened' }))];
-  return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Review queue'), h('p', { class: 'meta' }, `Land use, City of ${cityName}.`))),
+  return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Review queue'), h('p', { class: 'meta' }, `Land use, City of ${cityName}.`))), flashLine(),
     h('section', { class: 'card' }, h('div', { class: 'scroll' }, h('table', { class: 'tbl' },
       h('thead', {}, h('tr', {}, ['Permit', 'Project', 'Status', ''].map(t => h('th', {}, t)))),
       h('tbody', {}, rows.map(p => h('tr', {},
@@ -173,8 +168,7 @@ async function permit() {
 let ui = { sel: null, sheet: null, edit: {} };
 async function review() {
   const d = await loadCase();
-  if (S.stage === 'draft') return waiting('Nothing to review yet', 'The applicant has not submitted this permit.');
-  if (S.stage !== 'submitted') return waiting(`Letter ${S.cycle} sent`, S.stage === 'letter' ? 'Waiting for the applicant to reply.' : 'The applicant replied.', S.stage === 'replied' ? ['#replies', 'Check the replies'] : ['#timeline', 'See the timeline']);
+  if (S.stage !== 'submitted') return home();
   d.drafts.forEach(x => { S.pick[x.id] ??= !x.human && !S.fixed[x.id]; S.text[x.id] ??= x.text; });
   const sheets = d.sheets;
   ui.sheet ??= d.drafts[0].sheet;
@@ -183,7 +177,7 @@ async function review() {
   const send = h('button', { class: 'btn primary', type: 'button', onclick: () => {
     S.cycle = 1; S.sent = d.drafts.filter(x => S.pick[x.id]).map(x => x.id);
     S.sent.forEach(id => { S.replies[id] = d.replies.items[id]?.reply ?? ''; }); // the applicant's real replies, as a draft they can change
-    log('city', 'Letter 1', `${S.sent.length} corrections`); go('letter', 'review');
+    log('city', 'Letter 1', `${S.sent.length} corrections`); go('letter', 'queue', `Letter 1 sent with ${S.sent.length} corrections.`);
   } });
   const select = (id, scroll) => {
     ui.sel = id; ui.sheet = d.drafts.find(x => x.id === id).sheet; draw();
@@ -231,13 +225,13 @@ async function review() {
 
 async function replies() {
   const d = await loadCase();
-  if (S.stage !== 'replied') return waiting('No replies to check', S.stage === 'letter' ? 'Waiting for the applicant to reply.' : 'Nothing is waiting on you for this permit.', ['#queue', 'Back to the queue']);
+  if (S.stage !== 'replied') return home();
   const byId = Object.fromEntries(d.drafts.map(x => [x.id, x]));
   const open = S.sent.filter(id => markOf(d, id) !== 'answered');
   const approve = h('button', { class: 'btn primary', type: 'button', onclick: () => { log('city', 'Approved', `After ${S.cycle} letter${S.cycle === 1 ? '' : 's'}`); go('approved', 'approved'); } }, 'Approve');
   const again = open.length ? h('button', { class: 'btn', type: 'button', onclick: () => {
     S.cycle += 1; S.sent = open; S.sent.forEach(id => { S.replies[id] = ''; });
-    log('city', `Letter ${S.cycle}`, `${open.length} corrections asked again`); go('letter', 'replies');
+    log('city', `Letter ${S.cycle}`, `${open.length} corrections asked again`); go('letter', 'queue', `Letter ${S.cycle} sent with ${open.length} corrections.`);
   } }, `Ask again on ${open.length}`) : null;
   return [
     head(h('span', { class: 'tag human' }, `Reply ${S.cycle}`), 'Replies to check', `The applicant answered letter ${S.cycle}. Each reply is marked; you decide.`, [again, approve]),
@@ -249,7 +243,7 @@ async function replies() {
 
 async function approved() {
   const d = await loadCase();
-  if (S.stage !== 'approved') return waiting('Not approved yet', 'This permit is still in review.', ['#queue', 'Back to the queue']);
+  if (S.stage !== 'approved') return home();
   const at = S.events.findLast(e => e.title === 'Approved').at;
   return [h('section', { class: 'card decision' },
     h('div', { class: 'stampmark press', 'aria-hidden': 'true' }, h('b', {}, 'Approved'), h('span', {}, `${PERMIT} · ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase()}`)),
@@ -277,7 +271,7 @@ async function timeline() {
 
 // ---------- shell ----------
 const ROLES = {
-  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits'], ['precheck', 'Pre-check'], ['letter', 'Letter'], ['timeline', 'Timeline']] },
+  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits'], ['timeline', 'Timeline']] },
   city: { home: 'queue', persona: `Land use planner · City of ${cityName}`, nav: [['queue', 'Review queue'], ['timeline', 'Timeline']] },
 };
 const routes = {
@@ -291,7 +285,7 @@ async function route() {
   if (!routes[want] || (routes[want][0] && routes[want][0] !== ROLE)) { location.replace(`#${ROLES[ROLE].home}`); return; }
   const render = routes[want][1], r = ROLES[ROLE];
   document.getElementById('persona').textContent = r.persona;
-  const navKey = { review: 'queue', replies: 'queue', approved: 'queue', permit: 'queue' }[want] || want;
+  const navKey = { review: 'queue', replies: 'queue', approved: 'queue', permit: 'queue', precheck: 'permits', letter: 'permits' }[want] || want;
   document.getElementById('nav').replaceChildren(...r.nav.map(([k, t]) => h('a', { href: `#${k}`, 'aria-current': k === navKey ? 'page' : null }, t)));
   try { $app.replaceChildren(...(await render()).filter(Boolean)); }
   catch (e) { $app.replaceChildren(h('p', { class: 'err' }, `Could not load ${e.message}.`)); }
