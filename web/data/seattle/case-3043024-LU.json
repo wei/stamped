@@ -6,17 +6,41 @@
   "scope": "One parcel into two",
   "sheet_image": "sheets/3043024-LU-sheet-4.webp",
   "sheets": {
+    "1": {
+      "title": "Cover, notes and declarations",
+      "image": "sheets/3043024-LU-sheet-1.webp",
+      "w": 2417,
+      "h": 1626
+    },
+    "2": {
+      "title": "Block and boundary detail",
+      "image": "sheets/3043024-LU-sheet-2.webp",
+      "w": 2417,
+      "h": 1626
+    },
     "3": {
       "title": "Existing site conditions",
-      "image": "sheets/3043024-LU-sheet-3.webp"
+      "image": "sheets/3043024-LU-sheet-3.webp",
+      "w": 2709,
+      "h": 1376
     },
     "4": {
       "title": "Short subdivision detail",
-      "image": "sheets/3043024-LU-sheet-4.webp"
+      "image": "sheets/3043024-LU-sheet-4.webp",
+      "w": 2709,
+      "h": 1376
     },
     "5": {
       "title": "Easement detail",
-      "image": "sheets/3043024-LU-sheet-5.webp"
+      "image": "sheets/3043024-LU-sheet-5.webp",
+      "w": 2709,
+      "h": 1376
+    },
+    "6": {
+      "title": "Legal descriptions",
+      "image": "sheets/3043024-LU-sheet-6.webp",
+      "w": 2417,
+      "h": 1626
     }
   },
   "plan_set": {
@@ -92,14 +116,14 @@
       "title": "Typical Drainage Condition #1 is missing from the first sheet.",
       "text": "Add the note so drainage plans can wait until the building permit.",
       "source_permit": "3043024-LU",
-      "sheet": "5",
+      "sheet": "1",
       "refs": [
         "SMC 22.807.020.A.1.b",
         "Stormwater Manual B-1.1.4"
       ],
       "pin": [
-        9,
-        12
+        52,
+        5
       ]
     },
     {

@@ -189,11 +189,11 @@ async function review() {
       h('div', { class: 'vt' }, h('h2', {}, s.title), h('span', { class: 'mono meta' }, `Sheet ${ui.sheet} of ${d.plan_set.sheets}`)),
       h('div', { class: 'tabs', role: 'group', 'aria-label': 'Sheets' }, Object.keys(sheets).map(n =>
         h('button', { type: 'button', 'aria-pressed': String(n === ui.sheet), onclick: () => { ui.sheet = n; draw(); } }, `Sheet ${n}`))),
-      h('div', { class: 'plan' }, h('img', { src: s.image, alt: `Sheet ${ui.sheet}, ${s.title}, from the submitted plan set`, width: 2709, height: 1376 }),
+      h('div', { class: 'plan' }, h('a', { href: s.image, target: '_blank', rel: 'noopener', title: 'Open full size' }, h('img', { src: s.image, alt: `Sheet ${ui.sheet}, ${s.title}, from the submitted plan set`, width: s.w, height: s.h })),
         here.map(x => h('button', { type: 'button', class: `pin${x.human ? ' human' : ''}${S.pick[x.id] ? '' : ' off'}`,
           style: `left:${x.pin[0]}%;top:${x.pin[1]}%`, 'aria-current': ui.sel === x.id ? 'true' : null,
           'aria-label': `Correction ${x.id}: ${x.title}`, onclick: () => select(x.id, true) }, x.id))),
-      h('p', { class: 'caption' }, 'Drawing from the submitted plan set, title block cropped.'));
+      h('p', { class: 'caption' }, 'From the submitted plan set, title block cropped, contact details hidden. Click the sheet to open it full size.'));
   };
   const draw = () => {
     const kept = d.drafts.filter(x => S.pick[x.id]).length;
