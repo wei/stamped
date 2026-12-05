@@ -3,17 +3,14 @@
 <title>Stamped</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <header class="bar">
-  <a class="mark" href="#">Stamped</a>
-  <nav id="nav" aria-label="Main"></nav>
-  <div class="who">
-    <button type="button" id="tourlink" class="tourlink">Walkthrough</button>
-    <span id="persona"></span>
-    <div class="switch" role="group" aria-label="View as">
-      <button type="button" data-role="applicant">Applicant</button>
-      <button type="button" data-role="city">City</button>
-    </div>
-  </div>
+  <span class="mark">Stamped</span>
+  <span class="case" id="case"></span>
+  <button type="button" id="reset" class="tourlink">Start over</button>
 </header>
-<main id="app" tabindex="-1"></main>
+<ol class="strip" id="strip" aria-label="Steps of this permit"></ol>
+<main class="panes">
+  <section class="pane" id="applicant" aria-labelledby="ph-a"></section>
+  <section class="pane" id="city" aria-labelledby="ph-c"></section>
+</main>
 <script src="app.js"></script>
 </body></html>

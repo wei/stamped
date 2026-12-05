@@ -14,7 +14,7 @@ web
 - **City plan reviewer**: opens a submission and its plan sheets. Job: accept,
   edit or remove drafted corrections, then check each applicant reply and approve.
 
-Both work the same permit case. One portal, a role switch (Applicant / City).
+Both work the same permit case on one screen: applicant on the left (paper), city on the right (ink).
 
 ## Product Purpose
 
