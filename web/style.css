@@ -398,8 +398,9 @@ body.city .side{background:#e0583f;color:#fff}
 @media (prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:toastin 220ms ease-out}@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 
 /* review panel: demo options and the workflow graph (panel/ Mastra run) */
-.demobar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:20px 0 12px;font-size:.89rem}
-.demobar .lbl{font-weight:600;color:var(--mute);text-transform:none}
+.demobar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:16px 0 8px;font-size:.8rem;color:var(--mute)}
+.demobar .link{font-weight:400;color:var(--mute)}
+.demobar .link[aria-pressed=true]{color:var(--ink-2);text-decoration:none}
 .seg.mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .panelg{padding:22px 26px}
 .panelg .phead{display:flex;align-items:center;justify-content:space-between;gap:12px}

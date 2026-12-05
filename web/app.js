@@ -389,14 +389,20 @@ function fillReplies(d, kind) {
   S.sent.forEach(id => { S.replies[id] = d.replies.items[id]?.reply ?? ''; });
   if (kind === 'vague') S.replies[vague] = 'See revised plans.';
   if (kind === 'blank') S.replies[blank] = '';
+  S.replySet = kind; S.panelRun = null; // the last run judged the old replies
   S.checked = false; save(); route();
 }
-const demoBar = d => h('div', { class: 'demobar', role: 'group', 'aria-label': 'Demo options' },
-  h('span', { class: 'lbl' }, 'Demo'),
-  h('div', { class: 'seg mode' }, ['recorded', 'live'].map(m => h('button', { type: 'button', 'aria-pressed': String((S.panelMode || 'recorded') === m),
-    title: m === 'live' ? 'Each reviewer calls the OpenAI API' : 'Replays saved marks for the three reply sets', onclick: () => { S.panelMode = m; save(); route(); } }, m === 'live' ? 'Live' : 'Recorded'))),
-  h('span', { class: 'lbl' }, 'Replies'),
-  ...[['complete', 'All complete'], ['vague', 'One vague'], ['blank', 'One unanswered']].map(([k, t]) => h('button', { class: 'link', type: 'button', onclick: () => fillReplies(d, k) }, t)));
+// Kept quiet on purpose: the demo starts on Recorded with every reply complete.
+const demoBar = d => {
+  const opt = (on, label, title, run) => h('button', { class: 'link', type: 'button', 'aria-pressed': String(on), title, onclick: run }, label);
+  const mode = S.panelMode || 'recorded', set = S.replySet || 'complete';
+  return h('div', { class: 'demobar', role: 'group', 'aria-label': 'Demo options' },
+    h('span', {}, 'Demo:'),
+    ...['recorded', 'live'].map(m => opt(mode === m, m === 'live' ? 'Live' : 'Recorded',
+      m === 'live' ? 'Each reviewer calls the OpenAI API' : 'Replays saved marks for the three reply sets', () => { S.panelMode = m; save(); route(); })),
+    h('span', { 'aria-hidden': 'true' }, '·'),
+    ...[['complete', 'All complete'], ['vague', 'One vague'], ['blank', 'One unanswered']].map(([k, t]) => opt(set === k, t, null, () => fillReplies(d, k))));
+};
 
 function panelGraph() {
   const P = S.panelRun, st = id => P?.steps?.[id];
