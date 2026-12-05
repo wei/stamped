@@ -4,6 +4,7 @@ import json
 import sys
 
 import re
+from pathlib import Path
 
 from . import fetch, lint, markup, pdftext, permit
 
@@ -47,7 +48,8 @@ def _text(doc_id):
 
 def cmd_lint(a):
     rules = lint.load(a.city)
-    print(json.dumps(lint.run(rules, _text(a.doc_id), a.permit), indent=1))
+    kind = lint.kind_of(a.permit, fetch.description(a.permit), a.city) if a.permit else None
+    print(json.dumps(lint.run(rules, _text(a.doc_id), a.permit, kind), indent=1))
     return 0
 
 
@@ -70,11 +72,12 @@ def plan_sets(p):
 def cmd_lint_history(a):
     """Lint every plan set of a permit; mark where the city's own letters asked for the same thing."""
     rules = lint.load(a.city)
-    built = {r["id"]: r for r in json.loads((lint.LINT / a.city / "rules.json").read_text())}
+    built = {r["id"]: r for r in rules}
     r, plans = plan_sets(a.permit)
+    kind = lint.kind_of(a.permit, fetch.description(a.permit), a.city)
     sym = {"pass": "PASS", "fail": "FAIL", "needs_review": "look", "n/a": "-"}
-    print(f"{a.permit}: " + " | ".join(f"{p['label']} {p['date']} ({p['doc']})" for p in plans))
-    res = {p["doc"]: {x["id"]: x for x in lint.run(rules, p["text"], a.permit)} for p in plans}
+    print(f"{a.permit} ({kind}): " + " | ".join(f"{p['label']} {p['date']} ({p['doc']})" for p in plans))
+    res = {p["doc"]: {x["id"]: x for x in lint.run(rules, p["text"], a.permit, kind)} for p in plans}
     for rule in rules:
         row = [res[p["doc"]][rule["id"]]["status"] for p in plans]
         if set(row) == {"n/a"}:
@@ -84,6 +87,19 @@ def cmd_lint_history(a):
     if a.json:
         print(json.dumps({"permit": a.permit, "plans": [{k: v for k, v in p.items() if k != "text"} for p in plans],
                           "results": res}, indent=1))
+    return 0
+
+
+def cmd_lint_report(a):
+    """Local HTML page: lint history of each permit, and optionally unseen permits (JSON from a run)."""
+    from . import report
+    rules = lint.load(a.city)
+    hs = [report.history(p, plan_sets(p)[1], rules, a.city) for p in a.permits]
+    unseen = json.loads(Path(a.unseen).read_text()) if a.unseen else None
+    out = fetch.CACHE / "report" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.render(hs, rules, unseen))
+    print(out)
     return 0
 
 
@@ -104,6 +120,11 @@ def main(argv=None):
     s.add_argument("--permit", help="permit number, for rules scoped to a permit type")
     s.add_argument("--city", default="seattle")
     s.set_defaults(fn=cmd_lint)
+    s = sub.add_parser("lint-report", help="write a local HTML page of lint results (cache/report/index.html)")
+    s.add_argument("permits", nargs="+")
+    s.add_argument("--unseen", help="JSON rows {permit, kind, res, asked} from an out-of-sample run")
+    s.add_argument("--city", default="seattle")
+    s.set_defaults(fn=cmd_lint_report)
     s = sub.add_parser("lint-history", help="lint every plan set of a permit, next to the city's letters")
     s.add_argument("permit")
     s.add_argument("--city", default="seattle")

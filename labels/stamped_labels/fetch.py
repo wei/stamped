@@ -72,3 +72,12 @@ def cached_json(url, name):
     """Generic cached JSON GET (e.g. Socrata pages); cache key is a hash of the URL."""
     key = hashlib.sha256(url.encode()).hexdigest()[:16]
     return json.loads(get(url, CACHE / "http" / f"{name}-{key}.json"))
+
+
+PERMITS_URL = "https://data.seattle.gov/resource/ht3q-kdvx.json?permitnum={permit}&$select=permitnum,description"
+
+
+def description(permit):
+    """The permit's public description from the land use permit list (cached). None if not listed."""
+    rows = cached_json(PERMITS_URL.format(permit=permit), f"permit-{permit}")
+    return rows[0].get("description") if rows else None

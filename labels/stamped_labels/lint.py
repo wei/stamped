@@ -27,26 +27,44 @@ def _rx(p):
     return re.compile(p, re.I)
 
 
-def load(city="seattle"):
+def load_source(city="seattle"):
+    """The hand-written rules (rules.yaml)."""
     return yaml.safe_load((LINT / city / "rules.yaml").read_text())
+
+
+def load(city="seattle"):
+    """The built rules (rules.json): sources resolved, kinds derived. Run lint-build first."""
+    return json.loads((LINT / city / "rules.json").read_text())
+
+
+def kind_of(permit, description=None, city="seattle"):
+    if permit and permit.endswith("-CN"):
+        return "building permit"
+    d = (description or "").lower()
+    for k in yaml.safe_load((LINT / city / "kinds.yaml").read_text()):
+        if k["match"] and re.search(k["match"], d):
+            return k["name"]
+    return "other"
 
 
 def _flat(text):
     return re.sub(r"[ \t]+", " ", text)
 
 
-def applies(rule, text, permit=None):
+def applies(rule, text, permit=None, kind=None):
     a = rule.get("applies", {})
+    if rule.get("kinds") and kind not in rule["kinds"]:
+        return False
     if a.get("permit") and not (permit and _rx(a["permit"]).search(permit)):
         return False
     return (all(_rx(p).search(text) for p in a.get("plan_all", []))
             and not any(_rx(p).search(text) for p in a.get("plan_none", [])))
 
 
-def check(rule, text, permit=None):
+def check(rule, text, permit=None, kind=None):
     """One rule against one plan text -> {id, status, evidence}. Evidence is redacted."""
     text = _flat(text)
-    if not applies(rule, text, permit):
+    if not applies(rule, text, permit, kind):
         return {"id": rule["id"], "status": "n/a"}
     c = rule["check"]
     if c["kind"] == "manual":
@@ -60,8 +78,8 @@ def check(rule, text, permit=None):
     raise ValueError(f"{rule['id']}: unknown check kind {c['kind']}")
 
 
-def run(rules, text, permit=None):
-    return [check(r, text, permit) for r in rules]
+def run(rules, text, permit=None, kind=None):
+    return [check(r, text, permit, kind) for r in rules]
 
 
 # ---- build: resolve sources and code text ----
@@ -97,7 +115,8 @@ def _clause(code, cites, city):
 def build(city="seattle"):
     """rules.yaml -> rules.json with resolved, redacted sources. Raises if a source is not found."""
     letters, missing, out = _letters(), [], []
-    for rule in load(city):
+    kinds = {}
+    for rule in load_source(city):
         srcs = []
         for s in rule.get("sources", []):
             hit = next((m for m in letters.get(str(s["doc"]), []) if s["match"].lower() in m["comment"].lower()), None)
@@ -107,7 +126,10 @@ def build(city="seattle"):
             srcs.append({"permit": hit["permit"], "doc": str(s["doc"]), "cycle": hit["cycle"], "discipline": hit["discipline"],
                          "date": hit["date"], "sheet_page": hit["page"], "subject": hit["subject"],
                          "quote": redact.redact(hit["comment"]), "url": DOC_URL.format(s["doc"])})
+        for x in srcs:  # a rule applies to the kinds of application it was raised on, and no others
+            kinds.setdefault(x["permit"], kind_of(x["permit"], fetch.description(x["permit"]), city))
         out.append({**{k: v for k, v in rule.items() if k != "sources"},
+                    "kinds": sorted({kinds[x["permit"]] for x in srcs}),
                     "code_clause": _clause(rule.get("code"), rule.get("cites"), city) if rule.get("code") else None,
                     "sources": srcs, "permits": sorted({x["permit"] for x in srcs})})
     if missing:

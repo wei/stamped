@@ -20,6 +20,10 @@
    ]
   },
   "message": "A lot that does not abut the street it is addressed from needs an easement or covenant on the street-abutting lot for posting its address sign. Show the sign area, its dimensions and its legal description.",
+  "kinds": [
+   "short subdivision",
+   "unit lot subdivision"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -69,6 +73,10 @@
    "labeled on each parcel of the survey": null
   },
   "message": "Label each parcel on the survey with the address the city assigned to it.",
+  "kinds": [
+   "short subdivision",
+   "unit lot subdivision"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -123,6 +131,9 @@
    ]
   },
   "message": "When drainage review is deferred to the building permit, add Typical Drainage Condition 1 (\"The subdivision of the property will not reduce the requirements of the Seattle Stormwater Code and the Seattle Side Sewer Code...\") to the first sheet.",
+  "kinds": [
+   "short subdivision"
+  ],
   "code_clause": {
    "code": "SMC 22.807.020",
    "title": "Drainage control review and application requirements",
@@ -166,6 +177,9 @@
    ]
   },
   "message": "Show a side sewer / service drain easement across the front parcel for the benefit of the rear parcel.",
+  "kinds": [
+   "short subdivision"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -208,6 +222,10 @@
    ]
   },
   "message": "Show the existing electrical service route and any high-voltage lines (location and elevation) on the survey.",
+  "kinds": [
+   "new building",
+   "short subdivision"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -268,6 +286,9 @@
   },
   "message": "Keep 14 ft radial clearance between high-voltage lines and any part of the permanent structure.",
   "common_mistake": "Clearance circles drawn as 14 ft diameter; they must show a 14 ft radius.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -327,6 +348,9 @@
    "min_ft": 5
   },
   "message": "An easement giving a lot pedestrian access to the street must be at least 5 ft wide.",
+  "kinds": [
+   "short subdivision"
+  ],
   "code_clause": {
    "code": "SMC 23.53.025",
    "title": "Access easement standards",
@@ -376,6 +400,10 @@
    ]
   },
   "message": "New parking spaces provided with a new building must be EV-ready. Show the EV charging infrastructure.",
+  "kinds": [
+   "building permit",
+   "new building"
+  ],
   "code_clause": {
    "code": "SMC 23.54.030",
    "title": "Parking space and access standards",
@@ -432,6 +460,9 @@
    ]
   },
   "message": "Show long-term bike parking, one space per dwelling unit.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": {
    "code": "SMC 23.54.015",
    "title": "Required vehicular parking and maximum vehicular parking limits",
@@ -475,6 +506,9 @@
    ]
   },
   "message": "Add a compliance note on the site plan for exterior lighting and glare (SMC 23.45.534).",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -514,6 +548,9 @@
    ]
   },
   "message": "Multifamily projects must include a completed Green Factor plan, landscaping plan and worksheet.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": {
    "code": "SMC 23.45.524",
    "title": "Landscaping standards",
@@ -554,6 +591,9 @@
    ]
   },
   "message": "Include the 30% street improvement plan (SIP) or SIP Lite in the plan set.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -594,6 +634,9 @@
    ]
   },
   "message": "Include the completed MHA summary table (payment or performance option) in the plan set, as in Tip 257.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -643,6 +686,9 @@
    ]
   },
   "message": "Tree protection areas must be shown and labeled on all site plans, including the DWC sheet, consistently.",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -699,6 +745,9 @@
    "a Side Sewer Release and Indemnification Agreement": null
   },
   "message": "Side sewers with less than 2% slope require a recorded Side Sewer Release and Indemnification Agreement.",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -746,6 +795,9 @@
    "what": "footing drain connections on the DWC plan"
   },
   "message": "Footing drains cannot discharge to a curb weep hole, and downspouts must not connect to a groundwater collection system.",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -797,6 +849,9 @@
    ]
   },
   "message": "Note the garage separation on the plans - 1/2 in. gypsum board on garage walls and 5/8 in. Type X gypsum board on the ceiling below habitable rooms.",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -835,6 +890,9 @@
    ]
   },
   "message": "Add the note \"A minimum of 90 percent of permanently installed lamps in lighting fixtures shall be high-efficacy lamps.\"",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -873,6 +931,9 @@
    "max_exempt_sqft": 250
   },
   "message": "Only the first 250 sq ft of an attached garage is exempt from FAR; count the rest.",
+  "kinds": [
+   "building permit"
+  ],
   "code_clause": null,
   "sources": [
    {
@@ -915,6 +976,9 @@
    ]
   },
   "message": "Required stalls must be medium size (8 ft x 16 ft) with a 22 ft minimum backing distance; dimension both.",
+  "kinds": [
+   "new building"
+  ],
   "code_clause": {
    "code": "SMC 23.54.030",
    "title": "Parking space and access standards",
