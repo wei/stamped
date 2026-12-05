@@ -1,0 +1,28 @@
+[
+  {
+    "permit": "3043024-LU",
+    "docId": "11843731",
+    "discipline": "City Light Review",
+    "date": "2025-06-27",
+    "subject": "Additional survey or plan details needed",
+    "page": 3,
+    "x_in": 11.4179,
+    "y_in": 8.3864,
+    "layer": "Review Comment",
+    "review_type": "City Light",
+    "comment": "The electrical service to the existing building (to remain) is not shown on survey. Survey and show the service for further review."
+  },
+  {
+    "permit": "3043024-LU",
+    "docId": "11843731",
+    "discipline": "City Light Review",
+    "date": "2025-06-27",
+    "subject": "Relocation of existing electrical service required",
+    "page": 3,
+    "x_in": 12.4758,
+    "y_in": 8.3993,
+    "layer": "Review Comment",
+    "review_type": "City Light",
+    "comment": "Pending confirmation of the existing route of service, be advised, service relocation to a new City Light easement area may be required. If needed, the new easement area must be sufficient in width to accommodate new overhead or underground facilities and meet SCL clearance requirements from other utilities and structures. Review City Light Construction Standard 0214.00."
+  }
+]

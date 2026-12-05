@@ -166,3 +166,8 @@ node_modules/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# labels: raw PDFs, extracted text, HTTP caches (never committed)
+labels/cache/
+labels/.venv/
+labels/**/__pycache__/

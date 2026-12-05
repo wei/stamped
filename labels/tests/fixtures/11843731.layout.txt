@@ -1,0 +1,24 @@
+3043024-LU Plan Set - Land Use_City Light Review.pdf Markup
+Summary 06-27-2025
+Additional survey or plan details needed (1)
+                  Subject: Additional survey or plan details needed
+                  Page Index: 3                                                 The electrical service to the existing building (to
+                  Author:                                                       remain) is not shown on survey. Survey and show
+                  X: 11.4179 in                                                 the service for further review.
+                  Y: 8.3864 in
+                  Layer: Review Comment
+                  Review Type: City Light
+
+
+Relocation of existing electrical service required (1)
+                  Subject: Relocation of existing electrical service required
+                  Page Index: 3                                                 Pending confirmation of the existing route of
+                  Author:                                                       service, be advised, service relocation to a new
+                  X: 12.4758 in                                                 City Light easement area may be required.
+                  Y: 8.3993 in
+                  Layer: Review Comment                                         If needed, the new easement area must be
+                  Review Type: City Light                                       sufficient in width to accommodate new overhead
+                                                                                or underground facilities and meet SCL clearance
+                                                                                requirements from other utilities and structures.
+                                                                                Review City Light Construction Standard 0214.00.
+
