@@ -10,7 +10,10 @@ import { ROOT, TRAIN, appWorktree, cityOf, ledger, readJob, runGate, writeBoard,
 const untilDone = async ({ inputData }: { inputData: z.infer<typeof State> }) => inputData.done
 
 // Line B: replay a quarter against the live app; open an improve job when the gate fails.
-const Q = z.object({ quarter: z.string(), job: z.string().describe('job whose checks score the live app') })
+const Q = z.object({
+  quarter: z.string(), job: z.string().describe('job whose checks score the live app'),
+  proposal: z.string().optional().describe('a proposed change (e.g. a rule update); built by agents and decided by the gate even when the live app passes'),
+})
 const Scored = Q.extend({ pass: z.boolean(), failing: z.array(z.string()) })
 
 const replay = createStep({
@@ -35,9 +38,9 @@ const coverage = createStep({
 const openJob = createStep({
   id: 'open-improve-job', description: 'code: write a new improve job file', inputSchema: Scored, outputSchema: z.object({ jobId: z.string() }),
   execute: async ({ inputData }) => {
-    const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}-${Date.now().toString(36)}`
-    writeJob({ id, kind: 'improve', title: `fix ${inputData.failing.join(', ')} on ${inputData.quarter}`,
-      input: `Replay of ${inputData.quarter} fails checks ${inputData.failing.join(', ')} for "${base.title}". Fix the app so they pass.`,
+    const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}-${Date.now().toString(36)}`, p = inputData.proposal
+    writeJob({ id, kind: 'improve', title: p ? `proposed: ${p.slice(0, 80)}` : `fix ${inputData.failing.join(', ')} on ${inputData.quarter}`,
+      input: p ? `Proposed change for "${base.title}" (${inputData.quarter}): ${p}` : `Replay of ${inputData.quarter} fails checks ${inputData.failing.join(', ')} for "${base.title}". Fix the app so they pass.`,
       city: base.city, checks: base.checks, failing_cases: inputData.failing, status: 'queued', tries: 0, max_tries: 3 })
     return { jobId: id }
   },
@@ -49,10 +52,10 @@ const healthy = createStep({
 })
 
 export const improve = createWorkflow({
-  id: 'improve', description: 'Replay a quarter, score the live app, open and build a fix job if the gate fails',
+  id: 'improve', description: 'Replay a quarter, score the live app; a failing gate or a proposed change opens a job that agents build and the gate decides',
   inputSchema: Q, outputSchema: z.any(),
 }).then(replay).then(score).then(refreshRates).then(coverage)
-  .branch([[async ({ inputData }) => !inputData.pass, fixLive], [async ({ inputData }) => inputData.pass, healthy]])
+  .branch([[async ({ inputData }) => !inputData.pass || !!inputData.proposal, fixLive], [async ({ inputData }) => inputData.pass && !inputData.proposal, healthy]])
   .commit()
 
 // Line C: onboard a city. Seal its public records, a person confirms the sources, then the same attempt loop.
