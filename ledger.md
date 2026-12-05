@@ -1,1 +1,2 @@
 - 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)
+- 2026-12-05 15:29 JST | seattle-fix-check | try 1 | gate FAIL | receipt receipts/seattle-fix-check-1.json | rejected, branch build/fixcheck (A4 item level p=0.27; reply level passes p=0.0001)

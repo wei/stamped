@@ -1,0 +1,62 @@
+{
+  "job": "seattle-fix-check",
+  "city": "seattle",
+  "n": 1,
+  "pass": false,
+  "commit": "41239e14f716abb97399dc0c53d4ab674922f2d1",
+  "gate_hash": "93d7f94a9cf6f8750f2ff2c117086e0b2fd5afa2c00ea5a3e2392b31ab3a9d69",
+  "data_hash": "811546f97838851fa7bdc601db5ecdd457bd5670872c3411b3d87794a81b3c9f",
+  "holdout_hash": "aec6c260643469d08e038eecacb64c9648df63dddff3114b96c308b373a36085",
+  "checks": [
+    {
+      "id": "A1",
+      "pass": true,
+      "summary": "row counts match",
+      "metrics": {}
+    },
+    {
+      "id": "A4",
+      "pass": false,
+      "summary": "clean 12% (n=69) vs flagged 44% (n=45), p=0.0001; items answered 4% (n=362) vs flagged 6% (n=97) repeated, p=0.2702",
+      "metrics": {
+        "reply_table": [
+          [
+            61,
+            8
+          ],
+          [
+            25,
+            20
+          ]
+        ],
+        "item_table": [
+          [
+            347,
+            15
+          ],
+          [
+            91,
+            6
+          ]
+        ],
+        "p_reply": 9.037124756106036e-05,
+        "p_item": 0.27018757327190446
+      }
+    },
+    {
+      "id": "S1",
+      "pass": true,
+      "summary": "0 phone/email hits",
+      "metrics": {
+        "hits": 0
+      }
+    },
+    {
+      "id": "S0",
+      "pass": true,
+      "summary": "random marks and random topics fail",
+      "metrics": {}
+    }
+  ],
+  "at": "2026-12-05T15:29:45+09:00"
+}

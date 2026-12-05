@@ -18,6 +18,23 @@
       "max_tries": 3
     },
     {
+      "id": "seattle-fix-check",
+      "kind": "improve",
+      "city": "seattle",
+      "title": "add the fix check for Seattle building permits",
+      "input": "Marker on GLM-5.3 marks each reply item answered/weak/missing. Built directly with Claude Code.",
+      "checks": [
+        "A1",
+        "A4",
+        "S1",
+        "S0"
+      ],
+      "failing_cases": [],
+      "status": "rejected",
+      "tries": 1,
+      "max_tries": 3
+    },
+    {
       "id": "seattle-round-one",
       "kind": "onboard",
       "city": "seattle",
@@ -36,6 +53,68 @@
     }
   ],
   "receipts": [
+    {
+      "job": "seattle-fix-check",
+      "city": "seattle",
+      "n": 1,
+      "pass": false,
+      "commit": "41239e14f716abb97399dc0c53d4ab674922f2d1",
+      "gate_hash": "93d7f94a9cf6f8750f2ff2c117086e0b2fd5afa2c00ea5a3e2392b31ab3a9d69",
+      "data_hash": "811546f97838851fa7bdc601db5ecdd457bd5670872c3411b3d87794a81b3c9f",
+      "holdout_hash": "aec6c260643469d08e038eecacb64c9648df63dddff3114b96c308b373a36085",
+      "checks": [
+        {
+          "id": "A1",
+          "pass": true,
+          "summary": "row counts match",
+          "metrics": {}
+        },
+        {
+          "id": "A4",
+          "pass": false,
+          "summary": "clean 12% (n=69) vs flagged 44% (n=45), p=0.0001; items answered 4% (n=362) vs flagged 6% (n=97) repeated, p=0.2702",
+          "metrics": {
+            "reply_table": [
+              [
+                61,
+                8
+              ],
+              [
+                25,
+                20
+              ]
+            ],
+            "item_table": [
+              [
+                347,
+                15
+              ],
+              [
+                91,
+                6
+              ]
+            ],
+            "p_reply": 0.00009037124756106036,
+            "p_item": 0.27018757327190446
+          }
+        },
+        {
+          "id": "S1",
+          "pass": true,
+          "summary": "0 phone/email hits",
+          "metrics": {
+            "hits": 0
+          }
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "summary": "random marks and random topics fail",
+          "metrics": {}
+        }
+      ],
+      "at": "2026-12-05T15:29:45+09:00"
+    },
     {
       "job": "seattle-round-one",
       "city": "seattle",
@@ -126,12 +205,13 @@
     }
   ],
   "ledger": [
-    "- 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)"
+    "- 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)",
+    "- 2026-12-05 15:29 JST | seattle-fix-check | try 1 | gate FAIL | receipt receipts/seattle-fix-check-1.json | rejected, branch build/fixcheck (A4 item level p=0.27; reply level passes p=0.0001)"
   ],
   "counters": {
-    "jobs": 2,
+    "jobs": 3,
     "merged": 1,
-    "rejected": 0,
+    "rejected": 1,
     "human_decisions": 0,
     "permit_types_live": 1,
     "cities_live": 1
