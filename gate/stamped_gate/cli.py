@@ -156,6 +156,40 @@ def chk_A4(c):
     return a4_score(c.preds("fix-check"), c.labels("fix-check"))
 
 
+def a4r_score(preds, labels):
+    """Reply level, within letter length: flagged vs clean second-letter rate, stratified by item count
+    (1, 2, 3, 4-5, 6+), one-sided Mantel-Haenszel. Plain reply level passes on random marks (longer letters
+    get flagged by chance and come back more often), which S0 caught."""
+    from scipy.stats import norm
+    lab = {(l["permit"], l["discipline"]): l for l in labels}
+    strata = {}
+    for p in preds:
+        l = lab.get((p["permit"], p["discipline"]))
+        if l is None:
+            continue
+        n = len(p["marks"]); k = n if n <= 3 else (4 if n <= 5 else 6)
+        t = strata.setdefault(k, [[0, 0], [0, 0]])
+        t[int(any(m["status"] != "answered" for m in p["marks"]))][int(l["second_letter"])] += 1
+    x = e = v = 0.0
+    for (a, b), (c, d) in strata.values():
+        n = a + b + c + d
+        if n < 2:
+            continue
+        r1, c1 = c + d, b + d
+        x += d; e += r1 * c1 / n; v += (a + b) * r1 * (a + c) * c1 / (n * n * (n - 1))
+    pval = float(norm.sf((x - e) / v ** 0.5)) if v > 0 else 1.0
+    tot = [[sum(t[i][j] for t in strata.values()) for j in (0, 1)] for i in (0, 1)]
+    r = lambda row: row[1] / max(sum(row), 1)
+    return {"pass": bool(pval < 0.05 and x > e), "metrics": {"strata": {str(k): t for k, t in strata.items()}, "p_mh": pval, "observed": x, "expected": e},
+            "summary": f"reply level within letter length: clean {r(tot[0]):.0%} (n={sum(tot[0])}) vs flagged {r(tot[1]):.0%} (n={sum(tot[1])}); "
+                       f"flagged replies with a second letter {x:.0f} vs {e:.1f} expected at the same letter length, p={pval:.4f}"}
+
+
+def chk_A4R(c):
+    # added 2026-12-05 by Wei's decision after A4 failed on items (ledger); A4 itself is unchanged
+    return a4r_score(c.preds("fix-check"), c.labels("fix-check"))
+
+
 def chk_S1(c):
     texts = {f"{t} predictions": "\n".join(json.dumps(r) for r in c.preds(t)) for t in c.tasks()}
     for f in sorted((c.worktree / "web" / "data").rglob("*.json")):
@@ -174,8 +208,11 @@ def selftest(city, holdout=None):
         fix_in, fix_lab = c.inputs("fix-check"), c.labels("fix-check")
         marks = lambda r: [{"id": i["id"], "status": rng.choice(["answered", "weak", "missing"])} for i in r["items"]]
         fake = [{"permit": r["permit"], "discipline": r["discipline"], "marks": marks(r)} for r in fix_in]
-        if a4_score(fake, fix_lab)["pass"]:
+        res = a4_score(fake, fix_lab)
+        if res["pass"]:
             failures.append("A4 passed on random marks")
+        if a4r_score(fake, fix_lab)["pass"]:
+            failures.append("A4R passed on random marks")
         # and a scorer that always fails is broken too: oracle answers must pass
         fl = {(l["permit"], l["discipline"]): set(l["repeated_item_ids"]) for l in fix_lab}
         orc = [{"permit": r["permit"], "discipline": r["discipline"],
@@ -210,7 +247,7 @@ def stub(cid):
     return f
 
 
-CHECKS = {"A1": chk_A1, "A2": stub("A2"), "A3": stub("A3"), "A4": chk_A4, "P1": stub("P1"), "R1": chk_R1, "R2": stub("R2"), "S0": chk_S0, "S1": chk_S1}
+CHECKS = {"A1": chk_A1, "A2": stub("A2"), "A3": stub("A3"), "A4": chk_A4, "A4R": chk_A4R, "P1": stub("P1"), "R1": chk_R1, "R2": stub("R2"), "S0": chk_S0, "S1": chk_S1}
 
 
 def run_check(cid, ctx):
