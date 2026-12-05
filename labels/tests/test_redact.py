@@ -11,7 +11,7 @@ def test_email_phone_and_names_from_emails():
 def test_intro_phrase_and_address_and_permit_kept():
     out = redact("Per 3043024-LU and SMC 23.54.030, reach out to Jordan Sample at 1234 Example Ave SW.")
     assert "3043024-LU" in out and "SMC 23.54.030" in out
-    assert "[NAME]" in out and "[ADDRESS]" in out and "Jordan" not in out and "California Ave" not in out
+    assert "[NAME]" in out and "[ADDRESS]" in out and "Jordan" not in out and "Example Ave" not in out
 
 
 def test_contractor_suffix_email():
