@@ -1,0 +1,8 @@
+{"sample": true, "permit": "7004518-CN", "discipline": "Tree review", "usual_rate": 0.46,
+ "approval": {"auto_enabled": false, "clean_error_rate": 0.17},
+ "items": [
+  {"id": "1", "correction": "Show tree protection fencing for all trees to be retained.", "reply": "Fencing is noted on sheet A1.1, see general note 4.", "status": "weak", "repeated_in_second_letter": true},
+  {"id": "2", "correction": "Show the limits of tree protection on the grading plan.", "reply": "See note 4 on sheet A1.1. Fencing will be installed before work begins.", "status": "weak", "repeated_in_second_letter": true},
+  {"id": "3", "correction": "Provide an arborist report for the 30 inch maple at the north property line.", "reply": "Arborist report dated 11/02 uploaded as TreeReport.pdf. The maple is retained.", "status": "answered", "repeated_in_second_letter": false},
+  {"id": "4", "correction": "Update the tree table with the species and diameter of each tree.", "reply": "Tree table on sheet L1.0 now lists species and diameter for all 7 trees.", "status": "answered", "repeated_in_second_letter": false}
+ ]}

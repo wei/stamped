@@ -1,0 +1,19 @@
+[project]
+name = "stamped"
+version = "0.1.0"
+description = "Stamped predict entrypoint (baseline)"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+stamped-predict = "stamped.predict:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stamped"]
