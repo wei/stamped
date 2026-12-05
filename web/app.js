@@ -619,7 +619,7 @@ async function rules() {
       h('p', { class: 'refs' }, `From ${x.source_permit}`)))));
 
   return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Rules'), h('p', { class: 'meta' }, `What Stamped suggests to ${cityName} reviewers, and how to change it.`))),
-    run, form, list];
+    h('div', { class: 'stack' }, run, form, list)];
 }
 
 // ---------- shell ----------
