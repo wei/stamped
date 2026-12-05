@@ -122,7 +122,9 @@ function runChecks(d, pages) {
 const latest = () => S.versions[S.versions.length - 1];
 const planCheck = id => latest()?.results[id];
 // A correction is addressed when its reply is marked answered or the newest plan set shows the fix.
-const addressed = (d, id) => markOf(d, id) === 'answered' || planCheck(id)?.status === 'pass';
+const addressed = (d, id) => { const l = S.live?.[id], v = latest();
+  return (l?.reply === (S.replies[id] ?? '').trim() && l.v === v?.n && l.status === 'answered' && l.verified === true)
+    || (v?.cycle === S.cycle && !v.filed && v.results[id]?.status === 'pass'); };
 let busy = false;
 const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf', class: 'visually-hidden', id: 'ps', onchange: async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -193,7 +195,7 @@ const head = (tag, title, meta, actions) => h('div', { class: 'head' },
 const markOf = (d, id) => {
   const r = (S.replies[id] ?? '').trim(), m = S.cycle === 1 ? d.replies.items[id] : null, live = S.live?.[id];
   if (!r) return 'missing';
-  if (live && live.reply === r) return live.status;
+  if (live && live.reply === r && live.v === latest()?.n) return live.status;
   return m && m.reply === r ? m.status : 'changed';
 };
 const chips = names => names?.length ? h('ul', { class: 'chips' }, names.map(n => h('li', {}, svg(ICON.file), n))) : null;
@@ -377,7 +379,7 @@ const CODE_CHECKS = [['required-text-on-plan', 'Required text on plan'], ['cited
 const hashText = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x * 33) ^ t.charCodeAt(i)) >>> 0; return x.toString(36); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // The reviewer, note and quote check behind a reply's mark, while the reply is the one that was checked.
-const panelNote = id => { const l = S.live?.[id]; return l && l.reply === (S.replies[id] ?? '').trim() && l.reviewer ? { by: l.reviewer, note: l.note || '', verified: l.verified } : {}; };
+const panelNote = id => { const l = S.live?.[id]; return l && l.reply === (S.replies[id] ?? '').trim() && l.v === latest()?.n && l.reviewer ? { by: l.reviewer, note: l.note || '', verified: l.verified } : {}; };
 const byLine = r => r?.by ? h('p', { class: 'refs' }, [`Checked by the ${r.by} reviewer`, r.note, r.mark !== 'missing' && r.verified === false ? 'its quote is not in the reply' : ''].filter(Boolean).join(' · ')) : null;
 
 // Demo: the case's real replies, then the same with one made vague or left empty. Live calls OpenAI; Recorded replays saved marks.
@@ -423,7 +425,7 @@ const redrawGraph = () => document.getElementById('panelgraph')?.replaceWith(pan
 async function runPanel(d) {
   const v = latest(), mine = v?.cycle === S.cycle && !v.filed; // a plan set uploaded for this letter
   const items = S.sent.map(id => { const x = item(d, id); return { id, discipline: x.topic, text: S.text[id] ?? x.text, reply: (S.replies[id] ?? '').trim() }; });
-  const plan = { results: mine ? v.results : {}, prev: mine ? S.versions[S.versions.length - 2]?.hashes || [] : [], cur: mine ? v.hashes || [] : [] };
+  const plan = { results: mine ? v.results : {}, prev: mine ? S.versions.findLast(x => x.cycle < S.cycle && x.hashes)?.hashes || [] : [], cur: mine ? v.hashes || [] : [] };
   const mode = S.panelMode || 'recorded';
   const { runId } = await papi('/create-run', {});
   await papi(`/start?runId=${encodeURIComponent(runId)}`, { inputData: { city, mode, items, plan } });
@@ -439,7 +441,7 @@ async function runPanel(d) {
       P.ended = Date.now();
       if (run.status !== 'success') { P.error = run.error?.message || run.status; save(); throw new Error(P.error); }
       P.result = run.result; S.live ??= {};
-      items.forEach(i => { const m = run.result.replies[i.id]; if (m) S.live[i.id] = { reply: i.reply, status: m.status, verified: m.verified, reviewer: m.reviewer, note: m.note || '' }; });
+      items.forEach(i => { const m = run.result.replies[i.id]; if (m) S.live[i.id] = { reply: i.reply, v: latest()?.n, status: m.status, verified: m.verified, reviewer: m.reviewer, note: m.note || '' }; });
       save(); return;
     }
     redrawGraph();
@@ -453,7 +455,7 @@ async function letter() {
   ui.sheet = ui.sheet && sent.some(x => x.sheet === ui.sheet) ? ui.sheet : sent[0].sheet;
   const check = h('button', { class: 'btn', type: 'button', onclick: async () => {
     check.disabled = true; check.textContent = 'Checking…';
-    try { await runPanel(d); } catch (e) { flash = e.message.startsWith('stamped panel') ? e.message.replace('stamped panel: ', '') : 'The review panel is not running (panel/, pnpm dev on port 4112), so your replies were not checked.'; }
+    try { await runPanel(d); } catch (e) { if (S.panelRun && !S.panelRun.ended) S.panelRun.error = e.message; flash = e.message.startsWith('stamped panel') ? e.message.replace('stamped panel: ', '') : 'The review panel is not running (panel/, pnpm dev on port 4112), so your replies were not checked.'; }
     S.checked = true; S.facts = { ...S.facts, check: { cycle: S.cycle, n: S.sent.length, answered: S.sent.filter(id => markOf(d, id) === 'answered').length } };
     save(); route();
   } }, S.checked ? 'Check again' : 'Check my replies');

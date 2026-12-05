@@ -13,7 +13,7 @@ const PY = process.env.STAMPED_PYTHON ?? join(APP, '.venv', 'bin', 'python')
 const py = (cmd: string, req: object): Promise<any> => new Promise((ok, fail) => {
   const child = execFile(PY, ['-m', 'stamped.panel', cmd], { cwd: APP, maxBuffer: 16 << 20, timeout: 600_000 }, (err, out, errOut) => {
     if (err) return fail(new Error((errOut || err.message).trim().split('\n').pop()))
-    ok(JSON.parse(out))
+    try { ok(JSON.parse(out)) } catch (e) { fail(e) }
   })
   child.stdin!.end(JSON.stringify(req))
 })

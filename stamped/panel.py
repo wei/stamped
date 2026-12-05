@@ -49,7 +49,7 @@ def verify(req):
         m = req["marks"].get(str(i["id"]))
         if m:
             v = marker.verify({"reply_text": i.get("reply") or ""}, [{"id": str(i["id"]), **m}])[0]
-            out[str(i["id"])] = {**m, "status": v["status"], "verified": v["verified"]}
+            out[str(i["id"])] = {**m, "status": v["status"], **({"verified": v["verified"]} if m["status"] == "answered" else {})}
     return {"marks": out}
 
 
