@@ -1,0 +1,21 @@
+[project]
+name = "stamped-gate"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pandas", "scipy"]
+
+[project.scripts]
+stamped-gate = "stamped_gate.cli:cli"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stamped_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
