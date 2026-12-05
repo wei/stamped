@@ -1,0 +1,51 @@
+{
+ "city": "seattle",
+ "synthetic": true,
+ "counts": {
+  "round-one": 46
+ },
+ "topics": [
+  {
+   "name": "Tree protection"
+  },
+  {
+   "name": "Access and easements"
+  },
+  {
+   "name": "Utilities"
+  },
+  {
+   "name": "Lot dimensions"
+  },
+  {
+   "name": "Drainage"
+  },
+  {
+   "name": "Existing structures"
+  },
+  {
+   "name": "Setbacks"
+  },
+  {
+   "name": "Street improvements"
+  },
+  {
+   "name": "Zoning compliance"
+  },
+  {
+   "name": "Legal description"
+  },
+  {
+   "name": "Parking"
+  },
+  {
+   "name": "Addressing"
+  },
+  {
+   "name": "Survey"
+  },
+  {
+   "name": "Fire access"
+  }
+ ]
+}

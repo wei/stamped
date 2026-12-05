@@ -1,0 +1,153 @@
+kind: all
+permits: 259
+topics:
+- topic: addressing
+  share: 0.788
+  count: 204
+  draft: Please add the address sign in the easement.
+  source_permit: 3042219-LU
+- topic: survey and lot dimensions
+  share: 0.622
+  count: 161
+  draft: Indicate the LU number on the survey pages.
+  source_permit: 3041972-LU
+- topic: plan set completeness and labels
+  share: 0.56
+  count: 145
+  draft: Add the site survey to the plan set.
+  source_permit: 3041261-LU
+- topic: approval waits on other reviews
+  share: 0.467
+  count: 121
+  draft: Zoning also cannot be approved until all other reviews are approved.
+  source_permit: 3042030-LU
+- topic: legal description
+  share: 0.467
+  count: 121
+  draft: Please update this to say "PROPOSED LEGAL DESCRIPTIONS"
+  source_permit: 3042138-LU
+- topic: unit lot subdivision notes
+  share: 0.444
+  count: 115
+  draft: A permit (CN or MUP) is required if this is a ULS.
+  source_permit: 3041847-LU
+- topic: easements
+  share: 0.44
+  count: 114
+  draft: City Light has an easement over the east six
+  source_permit: 3042174-LU
+- topic: short plat and lot standards
+  share: 0.405
+  count: 105
+  draft: Show the location of the new curb cut.
+  source_permit: 3042591-LU
+- topic: parking and vehicle access
+  share: 0.386
+  count: 100
+  draft: Please show the proposed solid waste & parking areas on the plans.
+  source_permit: 3042462-LU
+- topic: existing structures remain or removed
+  share: 0.297
+  count: 77
+  draft: Note that the existing structures are to be removed.
+  source_permit: 3042591-LU
+- topic: related construction permit
+  share: 0.282
+  count: 73
+  draft: 'Please note the related building permit number: 6953510-CN'
+  source_permit: 3042078-LU
+- topic: trees
+  share: 0.282
+  count: 73
+  draft: Please upload a copy of the arborist report at correction response.
+  source_permit: 3039625-LU
+- topic: streets, alleys and right-of-way
+  share: 0.266
+  count: 69
+  draft: Include Garfield and alley ROW information for clarity.
+  source_permit: 3041610-LU
+- topic: drainage and sewer
+  share: 0.263
+  count: 68
+  draft: 'Sheet 5: Please add the MUP number to this sheet.'
+  source_permit: 3040929-LU
+- topic: building height and average grade
+  share: 0.247
+  count: 64
+  draft: Please show proposed height limit of 350 feet.
+  source_permit: 3040902-LU
+- topic: setbacks and yards
+  share: 0.239
+  count: 62
+  draft: Please update plans to clearly illustrate the shoreline setback (SMC 23.60A.575).
+  source_permit: 3041461-LU
+- topic: City Light and utilities
+  share: 0.228
+  count: 59
+  draft: 'Minor correction: Complete land use number in heading and description. (2)'
+  source_permit: 3041643-LU
+- topic: environmentally critical areas
+  share: 0.224
+  count: 58
+  draft: Please provide the location of the verification number as provided in 23.60A.203D5.
+  source_permit: 3042034-LU
+- topic: fire and building code separation
+  share: 0.224
+  count: 58
+  draft: Page 1 Provide the correct application number. Please Revise.
+  source_permit: 3042175-LU
+- topic: floor area and lot coverage
+  share: 0.208
+  count: 54
+  draft: Provide separate FAR and MHA diagrams for Levels 6 and 7
+  source_permit: 3042325-LU
+- topic: geotechnical and steep slopes
+  share: 0.208
+  count: 54
+  draft: Provide copy of Contaminated Media Management Plan (CMMP). General Co General Commen
+  source_permit: 3042105-LU
+- topic: solid waste
+  share: 0.193
+  count: 50
+  draft: Please include commercial solid waste storage area requirements.
+  source_permit: 3040554-LU
+- topic: amenity area
+  share: 0.178
+  count: 46
+  draft: Please fully dimension this leg of amenity area.
+  source_permit: 3040554-LU
+- topic: landscaping and green factor
+  share: 0.17
+  count: 44
+  draft: Include hardscape details in the material key on the color landscape plan.
+  source_permit: 3041788-LU
+- topic: address sign easement
+  share: 0.12
+  count: 31
+  draft: Will an address sign be located on the lot? If so, where?
+  source_permit: 3041891-LU
+- topic: bicycle parking
+  share: 0.112
+  count: 29
+  draft: Please provide number of bike stalls provided in the bike room.
+  source_permit: 3040425-LU
+- topic: street-level and facade standards
+  share: 0.104
+  count: 27
+  draft: 'SMC 23.47A.008 (Street-Level Development Standards): Demonstrate compliance with SMC 23.47A.008.B.4.'
+  source_permit: 3042325-LU
+- topic: housing affordability (MHA)
+  share: 0.1
+  count: 26
+  draft: Please fully dimension areas B and F on levels 2-5.
+  source_permit: 3040554-LU
+- topic: design review
+  share: 0.081
+  count: 21
+  draft: 'Clarify Code sections of Departures #5 and #6.'
+  source_permit: 3041602-LU
+- topic: SEPA environmental review
+  share: 0.077
+  count: 20
+  draft: Noise. Please describe any exterior loud bell or speaker system used on campus. (SMC 23.45.570.C.3.).
+  source_permit: 3040863-LU

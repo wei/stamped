@@ -1,0 +1,122 @@
+kind: lot boundary adjustment
+permits: 42
+topics:
+- topic: addressing
+  share: 0.81
+  count: 34
+  draft: List project number on ALL SHEETS of the survey.
+  source_permit: 3042138-LU
+- topic: survey and lot dimensions
+  share: 0.762
+  count: 32
+  draft: Indicate the LU number on the survey pages.
+  source_permit: 3041972-LU
+- topic: approval waits on other reviews
+  share: 0.738
+  count: 31
+  draft: Zoning also cannot be approved until all other reviews are approved.
+  source_permit: 3042030-LU
+- topic: short plat and lot standards
+  share: 0.69
+  count: 29
+  draft: '- Please update "Approval Department of Assesements" to "Approval".'
+  source_permit: 3042174-LU
+- topic: fire and building code separation
+  share: 0.619
+  count: 26
+  draft: 'No Action Required Code Edition: This project has been reviewed for ordinance conformance with
+    the 2018 Seattle Residential Code (SRC)'
+  source_permit: 3042031-LU
+- topic: plan set completeness and labels
+  share: 0.595
+  count: 25
+  draft: Please add the project number to sheet 1.
+  source_permit: 3042258-LU
+- topic: existing structures remain or removed
+  share: 0.571
+  count: 24
+  draft: Please state whether this shed will be retained or demolished.
+  source_permit: 3042384-LU
+- topic: drainage and sewer
+  share: 0.524
+  count: 22
+  draft: 'Sheet 4: The Side Sewer cards # 3694-2 and 3202-9 show a sanitary sewer/drainage pipe crossing
+    the parcel B. Please show and label this pipe on this sheet.'
+  source_permit: 3042274-LU
+- topic: legal description
+  share: 0.429
+  count: 18
+  draft: Please update this to say "PROPOSED LEGAL DESCRIPTIONS"
+  source_permit: 3042138-LU
+- topic: related construction permit
+  share: 0.381
+  count: 16
+  draft: Indicate the related construction permit number(s) on Sheet 1.
+  source_permit: 3042020-LU
+- topic: easements
+  share: 0.31
+  count: 13
+  draft: City Light has an easement over the east six
+  source_permit: 3042174-LU
+- topic: parking and vehicle access
+  share: 0.214
+  count: 9
+  draft: Show location(s) of existing legally established parking on the lot(s).
+  source_permit: 3041715-LU
+- topic: unit lot subdivision notes
+  share: 0.214
+  count: 9
+- topic: setbacks and yards
+  share: 0.19
+  count: 8
+  draft: Please provide a full zoning analysis on proposed Parcel B including lot coverage, FAR, yards,
+    and required trees. Please provide the analysis in sheets separate from the LBA documents. Please
+    provide a full zoning analysis on proposed Parcel B including lot coverage, FAR, yards, and required
+    trees. Please provide the analysis in sheets separate from the LBA documents.
+  source_permit: 3042385-LU
+- topic: trees
+  share: 0.19
+  count: 8
+  draft: 'Sheet 2: Please show the adjusted lots with no structures/trees/etc.'
+  source_permit: 3042442-LU
+- topic: City Light and utilities
+  share: 0.143
+  count: 6
+  draft: For SCL approval the proposed binding site covenant must be approved by SDCI and recorded with
+    King County. (1)
+  source_permit: 3042020-LU
+- topic: environmentally critical areas
+  share: 0.143
+  count: 6
+  draft: SDCI’s web GIS shows a wetland and/or wetland buffer mapped on the subject parcel. Delineation
+    of the wetland boundary and its buffer (if any) is required. Please submit a wetland delineation report
+    that identifies, delineates, and rates potentially jurisdictional wetlands using the Corps of Engineers
+    Wetlands Delineation Manual Western Mountains, Valleys, and Coast Regional Supplement (Version 2.0,
+    2010) and Washington Department of Ecology’s 2014 Washington State Wetland Rating System.
+  source_permit: 3042258-LU
+- topic: geotechnical and steep slopes
+  share: 0.143
+  count: 6
+  draft: Show the ECA steep slope and its buffer on the adjusted lot sheet. A corresponding covenant may
+    need to be stipulated. FERRY
+  source_permit: 3042089-LU
+- topic: streets, alleys and right-of-way
+  share: 0.143
+  count: 6
+- topic: building height and average grade
+  share: 0.095
+  count: 4
+  draft: 'Tree Identification: Update the site plan to show the location of all trees 6" or greater in
+    diameter at breast height (DBH) located on or overhanging the lot. Clearly show each tree''s dripline.
+    Label each tree''s genus, species, and size.'
+  source_permit: 3042240-LU
+- topic: floor area and lot coverage
+  share: 0.095
+  count: 4
+  draft: For each lot, calculate the existing and proposed circumstance with regard to lot coverage (SMC
+    23.44.011.C/23.44.011.D) and floor area ratio (SMC 23.44.011). Diagrams and calculations are required
+    for this analysis. Please provide them in a separate document and upload this to the portal.
+  source_permit: 3041715-LU
+- topic: solid waste
+  share: 0.024
+  count: 1

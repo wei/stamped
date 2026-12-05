@@ -1,0 +1,31 @@
+{
+  "name": "Seattle",
+  "permit_pattern": "^\\d{7}-LU$",
+  "kinds": [
+    {
+      "name": "unit lot subdivision",
+      "match": "unit lots?"
+    },
+    {
+      "name": "short subdivision",
+      "match": "short (subdivision|plat)|subdivide .* into (two|three|four|2|3|4) parcels"
+    },
+    {
+      "name": "lot boundary adjustment",
+      "match": "boundary|lot line adjustment"
+    },
+    {
+      "name": "new building",
+      "match": "new building|construct|allow an? .*(building|structure|residence|house|townhouse|rowhouse|units)"
+    },
+    {
+      "name": "other",
+      "match": ""
+    }
+  ],
+  "sources": {
+    "permits": "https://data.seattle.gov/resource/ht3q-kdvx.json",
+    "documents_search": "https://web.seattle.gov/ecm/SearchService/searchByRef_Public/<permit>",
+    "documents": "https://web.seattle.gov/ecm/edms/"
+  }
+}
