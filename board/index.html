@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamped factory</title>
+<style>
+  :root { --fg:#111; --mf:#555; --line:#bdbdbd; --box:#f3f3f3; --pass:#16703f; --fail:#b3261e; --decide:#9a5b00; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 40px; background:#fff; color:var(--fg); font:22px/1.35 system-ui,sans-serif; }
+  h1 { font-size:40px; margin:0 0 18px; }
+  h2 { font-size:26px; margin:30px 0 10px; }
+  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; }
+  .stat { border:2px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:54px; line-height:1; }
+  .stat span { color:var(--mf); font-size:18px; }
+  table { border-collapse:collapse; width:100%; }
+  td,th { padding:10px 12px; border-bottom:2px solid var(--line); text-align:left; vertical-align:top; }
+  th { color:var(--mf); font-weight:600; font-size:18px; }
+  .cols { display:grid; grid-template-columns:3fr 2fr; gap:20px; }
+  .box { background:var(--box); border-radius:10px; padding:8px 18px 14px; }
+  .mono { font-family:ui-monospace,monospace; font-size:18px; }
+  .chip { display:inline-block; border:3px solid var(--line); border-radius:10px; padding:0 12px; font-weight:700; }
+  .pass { border-color:var(--pass); color:var(--pass); }
+  .fail { border-color:var(--fail); color:var(--fail); }
+  .decide { border-color:var(--decide); color:var(--decide); }
+  .sub { color:var(--mf); font-size:18px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { padding:8px 0; border-bottom:2px solid var(--line); }
+  .src { float:right; color:var(--mf); font-size:16px; }
+</style>
+</head>
+<body>
+<h1>Stamped factory <span class="src" id="src"></span></h1>
+<div class="stats" id="stats"></div>
+<div class="cols">
+  <div><h2 id="gate-h">Gate</h2><div class="box"><table id="gate"></table></div></div>
+  <div><h2>Jobs</h2><div class="box"><table id="jobs"></table></div></div>
+</div>
+<h2>Ledger, newest first</h2>
+<div class="box"><ul class="mono" id="ledger"></ul></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip = (cls, t) => `<span class="chip ${cls}">${esc(t)}</span>`;
+const statusCls = s => s === 'passed' ? 'pass' : s === 'rejected' ? 'fail' : s === 'needs-decision' ? 'decide' : '';
+
+async function load() {
+  for (const f of ['data.json', 'sample-data.json']) {
+    try {
+      const r = await fetch(f, {cache: 'no-store'});
+      if (r.ok) return [await r.json(), f];
+    } catch (e) {}
+  }
+  throw new Error('no data');
+}
+
+function render(d, src) {
+  const jobs = d.jobs || [], c = d.counters || {};
+  const n = s => jobs.filter(j => j.status === s).length;
+  const stats = [
+    [jobs.length, 'jobs'], [n('passed'), 'changes merged'], [n('rejected'), 'changes rejected'],
+    [c.human_decisions ?? 0, 'human decisions'],
+    [c.product_lines_by_person ?? 0, 'product lines by a person since the first build'],
+    [c.permit_types_live ?? 0, 'permit types live']];
+  $('stats').innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+
+  const rs = d.receipts || [], r = rs[rs.length - 1];
+  $('gate-h').textContent = r ? `Gate, ${r.job} try ${r.n}` : 'Gate';
+  $('gate').innerHTML = r ? r.checks.map(k =>
+    `<tr><td><b>${esc(k.id)}</b></td><td>${esc(k.summary)}</td><td>${chip(k.pass ? 'pass' : 'fail', k.pass ? 'pass' : 'fail')}</td></tr>`).join('')
+    : '<tr><td class="sub">no receipts yet</td></tr>';
+
+  $('jobs').innerHTML = jobs.map(j =>
+    `<tr><td><b>${esc(j.title)}</b><div class="sub">${esc(j.id)} · try ${esc(j.tries)} of ${esc(j.max_tries)}</div></td><td>${chip(statusCls(j.status), j.status)}</td></tr>`).join('');
+
+  $('ledger').innerHTML = (d.ledger || []).slice().reverse().map(l => `<li>${esc(l.replace(/^- /, ''))}</li>`).join('');
+  $('src').textContent = src === 'sample-data.json' ? 'sample data' : '';
+}
+
+async function tick() {
+  try { render(...await load()); } catch (e) { console.warn(e.message); }
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "counters": {"human_decisions": 6, "product_lines_by_person": 0, "permit_types_live": 2},
+  "jobs": [
+    {"id": "add-fix-check-seattle-cn", "kind": "onboard", "title": "add the fix check for Seattle building permits", "status": "passed", "tries": 1, "max_tries": 3},
+    {"id": "stricter-marking-rule", "kind": "improve", "title": "stricter marking rule", "status": "rejected", "tries": 1, "max_tries": 3}
+  ],
+  "receipts": [
+    {"job": "add-fix-check-seattle-cn", "n": 1, "pass": true, "commit": "732b77e", "at": "2026-12-05T16:01:00+09:00",
+     "checks": [
+       {"id": "A1", "pass": true, "summary": "data loads, counts match"},
+       {"id": "A2", "pass": true, "summary": "letters split into corrections"},
+       {"id": "A3", "pass": true, "summary": "224 letter and reply pairs"},
+       {"id": "A4", "pass": true, "summary": "clean 17% (n=120) vs flagged 39% (n=104), p=0.0004"},
+       {"id": "S1", "pass": true, "summary": "phones, emails, names masked"}
+     ]},
+    {"job": "stricter-marking-rule", "n": 1, "pass": false, "commit": "a91c0de", "at": "2026-12-05T16:40:00+09:00",
+     "checks": [
+       {"id": "A1", "pass": true, "summary": "data loads, counts match"},
+       {"id": "A4", "pass": false, "summary": "score 0.788 falls to 0.762"}
+     ]}
+  ],
+  "ledger": [
+    "- 2026-12-05 16:01 JST | add-fix-check-seattle-cn | try 1 | gate PASS | receipt receipts/add-fix-check-seattle-cn-1.json | merged 732b77e",
+    "- 2026-12-05 16:40 JST | stricter-marking-rule | try 1 | gate FAIL | receipt receipts/stricter-marking-rule-1.json | rejected: A4 score 0.788 falls to 0.762"
+  ]
+}
