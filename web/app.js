@@ -123,8 +123,9 @@ function runChecks(d, pages) {
 const latest = () => S.versions[S.versions.length - 1];
 const planCheck = id => latest()?.results[id];
 // A correction is addressed when its reply is marked answered or the newest plan set shows the fix.
-const addressed = (d, id) => { const l = S.live?.[id], v = latest();
-  return (l?.reply === (S.replies[id] ?? '').trim() && l.v === v?.n && l.status === 'answered' && l.verified === true)
+// Without a panel check of this reply, the case file's demo mark counts, so the unchanged demo replies approve automatically.
+const addressed = (d, id) => { const l = S.live?.[id], v = latest(), r = (S.replies[id] ?? '').trim();
+  return (l?.reply === r && l.v === v?.n ? l.status === 'answered' && l.verified === true : markOf(d, id) === 'answered')
     || (v?.cycle === S.cycle && !v.filed && v.results[id]?.status === 'pass'); };
 let busy = false;
 const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf', class: 'visually-hidden', id: 'ps', onchange: async e => {
@@ -375,8 +376,6 @@ async function permits() {
 const PANEL = `${location.protocol}//${location.hostname}:4112/api/workflows/review-panel`;
 const papi = (path, body) => fetch(`${PANEL}${path}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   .then(r => { if (!r.ok) throw new Error(`panel ${r.status}`); return r.json(); });
-const REVIEWERS = ['Zoning', 'Drainage', 'Structural', 'Energy', 'Tree', 'Addressing', 'Geotech', 'Other']; // panel/ and fixcheck.yaml
-const CODE_CHECKS = [['required-text-on-plan', 'Required text on plan'], ['cited-sheet-changed', 'Cited sheet changed']];
 const hashText = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x * 33) ^ t.charCodeAt(i)) >>> 0; return x.toString(36); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // The reviewer, note and quote check behind a reply's mark, while the reply is the one that was checked.
@@ -404,30 +403,6 @@ const demoBar = d => {
     ...[['complete', 'All complete'], ['vague', 'One vague'], ['blank', 'One unanswered']].map(([k, t]) => opt(set === k, t, null, () => fillReplies(d, k))));
 };
 
-function panelGraph() {
-  const P = S.panelRun, st = id => P?.steps?.[id];
-  const node = (id, label, kind) => {
-    const s = st(id), c = !s ? 'wait' : s.status === 'running' ? 'run' : s.status === 'success' ? (s.skipped ? 'skip' : 'done') : s.status === 'failed' ? 'fail' : 'wait';
-    return h('li', { class: `pn ${kind} ${c}`, title: s?.skipped ? 'No corrections for this check' : null }, h('span', {}, label), s?.n ? h('small', {}, String(s.n)) : null);
-  };
-  const row = (...kids) => h('li', {}, h('ul', { class: 'prow' }, ...kids));
-  const r = P?.result, secs = P?.ended ? ` in ${((P.ended - P.at) / 1000).toFixed(1)} s` : '';
-  const line = !P ? 'Press Check my replies. Each reply goes to the reviewer for its discipline, and they all check at once.'
-    : P.error ? `The check stopped: ${P.error}`
-    : !r ? 'Checking…'
-    : r.autoApprove ? `Every reply is complete and its quote was found${secs}. The city approves when you send.`
-    : `${r.open.length} of ${r.open.length + r.addressed.length} need more before the city can approve automatically${secs}.`;
-  return h('section', { class: 'card panelg', id: 'panelgraph' },
-    h('div', { class: 'phead' }, h('h2', {}, 'How your replies are checked'), P ? h('span', { class: `tag ${P.mode === 'live' ? 'fix' : 'human'}` }, P.mode === 'live' ? 'Live, OpenAI' : 'Recorded') : null),
-    h('p', { class: 'meta' }, line),
-    h('ol', { class: 'pflow' },
-      row(node('sort-by-discipline', 'Sort by discipline', 'code')),
-      row(...REVIEWERS.map(n => node(`review-${n.toLowerCase()}`, n, 'ai')), ...CODE_CHECKS.map(([id, l]) => node(id, l, 'code'))),
-      row(node('merge-marks', 'Merge marks', 'code')),
-      row(node('verify-quotes', 'Check every quote', 'code')),
-      row(node('decide', r ? (r.autoApprove ? 'Approve automatically' : 'City reviewer reads the rest') : 'Approve or send to reviewer', 'code'))));
-}
-const redrawGraph = () => document.getElementById('panelgraph')?.replaceWith(panelGraph());
 
 async function runPanel(d) {
   const v = latest(), mine = v?.cycle === S.cycle && !v.filed; // a plan set uploaded for this letter
@@ -436,14 +411,10 @@ async function runPanel(d) {
   const mode = S.panelMode || 'recorded';
   const { runId } = await papi('/create-run', {});
   await papi(`/start?runId=${encodeURIComponent(runId)}`, { inputData: { city, mode, items, plan } });
-  S.panelRun = { runId, mode, at: Date.now(), steps: {} }; redrawGraph();
-  document.getElementById('panelgraph')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  S.panelRun = { runId, mode, at: Date.now() };
   for (;;) {
     await sleep(400);
-    const run = await papi(`/runs/${encodeURIComponent(runId)}?fields=steps,result,error`), P = S.panelRun;
-    const groups = run.steps?.['sort-by-discipline']?.output?.groups || {};
-    P.steps = Object.fromEntries(Object.entries(run.steps || {}).map(([id, s]) => [id, { status: s.status, skipped: !!s.output?.skipped,
-      n: id.startsWith('review-') ? (groups[REVIEWERS.find(n => `review-${n.toLowerCase()}` === id)] || []).length : 0 }]));
+    const run = await papi(`/runs/${encodeURIComponent(runId)}?fields=result,error`), P = S.panelRun;
     if (['success', 'failed', 'canceled'].includes(run.status)) {
       P.ended = Date.now();
       if (run.status !== 'success') { P.error = run.error?.message || run.status; save(); throw new Error(P.error); }
@@ -451,7 +422,6 @@ async function runPanel(d) {
       items.forEach(i => { const m = run.result.replies[i.id]; if (m) S.live[i.id] = { reply: i.reply, v: latest()?.n, status: m.status, verified: m.verified, reviewer: m.reviewer, note: m.note || '' }; });
       save(); return;
     }
-    redrawGraph();
   }
 }
 
@@ -470,7 +440,7 @@ async function letter() {
   return [
     head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload your revised plan set. ${S.autoApprove ? 'If every reply is complete, the city approves it right away.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
     planCard(d, 'Plan set', 'Upload your revised plan set and we check it against each correction.'),
-    demoBar(d), panelGraph(),
+    demoBar(d),
     h('div', { class: 'grid g-review', style: 'margin-top:28px' }, sheetView(d, sent),
       h('section', { class: 'card' }, S.cycle === 1 ? h('p', { class: 'note demo' }, "Demo replies. The applicant's real cycle 1 replies are in the case file.") : null,
         h('ul', { class: 'rows' }, sent.map(x => {
