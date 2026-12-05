@@ -1,4 +1,4 @@
-prompt_version: fc-2
+prompt_version: fc-3
 header_pattern: ^\s*This project has been reviewed for conformance with
 usual_rates:
   Addressing: 0.133
@@ -22,3 +22,53 @@ usual_rates:
   Structural Engineer: 0.342
   Tree: 0.442
   Zoning: 0.647
+# Review panel: each correction goes to the reviewer for its discipline (marker.py, panel/).
+# Examples are corrections from the training snapshot (fix-check.jsonl), never holdout.
+reviewers:
+  Zoning:
+    disciplines: [Zoning, Land Use]
+    focus: A specific answer names the code section or the worksheet value it now meets and the sheet that shows the new dimension, area or count.
+    examples:
+    - "The lot area in the green factor worksheet differs from the survey provided. Please revise to match. (6838769-CN)"
+    - "SMC 23.54.015 (Required Parking): On the plan set, please indicate how the bike parking proposal will meet 23.54.015.K.2. (6824832-CN)"
+  Drainage:
+    disciplines: [Drainage, Conveyance, Floodplain]
+    focus: A specific answer says which drainage note, connection, easement or calculator box was added or corrected, and on which sheet or form.
+    examples:
+    - "Please show drainage connection from structure to the approved BMP 1 on the DWC plan sheet. (7002509-CN)"
+    - "Please check the required boxes for Required Flow Control Standard on the DWC summary calculator and the OSM calculator. (7002509-CN)"
+  Structural:
+    disciplines: [Ordinance/Structural, Structural Engineer, Ordinance, "Shoring - Private Property"]
+    focus: A specific answer gives the revised value, detail or alarm and the sheet or calculation page where it now appears.
+    examples:
+    - "Structural calculations page 37 - Include the penthouse roof diaphragm in the seismic weight calculations. (6698571-CN)"
+    - "SRC R314.2.1 - HEAT DETECTOR - Show a heat detector or heat alarm on the plans in the new attached garage. (6888403-CN)"
+  Energy:
+    disciplines: [Energy, Mechanical]
+    focus: A specific answer quotes or names the energy note or credit added and the sheet it is on.
+    examples:
+    - "Sheet C0.0 SEC R404.1: Provide a note on the drawing, \"A minimum of 90 percent of permanently installed lamps shall be high-efficacy lamps.\" (6888403-CN)"
+    - "Sheet A210 SEC R406.2 and R406.3: Indicate the energy credit numbers selected from table R406.3. (6963740-CN)"
+  Tree:
+    disciplines: [Tree, Revegetation]
+    focus: A specific answer says how the tree protection area, root zone, detail or arborist report changed and where it is shown.
+    examples:
+    - "No soil amendment in the tree protection area. Please adjust the location of the trash staging area outside the tree protection area. (6838769-CN)"
+    - "Plans show multiple utilities in the inner and outer root zone which are not compatible with tree preservation. Please adjust plans accordingly. (6838769-CN)"
+  Addressing:
+    disciplines: [Addressing]
+    focus: A specific answer states the assigned address as now labelled, or the sign easement or access added, and the sheets updated.
+    examples:
+    - "The assigned address for the DADU is 4837 50TH AVE SW. Please update all plan sheets and title blocks to reflect the new assigned address. (7026190-CN)"
+    - "Please show the pedestrian access from the street to the main entrance for the DADU. (7026190-CN)"
+  Geotech:
+    disciplines: [ECA GeoTech, Geo Soils, ECA Wetland, ECA Wildlife, ECA Riparian, Shoreline]
+    focus: A specific answer names the critical-area note, report or calculation added and where it sits in the plan set.
+    examples:
+    - "SMC 25.09.330 B.1. Provide a note on the plan that the site is designated as a potential slide area due to steep slopes. (6878466-CN)"
+    - "SMC 22.170.110 A.1. Please provide structural calculations for the retaining wall design that satisfies the geotechnical report. (6830102-CN)"
+  Other:
+    disciplines: []
+    focus: A specific answer states what changed, or which document or value was provided, and where.
+    examples:
+    - "Please include Exhibit D from TIP 257 in plan set. (7046583-CN)"

@@ -46,9 +46,38 @@ def strip_header(cfg, items):
     return [i for i in items if not pat.search(i["text"])]
 
 
-def _key(cfg, case):
+def reviewer_of(cfg, discipline):
+    """The panel reviewer for a city discipline (fixcheck.yaml reviewers); unknown disciplines go to Other."""
+    revs = cfg.get("reviewers") or {}
+    return next((name for name, r in revs.items() if discipline in (r.get("disciplines") or [])), "Other" if revs else "")
+
+
+def prompt_for(cfg, reviewer):
+    """Shared prompt plus the reviewer's own section; a city without reviewers keeps the shared prompt."""
+    r = (cfg.get("reviewers") or {}).get(reviewer)
+    if not r:
+        return PROMPT
+    ex = "\n".join(f"- {e}" for e in r.get("examples") or [])
+    return PROMPT + f"You are the city's {reviewer} reviewer. {r['focus']}\nPast {reviewer} corrections from this city, for reference:\n{ex}\n\n"
+
+
+def _norm(s):
+    return " ".join(re.sub(r"[\"'“”‘’]", "", s or "").lower().split())
+
+
+def verify(case, marks):
+    """An 'answered' mark stands only if its quote is in the reply word for word (case and spacing aside); else weak."""
+    reply = _norm(case["reply_text"])
+    out = []
+    for m in marks:
+        ok = m["status"] == "answered" and bool(_norm(m["quote"])) and _norm(m["quote"]) in reply
+        out.append({**m, "status": "weak" if m["status"] == "answered" and not ok else m["status"], "verified": ok})
+    return out
+
+
+def _key(cfg, case, prompt=PROMPT):
     # key on the prompt text, model and settings, not just the version label: an edited prompt must never reuse old marks
-    blob = json.dumps([cfg["prompt_version"], cfg["header_pattern"], PROMPT, MODEL, EFFORT, case["discipline"], case["items"], case["reply_text"]], sort_keys=True)
+    blob = json.dumps([cfg["prompt_version"], cfg["header_pattern"], prompt, MODEL, EFFORT, case["discipline"], case["items"], case["reply_text"]], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
@@ -83,8 +112,8 @@ def complete(case, marks):
     return out
 
 
-def _ask(client, batch):
-    body = PROMPT + "\n\n".join(
+def _ask(client, batch, prompt=PROMPT):
+    body = prompt + "\n\n".join(
         f"=== Case {n} (discipline: {c['discipline']})\nCorrections:\n"
         + "\n".join(f"[{i['id']}] {i['text']}" for i in c["items"])
         + f"\nReply:\n{c['reply_text'][:MAX_REPLY]}" for n, c in enumerate(batch, 1))
@@ -101,52 +130,57 @@ def _ask(client, batch):
     return [complete(c, by_case.get(str(n))) for n, c in enumerate(batch, 1)]
 
 
-def _mark_batch(client, cfg, batch):
+def _mark_batch(client, cfg, batch, prompt=PROMPT):
     marks = [None] * len(batch)
     for _ in range(2):  # one retry, for the cases still incomplete
         todo = [n for n, m in enumerate(marks) if m is None]
         if not todo:
             break
         try:
-            for n, m in zip(todo, _ask(client, [batch[n] for n in todo])):
+            for n, m in zip(todo, _ask(client, [batch[n] for n in todo], prompt)):
                 marks[n] = m
         except (httpx.HTTPError, KeyError, IndexError) as e:
             print(f"stamped marker: call failed: {e}", file=sys.stderr)
     for c, m in zip(batch, marks):
         if m is not None:  # never cache an incomplete answer
             CACHE.mkdir(parents=True, exist_ok=True)
-            (CACHE / f"{_key(cfg, c)}.json").write_text(json.dumps(m))
+            (CACHE / f"{_key(cfg, c, prompt)}.json").write_text(json.dumps(m))
     return marks
 
 
-def mark(city, rows):
-    """rows: fix-check inputs. Returns one {permit, discipline, marks:[{id,status,quote}]} per row."""
+def mark(city, rows, check=True):
+    """rows: fix-check inputs. Returns one {permit, discipline, reviewer, marks:[{id,status,quote,verified}]} per row.
+    Each case goes to its discipline's reviewer prompt; check=False skips the quote check (the panel runs it as its own step)."""
     cfg = load_cfg(city)
     cases = [{"discipline": r["discipline"], "items": strip_header(cfg, r["items"]), "reply_text": r.get("reply_text") or ""}
              for r in rows]
-    marks, todo = [None] * len(cases), []
-    for n, c in enumerate(cases):
-        p = CACHE / f"{_key(cfg, c)}.json"
+    revs = [reviewer_of(cfg, c["discipline"]) for c in cases]
+    prompts = {v: prompt_for(cfg, v) for v in set(revs)}
+    marks, todo = [None] * len(cases), {}
+    for n, (c, v) in enumerate(zip(cases, revs)):
+        p = CACHE / f"{_key(cfg, c, prompts[v])}.json"
         if not c["items"]:
             marks[n] = []
         elif p.exists():
             marks[n] = json.loads(p.read_text())
         else:
-            todo.append(n)
+            todo.setdefault(v, []).append(n)
     if todo:
         client = _client()
-        batches = [todo[k:k + BATCH] for k in range(0, len(todo), BATCH)]
+        batches = [(v, ns[k:k + BATCH]) for v, ns in todo.items() for k in range(0, len(ns), BATCH)]
         with ThreadPoolExecutor(WORKERS) as ex:
-            for b, ms in zip(batches, ex.map(lambda b: _mark_batch(client, cfg, [cases[n] for n in b]), batches)):
+            for (v, b), ms in zip(batches, ex.map(lambda vb: _mark_batch(client, cfg, [cases[n] for n in vb[1]], prompts[vb[0]]), batches)):
                 for n, m in zip(b, ms):
                     marks[n] = m
     out = []
-    for r, c, m in zip(rows, cases, marks):
+    for r, c, v, m in zip(rows, cases, revs, marks):
         if m is None:
             print(f"stamped marker: no complete marks for {r['permit']} {r['discipline']}, marking weak", file=sys.stderr)
             m = [{"id": i["id"], "status": "weak", "quote": ""} for i in c["items"]]
+        if check:
+            m = verify(c, m)
         got = {str(x["id"]): x for x in m}
         # the dropped header item is not a correction; it gets "answered" so it never flags a reply
-        full = [got.get(str(i["id"]), {"id": i["id"], "status": "answered", "quote": ""}) for i in r["items"]]
-        out.append({"permit": r["permit"], "discipline": r["discipline"], "marks": full})
+        full = [got.get(str(i["id"]), {"id": i["id"], "status": "answered", "quote": "", "verified": True}) for i in r["items"]]
+        out.append({"permit": r["permit"], "discipline": r["discipline"], "reviewer": v, "marks": full})
     return out

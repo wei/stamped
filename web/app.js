@@ -129,7 +129,7 @@ const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf',
   busy = true; route();
   try {
     const pages = await pdfText(f), { textless, out } = runChecks(d, pages);
-    S.versions.push({ n: S.versions.length + 1, name: f.name, size: f.size, at: Date.now(), pages: pages.length, textless, results: out, cycle: S.cycle });
+    S.versions.push({ n: S.versions.length + 1, name: f.name, size: f.size, at: Date.now(), pages: pages.length, textless, results: out, cycle: S.cycle, hashes: pages.map(hashText) });
     if (S.stage !== 'draft') log('applicant', `Plan set v${S.versions.length}`, f.name.length > 28 ? `${f.name.slice(0, 26)}…` : f.name);
     save();
   } catch (err) { flash = `Could not read ${f.name}: ${err.message}`; }
@@ -253,7 +253,7 @@ const act = {
     log('city', 'Letter 1', `${S.sent.length} corrections`); ui.preview = false; go('letter', 'queue');
   },
   sendReplies() {
-    S.rounds.push({ n: S.cycle, at: Date.now(), items: S.sent.map(id => ({ id, reply: S.replies[id] || '', files: S.attach[id] || [], mark: markOf(D, id), plan: planCheck(id) || null, version: latest()?.n })) });
+    S.rounds.push({ n: S.cycle, at: Date.now(), items: S.sent.map(id => ({ id, reply: S.replies[id] || '', files: S.attach[id] || [], mark: markOf(D, id), plan: planCheck(id) || null, version: latest()?.n, ...panelNote(id) })) });
     S.decide = Object.fromEntries(S.sent.map(id => { const m = markOf(D, id); return [id, addressed(D, id) ? 'accept' : m === 'changed' ? null : 'again']; }));
     log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false;
     if (S.autoApprove && S.sent.every(id => addressed(D, id))) { // the city's switch: no extra round when every correction is addressed
@@ -366,6 +366,86 @@ async function permits() {
         h('td', { class: 'r' }, h('a', { href: next[0] }, next[1])))))))];
 }
 
+// ---------- review panel: the Mastra workflow in panel/ (pnpm dev, port 4112) checks every reply ----------
+// Each correction goes to its discipline's reviewer, all at once; then the marks are merged, every quote is checked
+// against the reply, and the run says whether the city can approve automatically.
+const PANEL = `${location.protocol}//${location.hostname}:4112/api/workflows/review-panel`;
+const papi = (path, body) => fetch(`${PANEL}${path}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(r => { if (!r.ok) throw new Error(`panel ${r.status}`); return r.json(); });
+const REVIEWERS = ['Zoning', 'Drainage', 'Structural', 'Energy', 'Tree', 'Addressing', 'Geotech', 'Other']; // panel/ and fixcheck.yaml
+const CODE_CHECKS = [['required-text-on-plan', 'Required text on plan'], ['cited-sheet-changed', 'Cited sheet changed']];
+const hashText = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x * 33) ^ t.charCodeAt(i)) >>> 0; return x.toString(36); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The reviewer, note and quote check behind a reply's mark, while the reply is the one that was checked.
+const panelNote = id => { const l = S.live?.[id]; return l && l.reply === (S.replies[id] ?? '').trim() && l.reviewer ? { by: l.reviewer, note: l.note || '', verified: l.verified } : {}; };
+const byLine = r => r?.by ? h('p', { class: 'refs' }, [`Checked by the ${r.by} reviewer`, r.note, r.mark !== 'missing' && r.verified === false ? 'its quote is not in the reply' : ''].filter(Boolean).join(' · ')) : null;
+
+// Demo: the case's real replies, then the same with one made vague or left empty. Live calls OpenAI; Recorded replays saved marks.
+function fillReplies(d, kind) {
+  const vague = S.sent.find(id => item(d, id).topic === 'Drainage') ?? S.sent[0], blank = S.sent[S.sent.length - 1];
+  S.sent.forEach(id => { S.replies[id] = d.replies.items[id]?.reply ?? ''; });
+  if (kind === 'vague') S.replies[vague] = 'Added the note.';
+  if (kind === 'blank') S.replies[blank] = '';
+  S.checked = false; save(); route();
+}
+const demoBar = d => h('div', { class: 'demobar', role: 'group', 'aria-label': 'Demo options' },
+  h('span', { class: 'lbl' }, 'Demo'),
+  h('div', { class: 'seg mode' }, ['recorded', 'live'].map(m => h('button', { type: 'button', 'aria-pressed': String((S.panelMode || 'recorded') === m),
+    title: m === 'live' ? 'Each reviewer calls the OpenAI API' : 'Replays saved marks for the three reply sets', onclick: () => { S.panelMode = m; save(); route(); } }, m === 'live' ? 'Live' : 'Recorded'))),
+  h('span', { class: 'lbl' }, 'Replies'),
+  ...[['complete', 'All complete'], ['vague', 'One vague'], ['blank', 'One unanswered']].map(([k, t]) => h('button', { class: 'link', type: 'button', onclick: () => fillReplies(d, k) }, t)));
+
+function panelGraph() {
+  const P = S.panelRun, st = id => P?.steps?.[id];
+  const node = (id, label, kind) => {
+    const s = st(id), c = !s ? 'wait' : s.status === 'running' ? 'run' : s.status === 'success' ? (s.skipped ? 'skip' : 'done') : s.status === 'failed' ? 'fail' : 'wait';
+    return h('li', { class: `pn ${kind} ${c}`, title: s?.skipped ? 'No corrections for this check' : null }, h('span', {}, label), s?.n ? h('small', {}, String(s.n)) : null);
+  };
+  const row = (...kids) => h('li', {}, h('ul', { class: 'prow' }, ...kids));
+  const r = P?.result, secs = P?.ended ? ` in ${((P.ended - P.at) / 1000).toFixed(1)} s` : '';
+  const line = !P ? 'Press Check my replies. Each reply goes to the reviewer for its discipline, and they all check at once.'
+    : P.error ? `The check stopped: ${P.error}`
+    : !r ? 'Checking…'
+    : r.autoApprove ? `Every reply is complete and its quote was found${secs}. The city approves when you send.`
+    : `${r.open.length} of ${r.open.length + r.addressed.length} need more before the city can approve automatically${secs}.`;
+  return h('section', { class: 'card panelg', id: 'panelgraph' },
+    h('div', { class: 'phead' }, h('h2', {}, 'How your replies are checked'), P ? h('span', { class: `tag ${P.mode === 'live' ? 'fix' : 'human'}` }, P.mode === 'live' ? 'Live, OpenAI' : 'Recorded') : null),
+    h('p', { class: 'meta' }, line),
+    h('ol', { class: 'pflow' },
+      row(node('sort-by-discipline', 'Sort by discipline', 'code')),
+      row(...REVIEWERS.map(n => node(`review-${n.toLowerCase()}`, n, 'ai')), ...CODE_CHECKS.map(([id, l]) => node(id, l, 'code'))),
+      row(node('merge-marks', 'Merge marks', 'code')),
+      row(node('verify-quotes', 'Check every quote', 'code')),
+      row(node('decide', r ? (r.autoApprove ? 'Approve automatically' : 'City reviewer reads the rest') : 'Approve or send to reviewer', 'code'))));
+}
+const redrawGraph = () => document.getElementById('panelgraph')?.replaceWith(panelGraph());
+
+async function runPanel(d) {
+  const v = latest(), mine = v?.cycle === S.cycle && !v.filed; // a plan set uploaded for this letter
+  const items = S.sent.map(id => { const x = item(d, id); return { id, discipline: x.topic, text: S.text[id] ?? x.text, reply: (S.replies[id] ?? '').trim() }; });
+  const plan = { results: mine ? v.results : {}, prev: mine ? S.versions[S.versions.length - 2]?.hashes || [] : [], cur: mine ? v.hashes || [] : [] };
+  const mode = S.panelMode || 'recorded';
+  const { runId } = await papi('/create-run', {});
+  await papi(`/start?runId=${encodeURIComponent(runId)}`, { inputData: { city, mode, items, plan } });
+  S.panelRun = { runId, mode, at: Date.now(), steps: {} }; redrawGraph();
+  document.getElementById('panelgraph')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  for (;;) {
+    await sleep(400);
+    const run = await papi(`/runs/${encodeURIComponent(runId)}?fields=steps,result,error`), P = S.panelRun;
+    const groups = run.steps?.['sort-by-discipline']?.output?.groups || {};
+    P.steps = Object.fromEntries(Object.entries(run.steps || {}).map(([id, s]) => [id, { status: s.status, skipped: !!s.output?.skipped,
+      n: id.startsWith('review-') ? (groups[REVIEWERS.find(n => `review-${n.toLowerCase()}` === id)] || []).length : 0 }]));
+    if (['success', 'failed', 'canceled'].includes(run.status)) {
+      P.ended = Date.now();
+      if (run.status !== 'success') { P.error = run.error?.message || run.status; save(); throw new Error(P.error); }
+      P.result = run.result; S.live ??= {};
+      items.forEach(i => { const m = run.result.replies[i.id]; if (m) S.live[i.id] = { reply: i.reply, status: m.status, verified: m.verified, reviewer: m.reviewer, note: m.note || '' }; });
+      save(); return;
+    }
+    redrawGraph();
+  }
+}
+
 async function letter() {
   const d = await loadCase();
   if (S.stage !== 'letter') return home();
@@ -373,14 +453,7 @@ async function letter() {
   ui.sheet = ui.sheet && sent.some(x => x.sheet === ui.sheet) ? ui.sheet : sent[0].sheet;
   const check = h('button', { class: 'btn', type: 'button', onclick: async () => {
     check.disabled = true; check.textContent = 'Checking…';
-    // replies without a mark go to the local marker (stamped-markserver); the real cycle 1 replies keep their stored marks
-    const todo = S.sent.filter(id => markOf(d, id) === 'changed').map(id => { const x = item(d, id); return { id, discipline: x.topic, text: S.text[id] ?? x.text, reply: S.replies[id] }; });
-    if (todo.length) try {
-      const r = await fetch(`${location.protocol}//${location.hostname}:4301/mark`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ permit: PERMIT, city, items: todo }) });
-      if (!r.ok) throw new Error(r.status);
-      const { marks } = await r.json(); S.live ??= {};
-      todo.forEach(t => { if (marks[t.id]) S.live[t.id] = { reply: t.reply.trim(), status: marks[t.id].status }; });
-    } catch { flash = 'We could not check your edited replies. The reviewer will read them.'; }
+    try { await runPanel(d); } catch (e) { flash = e.message.startsWith('stamped panel') ? e.message.replace('stamped panel: ', '') : 'The review panel is not running (panel/, pnpm dev on port 4112), so your replies were not checked.'; }
     S.checked = true; S.facts = { ...S.facts, check: { cycle: S.cycle, n: S.sent.length, answered: S.sent.filter(id => markOf(d, id) === 'answered').length } };
     save(); route();
   } }, S.checked ? 'Check again' : 'Check my replies');
@@ -388,6 +461,7 @@ async function letter() {
   return [
     head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload your revised plan set. ${S.autoApprove ? 'If every reply is complete, the city approves it right away.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
     planCard(d, 'Plan set', 'Upload your revised plan set and we check it against each correction.'),
+    demoBar(d), panelGraph(),
     h('div', { class: 'grid g-review', style: 'margin-top:28px' }, sheetView(d, sent),
       h('section', { class: 'card' }, S.cycle === 1 ? h('p', { class: 'note demo' }, "Demo replies. The applicant's real cycle 1 replies are in the case file.") : null,
         h('ul', { class: 'rows' }, sent.map(x => {
@@ -396,6 +470,7 @@ async function letter() {
           S.attach[id] = [...(S.attach[id] || []), ...[...e.target.files].map(f => f.name)]; save(); route(); } });
         return h('li', { class: 'answer', 'data-id': id, 'aria-current': ui.sel === id ? 'true' : null },
           h('div', { class: 'q' }, h('span', { class: 'lbl' }, `${id} · ${x.topic} · Sheet ${x.sheet}`), h('span', {}, S.text[id] ?? x.text), m ? markW(m) : null),
+          m ? byLine({ ...panelNote(id), mark: m }) : null,
           S.notes[id] ? h('p', { class: 'note' }, `Reviewer: ${S.notes[id]}`) : null,
           latest()?.cycle === S.cycle ? checkLine(x, planCheck(id)) : null,
           h('textarea', { rows: 2, 'aria-label': `Reply to correction ${id}`, oninput: e => { S.replies[id] = e.target.value; save(); } }, S.replies[id] ?? ''),
@@ -511,6 +586,7 @@ async function replies() {
       const x = item(d, r.id), dec = S.decide[r.id];
       return h('li', { class: 'check' },
         h('div', { class: 'q' }, h('span', { class: 'lbl' }, `${r.id} · ${x.topic} · Sheet ${x.sheet}`), h('span', {}, S.text[r.id] ?? x.text), markW(r.mark)),
+        byLine(r),
         h('p', { class: 'said' }, r.reply || h('span', { class: 'dim' }, 'No reply')),
         chips(r.files), r.plan ? checkLine(x, r.plan) : null,
         h('div', { class: 'decide' },
