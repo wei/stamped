@@ -4,5 +4,5 @@
 - {name: unit lot subdivision, match: 'unit lots?'}
 - {name: short subdivision, match: 'short (subdivision|plat)|subdivide .* into (two|three|four|2|3|4) parcels'}
 - {name: lot boundary adjustment, match: 'boundary|lot line adjustment'}
-- {name: new building, match: 'new building|construct|allow an? .*(building|structure|residence|house|townhouse|rowhouse|units)'}
+- {name: new building, match: 'new building|construct|allow .*(building|structure|residence|house|townhouse|rowhouse|units)'}
 - {name: other, match: ''}
