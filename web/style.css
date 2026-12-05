@@ -365,3 +365,8 @@ body.city .side{background:#e0583f;color:#fff}
 .demo{margin:0 0 4px}
 .rule{margin:6px 0 0;font-size:.86rem}.rule summary{cursor:pointer;color:var(--mute)}
 .rule blockquote{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid currentColor;opacity:.9}.rule blockquote p{margin:0}
+/* notification: what arrived from the other side; it never opens the case by itself */
+.toast{position:fixed;right:24px;bottom:24px;z-index:20;width:min(440px,calc(100% - 48px));background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px}
+.toast p{margin:0 0 12px;font-weight:600}
+.toast .actions{align-items:center}
+@media (prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:toastin 220ms ease-out}@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}

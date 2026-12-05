@@ -47,28 +47,49 @@ const fresh = () => ({ stage: 'draft', cycle: 0, fixed: {}, pick: {}, text: {}, 
 const parse = v => { try { return { ...fresh(), ...JSON.parse(v) }; } catch { return fresh(); } };
 let S = parse(localStorage.getItem(KEY));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-// The other pane changed the case: update the bar, and open the next screen here unless someone is typing.
+// The other pane changed the case: update the bar and notify. Never open the case for the user;
+// only a screen the new state made stale goes back to the list, and not while someone is typing.
 addEventListener('storage', e => {
   if (e.key !== KEY) return;
+  const was = S.stage;
   S = e.newValue ? parse(e.newValue) : fresh(); if (D) seedPlanSet(D);
-  renderNext(S.stage !== 'approved'); // the stamp is the only animation while an approval lands
+  renderNext(true);
+  if (S.stage !== was) notify(arrival());
   if (editing()) return;
-  const want = current(), target = TARGET[ROLE][S.stage];
-  if (target && target !== want && (LISTS.has(want) || stale(want))) return nav(target);
-  if (stale(want)) return nav(ROLES[ROLE].home);
+  if (stale(current())) return nav(ROLES[ROLE].home);
   route();
 });
+// What just arrived on this side, as [text, screen, button label]; null when nothing needs telling.
+const arrival = () => {
+  const appr = S.events.findLast(e => e.title === 'Approved'), auto = appr?.note?.startsWith('Automatically');
+  const ok = auto ? 'Approved automatically. Every correction was addressed.' : 'Approved.';
+  return (ROLE === 'applicant' ? {
+    letter: [`Letter ${S.cycle} from the city: ${S.sent.length} corrections to answer.`, 'letter', 'Answer the letter'],
+    approved: [ok, 'decision', 'See the decision'],
+  } : {
+    submitted: [`New submission: ${PERMIT}.`, 'review', 'Open the review'],
+    replied: [`Replies to letter ${S.cycle} came in.`, 'replies', 'Check the replies'],
+    approved: [ok, 'approved', 'See the decision'],
+  })[S.stage] || null;
+};
+const toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite', hidden: true });
+document.body.append(toast);
+function notify(n) {
+  if (!n) { toast.hidden = true; return; }
+  const [text, screen, label] = n, close = () => { toast.hidden = true; };
+  toast.replaceChildren(h('p', {}, text), h('div', { class: 'actions' },
+    h('a', { class: 'btn primary', href: `#${screen}`, onclick: close }, label), h('button', { class: 'link', type: 'button', onclick: close }, 'Dismiss')));
+  toast.hidden = false;
+}
 const current = () => location.hash.slice(1).split('?')[0];
-// The screen each side should be on for a stage, and the stage each case screen needs.
-const TARGET = { applicant: { letter: 'letter', approved: 'decision' }, city: { submitted: 'review', replied: 'replies', approved: 'approved' } };
+// The stage each case screen needs.
 const NEEDS = { precheck: 'draft', letter: 'letter', decision: 'approved', review: 'submitted', replies: 'replied', approved: 'approved' };
-const LISTS = new Set(['permits', 'queue']);
 const stale = want => NEEDS[want] && NEEDS[want] !== S.stage;
 const editing = () => { const a = document.activeElement; return ui.dirty || (a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !['checkbox', 'file', 'button'].includes(a.type)))); };
 const log = (who, title, note) => S.events.push({ at: Date.now(), who, title, note });
 const nav = hash => { if (location.hash === `#${hash}`) route(); else location.hash = hash; };
 let flash = null; // one-line confirmation shown once on the list page an action lands on
-const go = (stage, hash) => { S.stage = stage; ui.dirty = false; save(); nav(hash); };
+const go = (stage, hash, tell = true) => { S.stage = stage; ui.dirty = false; save(); nav(hash); notify(tell ? arrival() : null); };
 // A page with nothing to do at this stage goes back to the list instead of showing a dead end.
 const home = () => { location.replace(`#${ROLES[ROLE].home}`); return []; };
 const flashLine = () => { const f = flash; flash = null; return f ? h('p', { class: 'sent', role: 'status' }, f) : null; };
@@ -236,17 +257,17 @@ const act = {
     S.decide = Object.fromEntries(S.sent.map(id => { const m = markOf(D, id); return [id, addressed(D, id) ? 'accept' : m === 'changed' ? null : 'again']; }));
     log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false;
     if (S.autoApprove && S.sent.every(id => addressed(D, id))) { // the city's switch: no extra round when every correction is addressed
-      log('city', 'Approved', 'Automatically, every correction addressed'); go('approved', 'decision');
+      log('city', 'Approved', 'Automatically, every correction addressed'); go('approved', 'permits');
     } else go('replied', 'permits');
   },
-  approve() { log('city', 'Approved', S.conditions.trim() ? 'With conditions' : `After ${S.cycle} letter${S.cycle === 1 ? '' : 's'}`); go('approved', 'approved'); },
+  approve() { log('city', 'Approved', S.conditions.trim() ? 'With conditions' : `After ${S.cycle} letter${S.cycle === 1 ? '' : 's'}`); go('approved', 'queue'); },
   sendAgain() {
     const again = S.sent.filter(id => S.decide[id] === 'again');
     S.cycle += 1; S.sent = again; S.letters.push({ n: S.cycle, at: Date.now(), items: letterItems(D, again) });
     again.forEach(id => { S.replies[id] = ''; S.attach[id] = []; });
     log('city', `Letter ${S.cycle}`, `${again.length} asked again`); go('letter', 'queue');
   },
-  undo() { log('city', 'Approval undone', 'Back to the replies'); go('replied', 'replies'); },
+  undo() { log('city', 'Approval undone', 'Back to the replies'); go('replied', 'replies', false); },
 };
 
 // ---------- next step: what this side does now, from the shared case state only ----------
