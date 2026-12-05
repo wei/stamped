@@ -46,7 +46,21 @@
   "plan_set": {
     "name": "Short plat plan set",
     "file": "24-8112 SPLAT",
-    "sheets": 6
+    "sheets": 6,
+    "upload": "24-8112 SPLAT_rev1.pdf",
+    "size": 1404313,
+    "filed": "2025-06-20",
+    "results": {
+      "2": {
+        "status": "fix"
+      },
+      "5": {
+        "status": "fix"
+      },
+      "6": {
+        "status": "fix"
+      }
+    }
   },
   "measured": "On 100 held-out Seattle land use permits, Stamped named 69% of the topics reviewers raised. One list for every permit named 59%.",
   "history": "The real permit went through three correction cycles. Applied June 20, 2025. Decided March 23, 2026.",

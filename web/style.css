@@ -288,3 +288,8 @@ details.doc summary{cursor:pointer;font-weight:600}
 .autosw{align-items:flex-start;margin:-8px 0 24px;font-weight:400;max-width:90ch}
 .autosw input{margin-top:3px;flex:none}
 .draft input[type=checkbox]:disabled{opacity:.6}
+.casetabs{display:flex;gap:4px;border-bottom:1px solid var(--line-2);margin:-12px 0 28px}
+.casetabs a{padding:10px 16px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.casetabs a:hover{color:var(--ink)}
+.casetabs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.versions li{align-items:center}

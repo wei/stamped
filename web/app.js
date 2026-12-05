@@ -97,16 +97,26 @@ const checkLine = (x, r) => {
   return h('p', { class: `chk c-${r.status}` }, svg(ICON[icon]), h('b', {}, label),
     r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · no ${x.check.what} found`) : null);
 };
+// The case starts with the plan set already on file (v1, the real submitted set, its check precomputed from that PDF).
+const seedPlanSet = d => {
+  if (S.versions.length) return;
+  const p = d.plan_set, results = Object.fromEntries(items(d).map(x => [x.id, p.results[x.id] || { status: 'eye' }]));
+  S.versions.push({ n: 1, name: p.upload, size: p.size, at: Date.parse(`${p.filed}T12:00:00`), pages: p.sheets, textless: false, results, cycle: 0, filed: true });
+};
 const planCard = (d, title, hint) => {
+  seedPlanSet(d);
   const v = latest(), input = uploadPlanSet(d);
   return h('section', { class: 'card planset' },
-    h('div', { class: 'vt' }, h('h2', {}, title), v ? h('span', { class: 'mono meta' }, `v${v.n}`) : null),
-    v ? h('p', {}, h('b', {}, v.name), h('span', { class: 'meta' }, ` · ${v.pages} sheets · ${kb(v.size)} · checked ${when(v.at)}`)) : h('p', { class: 'meta' }, hint),
+    h('h2', {}, title),
+    h('p', { class: 'meta' }, hint),
+    h('ul', { class: 'rows files versions' }, [...S.versions].reverse().map(x => h('li', {},
+      h('span', {}, h('b', {}, `v${x.n} · ${x.name}`), h('span', { class: 'mono meta', style: 'display:block' }, `${x.pages} sheets · ${kb(x.size)} · ${when(x.at)}`)),
+      x === v ? h('span', { class: 'tag ok' }, 'Current') : h('span', { class: 'dim' }, 'Earlier')))),
     v?.textless ? h('p', { class: 'note' }, 'This file has no readable text (a scan). Every item needs checking by eye.') : null,
     busy ? h('p', { class: 'meta', role: 'status' }, 'Reading the plan set…') : null,
     input, h('div', { class: 'actions' }, h('label', { class: `btn${v ? '' : ' primary'}`, for: 'ps' }, v ? 'Upload a new version' : 'Upload plan set (PDF)'),
       v ? h('button', { class: 'link', type: 'button', onclick: () => { v.at = Date.now(); save(); route(); } }, 'Check again') : null),
-    S.versions.length > 1 ? h('p', { class: 'meta small' }, `Earlier: ${S.versions.slice(0, -1).map(x => `v${x.n} ${x.name}`).join(' · ')}`) : null);
+  );
 };
 
 const ICON = {
@@ -177,6 +187,7 @@ const letterItems = (d, ids) => ids.map(id => { const x = item(d, id); return { 
 async function precheck() {
   const d = await loadCase();
   if (S.stage !== 'draft') return home();
+  seedPlanSet(d);
   const v = latest();
   d.drafts.forEach(x => { const r = v?.results[x.id]; if (r && r.status !== 'eye') S.fixed[x.id] = r.status === 'pass'; });
   const n = d.drafts.filter(x => S.fixed[x.id]).length, todo = v ? d.drafts.filter(x => v.results[x.id]?.status === 'fix').length : null;
@@ -186,7 +197,7 @@ async function precheck() {
   return [
     head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit), flashLine(),
     h('div', { class: 'grid g-pre' },
-      planCard(d, 'Plan set', 'Upload the plan set PDF. Stamped reads it and checks it against what reviewers usually ask.'),
+      planCard(d, 'Plan set', 'Checked against what reviewers usually ask. Fix it and upload a new version to check again.'),
       h('section', { class: 'card' },
         h('h2', {}, v ? (todo ? `${todo} thing${todo === 1 ? '' : 's'} to fix before you submit` : 'Nothing found missing') : `${d.drafts.length} things ${cityName} reviewers usually ask on a ${d.kind}`),
         h('p', { class: 'lead' }, v ? 'Checked against your plan set. Items marked by eye need you to look at the drawing; tick them when done.' : 'Upload your plan set to check it.'),
@@ -206,7 +217,7 @@ const daysIn = () => { const a = S.events.find(e => e.title === 'Applied'); if (
 
 async function permits() {
   const d = await loadCase();
-  const st = statusRow(), next = { draft: ['#precheck', 'Open pre-check'], letter: ['#letter', 'Answer the letter'], approved: ['#decision', 'See the decision'] }[S.stage] || ['#docs', 'Documents'];
+  const st = statusRow(), next = { draft: ['#precheck', 'Open pre-check'], letter: ['#letter', 'Answer the letter'], approved: ['#decision', 'See the decision'] }[S.stage] || ['#docs', 'Open'];
   return [h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'My permits'), h('p', { class: 'meta' }, `${cityName} land use.`))), flashLine(),
     h('section', { class: 'card' }, h('div', { class: 'scroll' }, h('table', { class: 'tbl' },
       h('thead', {}, h('tr', {}, ['Permit', 'Project', 'Status', 'Waiting on', ''].map(t => h('th', {}, t)))),
@@ -243,7 +254,7 @@ async function letter() {
   } }, 'Send replies');
   return [
     head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload the revised plan set. ${S.autoApprove ? 'The city approves automatically when every correction is addressed.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
-    planCard(d, 'Revised plan set', 'Upload the revised plan set. Stamped checks it for each correction.'),
+    planCard(d, 'Plan set', 'Upload the revised plan set. Stamped checks it for each correction.'),
     h('div', { class: 'grid g-review', style: 'margin-top:28px' }, sheetView(d, sent),
       h('section', { class: 'card' }, h('ul', { class: 'rows' }, sent.map(x => {
         const id = x.id, m = S.checked ? markOf(d, id) : null;
@@ -412,9 +423,9 @@ async function docs() {
   const d = await loadCase();
   const sec = (title, kids) => h('section', { class: 'card docsec' }, h('h2', {}, title), kids);
   return [
-    head(null, 'Documents', `Everything filed on ${PERMIT}, both sides.`),
+    head(null, cap(d.kind), caseMeta(d)),
     sec('Plan set', h('ul', { class: 'rows files' },
-      S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, 'In this browser'))),
+      S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, v.filed ? 'Filed with the city' : 'Uploaded, in this browser'))),
       Object.entries(d.sheets).map(([n, s]) => h('li', {}, h('span', {}, `Sheet ${n}, ${s.title.toLowerCase()}`, h('span', { class: 'mono meta', style: 'display:block' }, 'As filed with the city')), h('a', { href: s.image, target: '_blank', rel: 'noopener' }, 'Open'))),
       S.files.map(f => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `Applicant upload · ${kb(f.size)} · ${when(f.at)}`)), h('span', { class: 'dim' }, 'In this browser'))))),
     sec('Letters and replies', S.letters.length ? S.letters.map(L => {
@@ -435,7 +446,7 @@ async function timeline() {
   const all = [...ev.map(e => ({ ...e })), ...(next ? [{ who: next[0], title: next[1], note: 'Next', next: true }] : [])];
   const x = i => `${all.length === 1 ? 50 : 9 + i * 82 / (all.length - 1)}%`;
   return [
-    head(h('span', { class: `tag ${S.stage === 'approved' ? 'ok' : 'cycle'}` }, S.stage === 'approved' ? 'Approved' : 'In progress'), 'Timeline', `${cap(d.kind)} at ${caseMeta(d)}.`),
+    head(h('span', { class: `tag ${S.stage === 'approved' ? 'ok' : 'cycle'}` }, S.stage === 'approved' ? 'Approved' : 'In progress'), cap(d.kind), caseMeta(d)),
     h('section', { class: 'card tl', 'aria-label': 'Timeline' },
       h('div', { class: 'lanes' }, h('span', {}, 'City'), h('span', {}, 'Applicant')),
       h('div', { class: 'track' }, h('div', { class: 'axis' }),
@@ -447,14 +458,21 @@ async function timeline() {
 
 // ---------- shell ----------
 const ROLES = {
-  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
-  city: { home: 'queue', persona: `Land use planner, ${cityName}`, nav: [['queue', 'Review queue'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
+  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits']] },
+  city: { home: 'queue', persona: `Land use planner, ${cityName}`, nav: [['queue', 'Review queue']] },
 };
 const routes = {
   permits: ['applicant', permits], precheck: ['applicant', precheck], letter: ['applicant', letter], decision: ['applicant', decision],
   queue: ['city', queue], permit: ['city', permit], review: ['city', review], replies: ['city', replies], approved: ['city', approved],
   docs: [null, docs], timeline: [null, timeline],
 };
+// Pages inside the permit share one tab bar: the step that is open now, then Documents and Timeline.
+const CASE = new Set(['precheck', 'letter', 'decision', 'review', 'replies', 'approved', 'docs', 'timeline']);
+const stepTab = () => (ROLE === 'applicant'
+  ? { draft: ['precheck', 'Pre-check'], letter: ['letter', `Letter ${S.cycle}`], approved: ['decision', 'Decision'] }
+  : { submitted: ['review', 'Review'], replied: ['replies', `Reply ${S.cycle}`], approved: ['approved', 'Decision'] })[S.stage];
+const caseTabs = want => h('nav', { class: 'casetabs', 'aria-label': `Permit ${PERMIT}` },
+  [stepTab(), ['docs', 'Documents'], ['timeline', 'Timeline']].filter(Boolean).map(([k, t]) => h('a', { href: `#${k}`, 'aria-current': k === want ? 'page' : null }, t)));
 let last;
 async function route() {
   const want = location.hash.slice(1).split('?')[0];
@@ -462,11 +480,11 @@ async function route() {
   if (last !== want) { ui.sel = null; ui.sheet = null; ui.preview = false; ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; }
   const render = routes[want][1], r = ROLES[ROLE];
   document.getElementById('persona').textContent = r.persona;
-  const navKey = { review: 'queue', replies: 'queue', approved: 'queue', permit: 'queue', precheck: 'permits', letter: 'permits', decision: 'permits' }[want] || want;
+  const navKey = want === 'permit' || CASE.has(want) ? r.home : want;
   const badge = { [r.home]: turn() === ROLE ? 1 : 0 };
   document.getElementById('nav').replaceChildren(...r.nav.map(([k, t]) => h('a', { href: `#${k}`, 'aria-current': k === navKey ? 'page' : null }, t,
     badge[k] ? h('span', { class: 'badge', 'aria-label': 'Needs you' }, badge[k]) : null)));
-  try { $app.replaceChildren(...(await render()).filter(Boolean)); }
+  try { const nodes = (await render()).filter(Boolean); if (CASE.has(want) && nodes.length) nodes.splice(1, 0, caseTabs(want)); $app.replaceChildren(...nodes); }
   catch (e) { $app.replaceChildren(h('p', { class: 'err' }, `Could not load ${e.message}.`)); }
   if (last !== want) { scrollTo(0, 0); if (last) $app.focus({ preventScroll: true }); }
   last = want;
