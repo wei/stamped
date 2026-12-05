@@ -1,0 +1,17 @@
+{
+  "id": "improve-seattle-fix-check-2025Q2-mxa1gm8v",
+  "kind": "improve",
+  "title": "proposed: Make the fix-check marking stricter: in the marker prompt (stamped/marker.py PRO",
+  "input": "Proposed change for \"add the fix check for Seattle building permits\" (2025Q2): Make the fix-check marking stricter: in the marker prompt (stamped/marker.py PROMPT), mark an item weak unless the reply names the exact plan sheet where the change is shown. Bump prompt_version in cities/seattle/fixcheck.yaml to fc-3.",
+  "city": "seattle",
+  "checks": [
+    "A1",
+    "A4R",
+    "S1",
+    "S0"
+  ],
+  "failing_cases": [],
+  "status": "rejected",
+  "tries": 0,
+  "max_tries": 3
+}

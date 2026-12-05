@@ -1,6 +1,23 @@
 {
   "jobs": [
     {
+      "id": "improve-seattle-fix-check-2025Q2-mxa1gm8v",
+      "kind": "improve",
+      "title": "proposed: Make the fix-check marking stricter: in the marker prompt (stamped/marker.py PRO",
+      "input": "Proposed change for \"add the fix check for Seattle building permits\" (2025Q2): Make the fix-check marking stricter: in the marker prompt (stamped/marker.py PROMPT), mark an item weak unless the reply names the exact plan sheet where the change is shown. Bump prompt_version in cities/seattle/fixcheck.yaml to fc-3.",
+      "city": "seattle",
+      "checks": [
+        "A1",
+        "A4R",
+        "S1",
+        "S0"
+      ],
+      "failing_cases": [],
+      "status": "rejected",
+      "tries": 0,
+      "max_tries": 3
+    },
+    {
       "id": "onboard-brisbane",
       "kind": "onboard",
       "city": "brisbane",
@@ -211,6 +228,101 @@
       "at": "2026-12-05T15:33:32+09:00"
     },
     {
+      "job": "seattle-fix-check",
+      "city": "seattle",
+      "n": 3,
+      "pass": true,
+      "commit": "1aeb073173cb9d03ce677995fde1a02c29350023",
+      "gate_hash": "f460c2bf58a4180ed3ccaa23cdc93bb8451508e99fb1c4e63a6031865611f8e9",
+      "data_hash": "811546f97838851fa7bdc601db5ecdd457bd5670872c3411b3d87794a81b3c9f",
+      "holdout_hash": "aec6c260643469d08e038eecacb64c9648df63dddff3114b96c308b373a36085",
+      "checks": [
+        {
+          "id": "A1",
+          "pass": true,
+          "summary": "row counts match",
+          "metrics": {}
+        },
+        {
+          "id": "A4R",
+          "pass": true,
+          "metrics": {
+            "strata": {
+              "1": [
+                [
+                  25,
+                  2
+                ],
+                [
+                  6,
+                  2
+                ]
+              ],
+              "2": [
+                [
+                  12,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "3": [
+                [
+                  9,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ]
+              ],
+              "4": [
+                [
+                  7,
+                  3
+                ],
+                [
+                  9,
+                  5
+                ]
+              ],
+              "6": [
+                [
+                  7,
+                  2
+                ],
+                [
+                  8,
+                  10
+                ]
+              ]
+            },
+            "p_mh": 0.007659349760506847,
+            "observed": 19,
+            "expected": 14.196336996336997
+          },
+          "summary": "reply level within letter length: clean 13% (n=69) vs flagged 42% (n=45); flagged replies with a second letter 19 vs 14.2 expected at the same letter length, p=0.0077"
+        },
+        {
+          "id": "S1",
+          "pass": true,
+          "summary": "0 phone/email hits",
+          "metrics": {
+            "hits": 0
+          }
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "summary": "random marks and random topics fail",
+          "metrics": {}
+        }
+      ],
+      "at": "2026-12-05T15:35:43+09:00"
+    },
+    {
       "job": "seattle-round-one",
       "city": "seattle",
       "n": 1,
@@ -303,12 +415,13 @@
     "- 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)",
     "- 2026-12-05 15:29 JST | seattle-fix-check | try 1 | gate FAIL | receipt receipts/seattle-fix-check-1.json | rejected, branch build/fixcheck (A4 item level p=0.27; reply level passes p=0.0001)",
     "- 2026-12-05 15:33 JST | seattle-fix-check | decision | human DECISION | A4 failed on items (p=0.27); ship reply-level flag as the claim via new check A4R; A4 unchanged; item marks shown as where to read, not claimed",
-    "- 2026-12-05 15:33 JST | seattle-fix-check | try 2 | gate PASS | receipt receipts/seattle-fix-check-2.json | merged e69c3e1 (A4R reply level within letter length p=0.0013)"
+    "- 2026-12-05 15:33 JST | seattle-fix-check | try 2 | gate PASS | receipt receipts/seattle-fix-check-2.json | merged e69c3e1 (A4R reply level within letter length p=0.0013)",
+    "- 2026-12-05 15:43 JST | improve-seattle-fix-check-2025Q2-mxa1gm8v | try 1 | run ERROR | reviewer reply was not valid JSON, workflow crashed before the gate (fixed: retry then fall back) | rejected, branch job/improve-seattle-fix-check-2025Q2-mxa1gm8v-1"
   ],
   "counters": {
-    "jobs": 3,
+    "jobs": 4,
     "merged": 2,
-    "rejected": 1,
+    "rejected": 2,
     "human_decisions": 1,
     "permit_types_live": 1,
     "cities_live": 1

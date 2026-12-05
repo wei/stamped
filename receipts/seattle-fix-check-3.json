@@ -1,0 +1,95 @@
+{
+  "job": "seattle-fix-check",
+  "city": "seattle",
+  "n": 3,
+  "pass": true,
+  "commit": "1aeb073173cb9d03ce677995fde1a02c29350023",
+  "gate_hash": "f460c2bf58a4180ed3ccaa23cdc93bb8451508e99fb1c4e63a6031865611f8e9",
+  "data_hash": "811546f97838851fa7bdc601db5ecdd457bd5670872c3411b3d87794a81b3c9f",
+  "holdout_hash": "aec6c260643469d08e038eecacb64c9648df63dddff3114b96c308b373a36085",
+  "checks": [
+    {
+      "id": "A1",
+      "pass": true,
+      "summary": "row counts match",
+      "metrics": {}
+    },
+    {
+      "id": "A4R",
+      "pass": true,
+      "metrics": {
+        "strata": {
+          "6": [
+            [
+              7,
+              2
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "4": [
+            [
+              7,
+              3
+            ],
+            [
+              9,
+              5
+            ]
+          ],
+          "1": [
+            [
+              25,
+              2
+            ],
+            [
+              6,
+              2
+            ]
+          ],
+          "3": [
+            [
+              9,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "2": [
+            [
+              12,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        "p_mh": 0.007659349760506847,
+        "observed": 19.0,
+        "expected": 14.196336996336997
+      },
+      "summary": "reply level within letter length: clean 13% (n=69) vs flagged 42% (n=45); flagged replies with a second letter 19 vs 14.2 expected at the same letter length, p=0.0077"
+    },
+    {
+      "id": "S1",
+      "pass": true,
+      "summary": "0 phone/email hits",
+      "metrics": {
+        "hits": 0
+      }
+    },
+    {
+      "id": "S0",
+      "pass": true,
+      "summary": "random marks and random topics fail",
+      "metrics": {}
+    }
+  ],
+  "at": "2026-12-05T15:35:43+09:00"
+}
