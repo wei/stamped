@@ -327,7 +327,8 @@ body.city .side{background:#e0583f;color:#fff}
 .stages li.done{color:var(--ink)}
 .stages li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
 .stages li.now{color:var(--ink);border-color:var(--blue);background:var(--blue-bg)}
-.stages li.now i{border-color:var(--blue);color:var(--blue);animation:blink 1.2s ease-in-out infinite}
+/* "…" sits on the baseline: lift it to the middle of the circle */
+.stages li.now i{border-color:var(--blue);color:var(--blue);line-height:1;padding-bottom:.5em;animation:blink 1.2s ease-in-out infinite}
 .stages li.failed{color:var(--stamp-ink);border-color:var(--stamp);background:var(--stamp-bg)}
 .stages li.failed i{background:var(--stamp);border-color:var(--stamp);color:#fff}
 @keyframes blink{50%{opacity:.35}}

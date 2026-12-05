@@ -730,7 +730,8 @@ async function rules() {
       b4 ? h('p', { class: 'score' }, 'Reviewer topics found, compared with one list for every permit: ', h('b', {}, `today ${b4}`), af ? [' → ', h('b', {}, `with the change ${af}`), af === b4 ? ' (unchanged)' : ''] : null) : null,
       R.outcome === 'passed' && nChanged ? h('p', {}, h('a', { href: '#rules', onclick: e => { e.preventDefault(); ui.onlyChanged = true; route().then(() => document.getElementById('suggestions')?.scrollIntoView({ behavior: 'smooth' })); } }, `See the ${nChanged} changed suggestions`)) : null,
       R.error ? h('p', { class: 'err' }, R.error) : null,
-      h('details', { class: 'more' }, h('summary', {}, 'Details'),
+      // the page is rebuilt on every poll: remember whether Details is open
+      h('details', { class: 'more', open: !!ui.runDetails, ontoggle: e => { ui.runDetails = e.target.open; } }, h('summary', {}, 'Details'),
         R.gate?.before?.length ? [h('h3', {}, "Test results, today's app"), checkRows(R.gate.before)] : null,
         R.gate?.after?.length ? [h('h3', {}, 'Test results, with the change'), checkRows(R.gate.after)] : null,
         h('h3', {}, 'Every step'), h('ol', { class: 'steps' }, (R.steps || []).map(([id, s]) => h('li', { class: s }, STEP[id] || id, ' ', h('span', { class: 'dim' }, s)))),
