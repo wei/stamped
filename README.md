@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="https://socialify.git.ci/wei/stamped/image?description=1&descriptionEditable=Unlock%20%2416B%20stuck%20in%20permit%20review.&font=Inter&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fwei%2Fstamped%2Fmaster%2Fdocs%2Flogo.png&name=1&pattern=Plus&theme=Light" alt="Stamped" width="640">
-
-**Unlock $16B stuck in permit review.**
+<img src="https://socialify.git.ci/wei/stamped/image?description=1&descriptionEditable=Unlock%20%2416B%20stuck%20in%20permit%20review.&font=Inter&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fwei%2Fstamped%2Fmaster%2Fdocs%2Flogo.png&name=1&owner=1&pattern=Plus&theme=Light" alt="Stamped" width="640">
 
 AI for City Hall, built and improved by an AI software factory, gated on real past permits.
 
