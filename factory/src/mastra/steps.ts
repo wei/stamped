@@ -4,9 +4,11 @@ import { RequestContext } from '@mastra/core/request-context'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { APP, ROOT, TRAIN, allowedPath, appWorktree, cityOf, git, ledger, readJob, runGate, writeBoard, writeJob } from './lib.ts'
+import { APP, ROOT, TRAIN, allowedPath, appWorktree, checkLines, cityOf, git, ledger, readJob, runGate, writeBoard, writeJob } from './lib.ts'
 
+export const CheckLine = z.object({ id: z.string(), pass: z.boolean(), summary: z.string() })
 export const State = z.object({
+  checks: z.array(CheckLine).default([]),
   jobId: z.string(), onboard: z.boolean().default(false), try: z.number().default(0), wt: z.string().default(''), branch: z.string().default(''),
   spec: z.string().default(''), files: z.array(z.string()).default([]),
   approve: z.boolean().default(false), issues: z.array(z.string()).default([]),
@@ -123,7 +125,7 @@ const gate = step('gate-scores-held-out-permits', 'code: gate (stamped-gate run;
   const s = inputData as S
   if (s.issues[0]?.startsWith('guard:')) return { ...s, passed: false }
   const job = readJob(s.jobId), receipt = await runGate(s.wt, job.id, job.checks, cityOf(job))
-  return { ...s, passed: receipt.pass, receipt: `receipts/${job.id}-${receipt.n ?? s.try}.json` }
+  return { ...s, passed: receipt.pass, receipt: `receipts/${job.id}-${receipt.n ?? s.try}.json`, checks: checkLines(receipt.checks) }
 })
 
 const mergeOrReject = step('merge-into-app-or-reject', 'code: merge or reject (ledger, job status, board)', async ({ inputData }) => {

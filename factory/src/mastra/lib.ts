@@ -10,7 +10,8 @@ export const ROOT = process.env.STAMPED_ROOT ?? dirname(resolve(import.meta.dirn
 export const APP = process.env.STAMPED_APP_BRANCH ?? 'app'
 
 export const git = (cwd: string, ...args: string[]) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  // diffs of rebuilt rules files run to tens of MB; the 1 MB default crashed the review step (ENOBUFS)
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 }).trim()
 
 // Where the app branch is checked out (normally .worktrees/app); merges happen there.
 export function appWorktree(): string {
@@ -76,6 +77,10 @@ function run(cmd: string, args: string[], cwd?: string): Promise<{ status: numbe
   })
 }
 
+export type Check = { id: string; pass: boolean; summary?: string }
+// One line per check, carried in run results so a caller (the app's Update rules panel) can show them.
+export const checkLines = (cs: Check[] = []) => cs.map(c => ({ id: c.id, pass: c.pass, summary: c.summary ?? '' }))
+
 export async function runGate(wt: string, jobId: string, checks: string[], city: string) {
   const override = process.env.STAMPED_GATE_CMD
   const r = override
@@ -87,5 +92,5 @@ export async function runGate(wt: string, jobId: string, checks: string[], city:
   const line = r.stdout.trim().split('\n').reverse().find(l => l.trim().startsWith('{'))
   if (!line) throw new Error(`gate printed no receipt (exit ${r.status}): ${r.stderr.slice(-2000)}`)
   const receipt = JSON.parse(line)
-  return { ...receipt, pass: receipt.pass === true && r.status === 0 } as { pass: boolean; n?: number; checks?: { id: string; pass: boolean }[] }
+  return { ...receipt, pass: receipt.pass === true && r.status === 0 } as { pass: boolean; n?: number; checks?: Check[] }
 }
