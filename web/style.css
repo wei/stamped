@@ -322,20 +322,46 @@ body.city .side{background:#e0583f;color:#fff}
 .runcard.bad{border-left-color:var(--stamp)}
 .runcard.warn{border-left-color:var(--warn)}
 .asked{font-size:1.05rem;margin:4px 0 18px}
-.stages{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stages li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--paper);color:var(--mute);border:1px solid var(--line)}
-.stages li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;border:2px solid var(--line-2)}
-.stages li span{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.92rem}
-.stages li small{font-weight:400;color:var(--mute)}
+/* run progress: the chart's seven steps as a stepper (a row of circles on a line; a list on narrow screens) */
+.stages{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.stages li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px;text-align:center;color:var(--mute)}
+.stages li + li::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:2px;background:var(--line-2)}
+.stages li.done::before,.stages li.now::before,.stages li.failed::before{background:var(--ok)}
+.stages li i{position:relative;z-index:1;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;border:2px solid var(--line-2);background:var(--sheet)}
+.stages li span{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.82rem;line-height:1.3}
+.stages li small{font-weight:400;font-size:.78rem;color:var(--mute)}
 .stages li.done{color:var(--ink)}
 .stages li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
-.stages li.now{color:var(--ink);border-color:var(--blue);background:var(--blue-bg)}
+.stages li.now{color:var(--ink)}
 /* "…" sits on the baseline: lift it to the middle of the circle */
-.stages li.now i{border-color:var(--blue);color:var(--blue);line-height:1;padding-bottom:.5em;animation:blink 1.2s ease-in-out infinite}
-.stages li.failed{color:var(--stamp-ink);border-color:var(--stamp);background:var(--stamp-bg)}
+.stages li.now i{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);line-height:1;padding-bottom:.5em;animation:blink 1.2s ease-in-out infinite}
+.stages li.failed{color:var(--stamp-ink)}
 .stages li.failed i{background:var(--stamp);border-color:var(--stamp);color:#fff}
 @keyframes blink{50%{opacity:.35}}
-@media (max-width:760px){.stages{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .stages{grid-template-columns:1fr;gap:8px}
+  .stages li{flex-direction:row;align-items:flex-start;gap:10px;padding:0;text-align:left}
+  .stages li + li::before{display:none}
+  .stages li span{font-size:.92rem;padding-top:3px}
+}
+/* the whole flow as a chart, under "How an update works" */
+.how{margin:0 0 16px}
+.how summary{cursor:pointer;color:var(--mute)}
+.flow{max-width:420px;margin:12px auto 4px}
+.flow svg{display:block;width:100%;height:auto}
+.flow rect,.flow g > path{fill:var(--paper);stroke:var(--line-2);stroke-width:1.5}
+.flow text{fill:var(--ink);font-size:14px;text-anchor:middle}
+.flow .ln{fill:none;stroke:var(--mute);stroke-width:1.5}
+.flow marker path{fill:var(--mute)}
+.flow .lb{fill:var(--mute);font-size:13px}
+.flow .agent rect{fill:var(--blue-bg);stroke:var(--blue)}
+.flow .end rect{stroke:var(--ink);stroke-width:2.5}
+.flow .warn path{fill:var(--warn-bg);stroke:var(--warn)}
+.flow .warn text{fill:var(--warn)}
+.flow .done rect,.flow .done > path{fill:var(--ok-bg);stroke:var(--ok)}
+.flow .now rect,.flow .now > path{fill:var(--blue-bg);stroke:var(--blue);stroke-width:3}
+.flow .failed rect,.flow .failed > path{fill:var(--stamp-bg);stroke:var(--stamp);stroke-width:3}
+.flow .failed text{fill:var(--stamp-ink)}
 .say{font-size:1.02rem;margin:0 0 8px}
 .score{margin:0 0 8px}
 .more{margin-top:10px}

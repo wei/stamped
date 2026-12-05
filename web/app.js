@@ -685,7 +685,7 @@ const STEP = { 'replay-quarter-of-letters': 'Load the quarter', 'gate-scores-liv
   'report-failing-checks': 'Report failing checks', 'open-change-job': 'Open a job',
   'read-job-file': 'Read the job', 'cut-job-branch-from-app': 'Copy the app for the agents', 'agent-writes-spec': 'Planner writes the spec',
   'agent-writes-code': 'Implementer writes the change', 'agent-reviews-diff': 'Reviewer checks the change', 'agent-fixes-review-issues': 'Fixer addresses review',
-  'block-forbidden-paths': 'Guard checks the files touched', 'gate-scores-held-out-permits': 'Gate scores 100 unseen permits',
+  'block-forbidden-paths': 'Guard checks the files touched', 'gate-scores-held-out-permits': 'Gate tests on 100 hidden past permits',
   'merge-into-app-or-reject': 'Merge or reject', 'retry-or-person-decides': 'Retry or ask a person' };
 const rload = () => { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch { return {}; } };
 let R = rload();
@@ -696,8 +696,20 @@ const freshRules = () => fetch(`data/${city}/round-one.json`, { cache: 'no-store
 
 // Every step output in a run, nested workflows included, in the order the run reports them.
 const WRAPPERS = new Set(['agents-build-change', 'build-and-gate-try', 'fix-then-review-again', 'no-change-needed']); // nested workflows: their steps are listed
-const stepList = steps => Object.entries(steps || {}).map(([id, s]) => ({ id: id.split('.').pop(), status: s.status, output: s.output }))
+const stepList = steps => Object.entries(steps || {}).map(([id, s]) => ({ id: id.split('.').pop(), status: s.status, output: s.output, at: s.startedAt || 0 }))
   .filter(s => !WRAPPERS.has(s.id));
+// The factory's loops (factory/src/mastra/steps.ts): a try is plan to gate, a job gets MAX_TRIES of them before a
+// person decides; inside a try the reviewer's issues are fixed up to FIX_ROUNDS times.
+const MAX_TRIES = 3, FIX_ROUNDS = 2;
+function loops(steps) {
+  const all = Object.entries(steps || {}).map(([id, s]) => [id.split('.').pop(), s]);
+  const outs = all.map(([, s]) => s.output).filter(o => o && typeof o === 'object');
+  const fix = all.find(([id]) => id === 'fix-then-review-again')?.[1];
+  const guard = all.find(([id]) => id === 'block-forbidden-paths')?.[1];
+  return { try: Math.max(0, ...outs.map(o => o.try || 0)),
+    fixRound: fix?.status === 'running' ? fix.metadata?.iterationCount || 0 : 0, // the wrapper keeps an earlier try's count until it runs again
+    guardFail: guard?.status === 'success' && !!guard.output?.issues?.[0]?.startsWith('guard:') };
+}
 // The run's gate results: the live app's ("before") and the last try's ("after").
 function gateOf(run) {
   const list = stepList(run.steps);
@@ -712,10 +724,12 @@ async function watchRun() {
   if (!R.runId || R.outcome) return;
   try {
     const run = await api(`/improve/runs/${R.runId}?fields=steps,result,error`);
-    R.steps = stepList(run.steps).map(s => [s.id, s.status]);
+    R.steps = stepList(run.steps).map(s => [s.id, s.status, s.at]);
+    Object.assign(R, loops(run.steps));
     if (['success', 'failed', 'suspended', 'canceled'].includes(run.status)) {
       const g = gateOf(run);
-      R.outcome = run.status === 'failed' ? 'error' : g.passed ? 'passed' : run.status === 'suspended' ? 'needs-decision' : 'rejected';
+      // a canceled run never reached a verdict: it stopped, it was not rejected
+      R.outcome = run.status === 'failed' || run.status === 'canceled' ? 'error' : g.passed ? 'passed' : run.status === 'suspended' ? 'needs-decision' : 'rejected';
       R.gate = g; R.error = run.error?.message || ''; R.ended = Date.now();
       delete cache['round-one'];
     }
@@ -736,29 +750,63 @@ async function startRun(text, ask) {
 }
 
 const draftKey = x => JSON.stringify([x.topic, x.text, x.code ?? null, x.code_text ?? null]);
-// The run in four stages a judge can follow; every factory step belongs to one.
+// The run as the steps of the flow chart; every factory step belongs to one.
 const STAGES = [
   ['check', "Check today's app", ['replay-quarter-of-letters', 'gate-scores-live-app', 'refresh-second-letter-rates', 'report-failing-checks']],
-  ['build', 'Agents build the change', ['open-change-job', 'read-job-file', 'cut-job-branch-from-app', 'agent-writes-spec', 'agent-writes-code', 'agent-reviews-diff', 'agent-fixes-review-issues', 'block-forbidden-paths']],
-  ['test', 'Gate tests it on 100 unseen permits', ['gate-scores-held-out-permits']],
-  ['live', 'Goes live only if it passes', ['merge-into-app-or-reject', 'retry-or-person-decides']],
+  ['plan', 'Agent plans the change', ['open-change-job', 'read-job-file', 'cut-job-branch-from-app', 'agent-writes-spec']],
+  ['build', 'Agents build the change', ['agent-writes-code']],
+  ['review', 'Agent reviews and fixes', ['agent-reviews-diff', 'agent-fixes-review-issues']],
+  ['guard', 'Block edits to the test', ['block-forbidden-paths']],
+  ['gate', 'Test on 100 hidden past permits', ['gate-scores-held-out-permits']],
+  ['live', 'Change goes live', ['merge-into-app-or-reject', 'retry-or-person-decides']],
 ];
+const stageOf = id => STAGES.findIndex(([, , ids]) => ids.includes(id));
 function stageStates() {
-  const steps = R.steps || [], seen = STAGES.map(([, , ids]) => steps.filter(([id]) => ids.includes(id)));
+  // Where the run is: the step that started last. A retry reuses step names, so the later steps of an earlier
+  // try still read "success"; only the start times say they are behind the current one.
+  const cur = (R.steps || []).filter(([id]) => stageOf(id) >= 0).reduce((a, b) => (!a || (b[2] || 0) >= (a[2] || 0) ? b : a), null);
+  const at = cur ? stageOf(cur[0]) : -1;
+  const lost = R.outcome === 'rejected' || R.outcome === 'needs-decision'; // the test or the guard said no: nothing went live
+  const stop = R.outcome === 'passed' ? STAGES.length : lost ? stageOf(R.guardFail ? 'block-forbidden-paths' : 'gate-scores-held-out-permits') : at;
   return STAGES.map(([key, label], i) => {
-    const mine = seen[i], later = seen.slice(i + 1).some(x => x.length);
-    const now = mine.find(([, st]) => st === 'running');
-    let state = !mine.length ? 'wait' : mine.some(([, st]) => st === 'failed') ? 'failed' : now || !(later || R.outcome) ? 'now' : 'done';
-    const lost = R.outcome === 'rejected' || R.outcome === 'needs-decision'; // the test said no: nothing went live
-    if (key === 'test' && lost) state = 'failed';
-    if (key === 'live' && R.outcome) state = R.outcome === 'passed' ? 'done' : lost ? 'wait' : 'failed';
-    if (R.outcome === 'error' && state === 'now') state = 'failed';
-    return { key, label, state, detail: now ? STEP[now[0]] || now[0] : null };
+    const state = i < stop ? 'done' : i > stop || at < 0 ? 'wait' : R.outcome ? 'failed' : 'now';
+    const detail = state !== 'now' ? null : key === 'review' && R.fixRound ? `Fix round ${R.fixRound} of ${FIX_ROUNDS}` : STEP[cur[0]] || cur[0];
+    return { key, label, state, detail };
   });
 }
 const mins = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const r1 = cs => { const m = (cs.find(c => c.id === 'R1')?.summary || '').match(/([+-][\d.]+)%/); return m ? `${m[1]} pts` : null; };
 const checkRows = cs => h('ul', { class: 'checks' }, cs.map(c => h('li', {}, h('span', { class: `tag ${c.pass ? 'ok' : 'cond'}` }, `${c.id} ${c.pass ? 'pass' : 'fail'}`), ' ', c.summary || '')));
+
+// The whole flow as a chart. Static drawing; the run's stage states light up the boxes (data-k = stage key).
+const FLOW = (() => {
+  const box = (k, y, t, cls = '') => `<g data-k="${k}" class="${cls}"><rect x="60" y="${y}" width="200" height="44" rx="${cls ? 22 : 3}"/><text x="160" y="${y + 27}">${t}</text></g>`;
+  const two = (k, y, a, b, cls = '') => `<g data-k="${k}" class="${cls}"><rect x="50" y="${y}" width="220" height="58" rx="${cls ? 29 : 3}"/><text x="160" y="${y + 25}">${a}</text><text x="160" y="${y + 44}">${b}</text></g>`;
+  const down = (y1, y2, x = 160) => `<path class="ln" d="M${x} ${y1}V${y2 - 2}" marker-end="url(#ah)"/>`;
+  return `<svg viewBox="0 0 400 760" role="img" aria-label="Check today's app, open a job, an agent plans the change, agents build it, an agent reviews and fixes it in up to ${FIX_ROUNDS} rounds, edits to the test are blocked, then the gate tests it on 100 hidden past permits. A pass goes live. A fail retries from the plan, and after ${MAX_TRIES} tries a person decides.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+    ${box('check', 8, "Check today's app")}${down(52, 82)}
+    ${box('job', 82, 'Open a job')}${down(126, 156)}
+    ${box('plan', 156, 'Agent plans the change', 'agent')}${down(200, 230)}
+    ${box('build', 230, 'Agents build the change', 'agent')}${down(274, 304)}
+    ${two('review', 304, 'Agent reviews and fixes', `(up to ${FIX_ROUNDS} fix rounds)`, 'agent')}${down(362, 392)}
+    ${box('guard', 392, 'Block edits to the test')}${down(436, 466)}
+    <g data-k="gate"><path d="M160 466L290 546L160 626L30 546z"/><text x="160" y="541">Gate: test on 100</text><text x="160" y="560">hidden past permits</text></g>
+    <path class="ln" d="M95 586V696" marker-end="url(#ah)"/><text class="lb" x="87" y="660" style="text-anchor:end">pass</text>
+    <path class="ln" d="M225 586V696" marker-end="url(#ah)"/><text class="lb" x="233" y="660" style="text-anchor:start">fail</text>
+    <g data-k="live" class="end"><rect x="10" y="698" width="150" height="50" rx="3"/><text x="85" y="728">Change goes live</text></g>
+    <g data-k="retry" class="warn"><path d="M176 723L190 698H376L390 723L376 748H190z"/><text x="283" y="719">Retry; a person decides</text><text x="283" y="738">after ${MAX_TRIES} tries</text></g>
+    <path class="ln" d="M360 698V178H262" marker-end="url(#ah)"/><text class="lb" x="352" y="440" style="text-anchor:end">retry</text>
+  </svg>`;
+})();
+function flowChart(states) {
+  const d = h('div', { class: 'flow' });
+  d.innerHTML = FLOW;
+  for (const s of states) d.querySelector(`[data-k="${s.key}"]`)?.classList.add(s.state);
+  // "Open a job" is the first moment of the plan step: done as soon as planning is under way
+  if (['now', 'done', 'failed'].includes(states.find(s => s.key === 'plan')?.state)) d.querySelector('[data-k="job"]').classList.add('done');
+  return d;
+}
 
 async function rules() {
   let r, online = true;
@@ -783,7 +831,8 @@ async function rules() {
   } }, busy ? 'The factory is working…' : 'Update rules');
   const form = h('section', { class: 'card rulesform' },
     h('div', { class: 'top' }, h('h2', {}, 'Update rules'), h('span', { class: 'tag fix' }, 'Admin')),
-    h('p', { class: 'lead' }, 'Pick a change or describe one. Agents build it, then a test runs it on 100 past permits they have not seen. It goes live only if it passes.'),
+    h('p', { class: 'lead' }, 'Pick a change or describe one. Agents build it, then a test runs it on 100 hidden past permits. It goes live only if it passes.'),
+    h('details', { class: 'how', open: !!ui.howOpen, ontoggle: e => { ui.howOpen = e.target.open; } }, h('summary', {}, 'How an update works'), flowChart(R.runId ? stageStates() : [])),
     online ? null : h('p', { class: 'err' }, 'The factory is offline. Start it with pnpm run dev in factory/.'),
     h('div', { class: 'presets' }, PRESETS.map(p => h('button', { type: 'button', class: `preset${preset === p ? ' on' : ''}`, 'aria-pressed': String(preset === p), disabled: busy,
       onclick: () => { ui.rulePreset = preset === p ? null : p.title; route(); } }, h('b', {}, p.title), h('span', {}, p.hint)))),
@@ -796,13 +845,13 @@ async function rules() {
     const end = R.ended || Date.now();
     const banner = {
       passed: ['ok', 'Live now', `It passed the test and the suggestions below are updated${nChanged ? ` (${nChanged} changed, highlighted)` : ''}.`],
-      rejected: ['bad', 'Not shipped', 'It failed the test on past permits it had not seen, so nothing changed.'],
-      'needs-decision': ['warn', 'Needs a person', 'It failed the test on every try. Someone needs to decide whether to retry or drop it.'],
+      rejected: ['bad', 'Not shipped', R.guardFail ? 'It changed files it may not touch, so it was not tested and nothing changed.' : 'It failed the test on 100 hidden past permits, so nothing changed.'],
+      'needs-decision': ['warn', 'Needs a person', 'It did not pass on any try. Someone needs to decide whether to retry or drop it.'],
       error: ['bad', 'Stopped', 'The run stopped before the test could decide. Nothing changed.'],
     }[R.outcome];
     const b4 = r1(R.gate?.before || []), af = r1(R.gate?.after || []);
     run = h('section', { class: `card runcard${R.outcome ? ` ${banner[0]}` : ''}`, 'aria-live': 'polite' },
-      h('div', { class: 'top' }, h('h2', {}, R.outcome ? banner[1] : 'Working on it'), h('span', { class: 'meta' }, `${R.outcome ? 'took' : 'running'} ${mins(end - R.at)}`,
+      h('div', { class: 'top' }, h('h2', {}, R.outcome ? banner[1] : 'Working on it'), h('span', { class: 'meta' }, R.try > 1 && !R.outcome ? `Try ${R.try} of ${MAX_TRIES} · ` : null, `${R.outcome ? 'took' : 'running'} ${mins(end - R.at)}`, R.try > 1 && R.outcome ? ` · ${R.try} tries` : null,
         // a finished run stays on the page until dismissed; this only forgets it in this browser
         R.outcome ? [' · ', h('button', { class: 'link', type: 'button', onclick: () => { R = {}; localStorage.removeItem(RKEY); ui.onlyChanged = false; route(); } }, 'Dismiss')] : null)),
       h('p', { class: 'asked' }, '“', R.text, '”'),
