@@ -1,6 +1,6 @@
 """Fix-check marker: asks the model for answered / weak / missing per correction item.
 
-Env: AIAND_BASE_URL (OpenAI-compatible, ends in /v1), AIAND_API_KEY. Model zai-org/glm-5.3.
+Env: OPENAI_API_KEY. Model gpt-6.2-astra on the OpenAI API.
 """
 import hashlib
 import json
@@ -15,7 +15,7 @@ import yaml
 
 from stamped.city import CITIES
 
-MODEL = "zai-org/glm-5.3"
+MODEL = "gpt-6.2-astra"
 EFFORT = "medium"  # default effort overthinks: 5 cases ran past 20k tokens
 BATCH, WORKERS = 5, 4  # reasoning takes ~2k tokens per case, so max_tokens scales with the batch
 STATUSES = {"answered", "weak", "missing"}
@@ -53,10 +53,10 @@ def _key(cfg, case):
 
 
 def _client():
-    base, key = os.environ.get("AIAND_BASE_URL"), os.environ.get("AIAND_API_KEY")
-    if not base or not key:
-        sys.exit("stamped marker: AIAND_BASE_URL and AIAND_API_KEY must be set (source secrets/aiand.env with set -a)")
-    return httpx.Client(base_url=base.rstrip("/"), headers={"Authorization": f"Bearer {key}"}, timeout=600)
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        sys.exit("stamped marker: OPENAI_API_KEY must be set (source secrets/openai.env with set -a)")
+    return httpx.Client(base_url="https://api.openai.com/v1", headers={"Authorization": f"Bearer {key}"}, timeout=600)
 
 
 def parse(text):
@@ -88,7 +88,7 @@ def _ask(client, batch):
         f"=== Case {n} (discipline: {c['discipline']})\nCorrections:\n"
         + "\n".join(f"[{i['id']}] {i['text']}" for i in c["items"])
         + f"\nReply:\n{c['reply_text'][:MAX_REPLY]}" for n, c in enumerate(batch, 1))
-    r = client.post("/chat/completions", json={"model": MODEL, "max_tokens": 4000 * len(batch), "temperature": 0, "reasoning_effort": EFFORT,
+    r = client.post("/chat/completions", json={"model": MODEL, "max_completion_tokens": 4000 * len(batch), "reasoning_effort": EFFORT,
                                                "messages": [{"role": "user", "content": body}]})
     r.raise_for_status()
     u = r.json().get("usage") or {}

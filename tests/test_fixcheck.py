@@ -69,8 +69,8 @@ def test_incomplete_not_cached(model, tmp_path):
 def test_missing_env(cities, tmp_path, monkeypatch):
     monkeypatch.setattr(marker, "CITIES", cities.parent)
     monkeypatch.setattr(marker, "CACHE", tmp_path / "cache")
-    monkeypatch.delenv("AIAND_API_KEY", raising=False)
-    with pytest.raises(SystemExit, match="AIAND_API_KEY"):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(SystemExit, match="OPENAI_API_KEY"):
         run(tmp_path, "fix-check", ROWS[:1])
 
 
