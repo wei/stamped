@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { z } from 'zod'
-import { FORBIDDEN } from './lib.ts'
+import { FORBIDDEN, cityFolder } from './lib.ts'
 
 const aiand = createOpenAICompatible({ name: 'aiand', baseURL: process.env.AIAND_BASE_URL!, apiKey: process.env.AIAND_API_KEY })
 const model = aiand('zai-org/glm-5.3')
@@ -47,7 +47,9 @@ const writeFile = createTool({
   id: 'writeFile', description: 'Create or overwrite a text file in the worktree.',
   inputSchema: z.object({ path: z.string(), content: z.string() }),
   execute: async ({ path, content }, ctx) => {
-    const abs = confine(wtOf(ctx), path)
+    const abs = confine(wtOf(ctx), path), city = ctx?.requestContext?.get('city')
+    const owner = cityFolder(relative(realpathSync(wtOf(ctx)), abs))
+    if (owner && owner !== city) throw new Error(`path not allowed: ${path} belongs to city ${owner}, this job is ${city}`)
     mkdirSync(dirname(abs), { recursive: true })
     writeFileSync(abs, content)
     return `wrote ${path} (${content.length} chars)`
