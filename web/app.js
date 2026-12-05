@@ -724,7 +724,9 @@ async function rules() {
     }[R.outcome];
     const b4 = r1(R.gate?.before || []), af = r1(R.gate?.after || []);
     run = h('section', { class: `card runcard${R.outcome ? ` ${banner[0]}` : ''}`, 'aria-live': 'polite' },
-      h('div', { class: 'top' }, h('h2', {}, R.outcome ? banner[1] : 'Working on it'), h('span', { class: 'meta' }, `${R.outcome ? 'took' : 'running'} ${mins(end - R.at)}`)),
+      h('div', { class: 'top' }, h('h2', {}, R.outcome ? banner[1] : 'Working on it'), h('span', { class: 'meta' }, `${R.outcome ? 'took' : 'running'} ${mins(end - R.at)}`,
+        // a finished run stays on the page until dismissed; this only forgets it in this browser
+        R.outcome ? [' · ', h('button', { class: 'link', type: 'button', onclick: () => { R = {}; localStorage.removeItem(RKEY); ui.onlyChanged = false; route(); } }, 'Dismiss')] : null)),
       h('p', { class: 'asked' }, '“', R.text, '”'),
       h('ol', { class: 'stages' }, st.map(s => h('li', { class: s.state }, h('i', { 'aria-hidden': 'true' }, icon[s.state]), h('span', {}, s.label, s.detail ? h('small', {}, s.detail) : null)))),
       banner ? h('p', { class: 'say' }, banner[2]) : null,
