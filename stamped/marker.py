@@ -47,7 +47,8 @@ def strip_header(cfg, items):
 
 
 def _key(cfg, case):
-    blob = json.dumps([cfg["prompt_version"], case["discipline"], case["items"], case["reply_text"]], sort_keys=True)
+    # key on the prompt text, model and settings, not just the version label: an edited prompt must never reuse old marks
+    blob = json.dumps([cfg["prompt_version"], cfg["header_pattern"], PROMPT, MODEL, EFFORT, case["discipline"], case["items"], case["reply_text"]], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
