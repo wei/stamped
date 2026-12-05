@@ -12,6 +12,7 @@ dependencies = [
 stamped-predict = "stamped.predict:main"
 stamped-build = "stamped.build:main"
 stamped-screen = "stamped.screen:main"
+stamped-markserver = "stamped.markserver:main"
 
 [dependency-groups]
 dev = ["pytest"]

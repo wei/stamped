@@ -32,7 +32,7 @@ permit it came from, and every score is measured on held-out permits.
 
 Flow: pre-check (applicant) -> draft corrections (reviewer) -> reply
 (applicant) -> check each fix, marked answered / weak / missing (reviewer) ->
-approval (reviewer; automatic approval is a city opt-in, off by default).
+approval (reviewer; "approve automatically if every correction is addressed" is on by default and the reviewer can switch it off per permit).
 Seattle first. Shown in the c0mpiled-15 demo video at 1080p, so it must read
 at recording size while still working as a real portal.
 

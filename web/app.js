@@ -36,7 +36,7 @@ const kb = n => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.rou
 // stage: draft -> submitted -> letter -> replied -> approved (replied goes back to letter for another cycle)
 const KEY = `stamped:v2:${city}:${PERMIT}`;
 const fresh = () => ({ stage: 'draft', cycle: 0, fixed: {}, pick: {}, text: {}, custom: [], sent: [], replies: {}, attach: {}, checked: false,
-  decide: {}, notes: {}, letters: [], rounds: [], files: [], conditions: '', messages: [], seen: { applicant: 0, city: 0 }, events: [] });
+  decide: {}, notes: {}, letters: [], rounds: [], files: [], versions: [], conditions: '', autoApprove: true, events: [] });
 const parse = v => { try { return { ...fresh(), ...JSON.parse(v) }; } catch { return fresh(); } };
 let S = parse(localStorage.getItem(KEY));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -54,7 +54,60 @@ document.getElementById('reset').addEventListener('click', () => { if (confirm('
 const items = d => [...d.drafts, ...S.custom];
 const item = (d, id) => items(d).find(x => x.id === id);
 const turn = () => ({ draft: 'applicant', submitted: 'city', letter: 'applicant', replied: 'city' })[S.stage] || null;
-const unread = () => S.messages.slice(S.seen[ROLE] || 0).filter(m => m.who !== ROLE).length;
+
+// ---------- plan set check: read the uploaded PDF's text in the browser, look for what each correction asks for ----------
+async function pdfText(file) {
+  const pdfjs = await import('./vendor/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise, pages = [];
+  for (let i = 1; i <= doc.numPages; i++) pages.push((await (await doc.getPage(i)).getTextContent()).items.map(x => x.str).join(' ').replace(/\s+/g, ' '));
+  return pages;
+}
+// pass: found on a sheet; fix: not found; eye: needs the drawing read by a person (no text rule, or no text in the file)
+function runChecks(d, pages) {
+  const textless = pages.every(t => t.trim().length < 40), out = {};
+  for (const x of items(d)) {
+    if (!x.check || textless) { out[x.id] = { status: 'eye' }; continue; }
+    const re = new RegExp(x.check.find, 'i'); let hit = null;
+    pages.some((t, i) => { const m = t.match(re); if (m) hit = { page: i + 1, quote: t.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).trim() }; return m; });
+    out[x.id] = hit ? { status: 'pass', ...hit } : { status: 'fix' };
+  }
+  return { textless, out };
+}
+const latest = () => S.versions[S.versions.length - 1];
+const planCheck = id => latest()?.results[id];
+// A correction is addressed when its reply is marked answered or the newest plan set shows the fix.
+const addressed = (d, id) => markOf(d, id) === 'answered' || planCheck(id)?.status === 'pass';
+let busy = false;
+const uploadPlanSet = d => h('input', { type: 'file', accept: 'application/pdf', class: 'visually-hidden', id: 'ps', onchange: async e => {
+  const f = e.target.files[0]; if (!f) return;
+  busy = true; route();
+  try {
+    const pages = await pdfText(f), { textless, out } = runChecks(d, pages);
+    S.versions.push({ n: S.versions.length + 1, name: f.name, size: f.size, at: Date.now(), pages: pages.length, textless, results: out, cycle: S.cycle });
+    if (S.stage !== 'draft') log('applicant', `Plan set v${S.versions.length}`, f.name.length > 28 ? `${f.name.slice(0, 26)}…` : f.name);
+    save();
+  } catch (err) { flash = `Could not read ${f.name}: ${err.message}`; }
+  busy = false; route();
+} });
+const CHK = { pass: ['answered', 'On the plan set'], fix: ['missing', 'Not on the plan set'], eye: ['changed', 'Check the drawing by eye'] };
+const checkLine = (x, r) => {
+  if (!r) return null;
+  const [icon, label] = CHK[r.status];
+  return h('p', { class: `chk c-${r.status}` }, svg(ICON[icon]), h('b', {}, label),
+    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · no ${x.check.what} found`) : null);
+};
+const planCard = (d, title, hint) => {
+  const v = latest(), input = uploadPlanSet(d);
+  return h('section', { class: 'card planset' },
+    h('div', { class: 'vt' }, h('h2', {}, title), v ? h('span', { class: 'mono meta' }, `v${v.n}`) : null),
+    v ? h('p', {}, h('b', {}, v.name), h('span', { class: 'meta' }, ` · ${v.pages} sheets · ${kb(v.size)} · checked ${when(v.at)}`)) : h('p', { class: 'meta' }, hint),
+    v?.textless ? h('p', { class: 'note' }, 'This file has no readable text (a scan). Every item needs checking by eye.') : null,
+    busy ? h('p', { class: 'meta', role: 'status' }, 'Reading the plan set…') : null,
+    input, h('div', { class: 'actions' }, h('label', { class: `btn${v ? '' : ' primary'}`, for: 'ps' }, v ? 'Upload a new version' : 'Upload plan set (PDF)'),
+      v ? h('button', { class: 'link', type: 'button', onclick: () => { v.at = Date.now(); save(); route(); } }, 'Check again') : null),
+    S.versions.length > 1 ? h('p', { class: 'meta small' }, `Earlier: ${S.versions.slice(0, -1).map(x => `v${x.n} ${x.name}`).join(' · ')}`) : null);
+};
 
 const ICON = {
   answered: 'M4 10.5l4 4 8-9',
@@ -77,8 +130,9 @@ const head = (tag, title, meta, actions) => h('div', { class: 'head' },
   actions ? h('div', { class: 'actions' }, actions) : null);
 // A reply keeps its stored mark only while its text is the one that was marked; empty is missing.
 const markOf = (d, id) => {
-  const r = (S.replies[id] ?? '').trim(), m = S.cycle === 1 ? d.replies.items[id] : null;
+  const r = (S.replies[id] ?? '').trim(), m = S.cycle === 1 ? d.replies.items[id] : null, live = S.live?.[id];
   if (!r) return 'missing';
+  if (live && live.reply === r) return live.status;
   return m && m.reply === r ? m.status : 'changed';
 };
 const chips = names => names?.length ? h('ul', { class: 'chips' }, names.map(n => h('li', {}, svg(ICON.file), n))) : null;
@@ -123,31 +177,25 @@ const letterItems = (d, ids) => ids.map(id => { const x = item(d, id); return { 
 async function precheck() {
   const d = await loadCase();
   if (S.stage !== 'draft') return home();
-  const n = Object.values(S.fixed).filter(Boolean).length;
-  const submit = h('button', { class: 'btn primary', type: 'button', onclick: () => {
-    log('applicant', 'Applied', n ? `Fixed ${n} before submitting` : `Plan set, ${d.plan_set.sheets} sheets`); go('submitted', 'permits', 'Submitted. The city has your plan set.');
+  const v = latest();
+  d.drafts.forEach(x => { const r = v?.results[x.id]; if (r && r.status !== 'eye') S.fixed[x.id] = r.status === 'pass'; });
+  const n = d.drafts.filter(x => S.fixed[x.id]).length, todo = v ? d.drafts.filter(x => v.results[x.id]?.status === 'fix').length : null;
+  const submit = h('button', { class: 'btn primary', type: 'button', disabled: !v, title: v ? null : 'Upload your plan set first', onclick: () => {
+    log('applicant', 'Applied', `Plan set v${v.n}${n ? `, ${n} fixed before submitting` : ''}`); go('submitted', 'permits', 'Submitted. The city has your plan set.');
   } }, 'Submit application');
-  const pick = h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: 'up', onchange: e => {
-    for (const f of e.target.files) S.files.push({ name: f.name, size: f.size, at: Date.now() }); save(); route();
-  } });
   return [
-    head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit),
+    head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit), flashLine(),
     h('div', { class: 'grid g-pre' },
-      h('section', { class: 'card' }, h('h2', {}, 'Your files'),
-        h('ul', { class: 'rows files' },
-          h('li', {}, h('span', {}, `${d.plan_set.name}, ${d.plan_set.sheets} sheets`, h('span', { class: 'mono meta', style: 'display:block' }, d.plan_set.file)), h('span', { class: 'state' }, 'Read')),
-          S.files.map((f, i) => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, kb(f.size))),
-            h('button', { class: 'link', type: 'button', onclick: () => { S.files.splice(i, 1); save(); route(); } }, 'Remove')))),
-        pick, h('label', { class: 'btn', for: 'up' }, 'Add files'),
-        h('p', { class: 'meta small' }, 'Files stay in this browser. Nothing is uploaded.')),
+      planCard(d, 'Plan set', 'Upload the plan set PDF. Stamped reads it and checks it against what reviewers usually ask.'),
       h('section', { class: 'card' },
-        h('h2', {}, `${d.drafts.length} things ${cityName} reviewers usually ask on a ${d.kind}`),
-        h('p', { class: 'lead' }, 'Fix them on the plan set and tick each one. The reviewer sees what you ticked.'),
+        h('h2', {}, v ? (todo ? `${todo} thing${todo === 1 ? '' : 's'} to fix before you submit` : 'Nothing found missing') : `${d.drafts.length} things ${cityName} reviewers usually ask on a ${d.kind}`),
+        h('p', { class: 'lead' }, v ? 'Checked against your plan set. Items marked by eye need you to look at the drawing; tick them when done.' : 'Upload your plan set to check it.'),
         h('ul', { class: 'rows' }, d.drafts.map(x => {
-          const cb = h('input', { type: 'checkbox', id: `f${x.id}`, onchange: e => { S.fixed[x.id] = e.target.checked; save(); route(); } });
+          const r = v?.results[x.id], manual = !r || r.status === 'eye';
+          const cb = h('input', { type: 'checkbox', id: `f${x.id}`, disabled: !manual, onchange: e => { S.fixed[x.id] = e.target.checked; save(); route(); } });
           cb.checked = !!S.fixed[x.id];
           return h('li', { class: `draft${S.fixed[x.id] ? ' done' : ''}` }, cb, h('div', {},
-            h('h3', {}, h('label', { for: `f${x.id}` }, x.title)), h('p', {}, x.text), h('p', { class: 'refs' }, refs(x))));
+            h('h3', {}, h('label', { for: `f${x.id}` }, x.title)), h('p', {}, x.text), h('p', { class: 'refs' }, refs(x)), checkLine(x, r)));
         }))))];
 }
 
@@ -173,18 +221,30 @@ async function letter() {
   if (S.stage !== 'letter') return home();
   const sent = S.sent.map(id => item(d, id));
   ui.sheet = ui.sheet && sent.some(x => x.sheet === ui.sheet) ? ui.sheet : sent[0].sheet;
-  const check = h('button', { class: 'btn', type: 'button', onclick: () => {
+  const check = h('button', { class: 'btn', type: 'button', onclick: async () => {
     check.disabled = true; check.textContent = 'Checking…';
-    setTimeout(() => { S.checked = true; save(); route(); }, 700); // shortcut: stored marks for the real replies; a backend would call stamped/marker.py
+    // replies without a mark go to the local marker (stamped-markserver); the real cycle 1 replies keep their stored marks
+    const todo = S.sent.filter(id => markOf(d, id) === 'changed').map(id => { const x = item(d, id); return { id, discipline: x.topic, text: S.text[id] ?? x.text, reply: S.replies[id] }; });
+    if (todo.length) try {
+      const r = await fetch(`${location.protocol}//${location.hostname}:4301/mark`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ permit: PERMIT, city, items: todo }) });
+      if (!r.ok) throw new Error(r.status);
+      const { marks } = await r.json(); S.live ??= {};
+      todo.forEach(t => { if (marks[t.id]) S.live[t.id] = { reply: t.reply.trim(), status: marks[t.id].status }; });
+    } catch { flash = 'The marking service is not running, so rewritten replies are not marked. The reviewer reads them.'; }
+    S.checked = true; save(); route();
   } }, S.checked ? 'Check again' : 'Check my replies');
   const send = h('button', { class: 'btn primary', type: 'button', onclick: () => {
-    S.rounds.push({ n: S.cycle, at: Date.now(), items: S.sent.map(id => ({ id, reply: S.replies[id] || '', files: S.attach[id] || [], mark: markOf(d, id) })) });
-    S.decide = Object.fromEntries(S.sent.map(id => { const m = markOf(d, id); return [id, m === 'answered' ? 'accept' : m === 'changed' ? null : 'again']; }));
-    log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false; go('replied', 'permits', `Replies to letter ${S.cycle} sent.`);
+    S.rounds.push({ n: S.cycle, at: Date.now(), items: S.sent.map(id => ({ id, reply: S.replies[id] || '', files: S.attach[id] || [], mark: markOf(d, id), plan: planCheck(id) || null, version: latest()?.n })) });
+    S.decide = Object.fromEntries(S.sent.map(id => { const m = markOf(d, id); return [id, addressed(d, id) ? 'accept' : m === 'changed' ? null : 'again']; }));
+    log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false;
+    if (S.autoApprove && S.sent.every(id => addressed(d, id))) { // the city's switch: no extra round when every correction is addressed
+      log('city', 'Approved', 'Automatically, every correction addressed'); go('approved', 'permits', 'Every correction is addressed. Approved automatically.');
+    } else go('replied', 'permits', `Replies to letter ${S.cycle} sent.`);
   } }, 'Send replies');
   return [
-    head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', 'Reply to each correction and attach revised sheets. Check your replies before you send them.', [check, send]),
-    h('div', { class: 'grid g-review' }, sheetView(d, sent),
+    head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload the revised plan set. ${S.autoApprove ? 'The city approves automatically when every correction is addressed.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
+    planCard(d, 'Revised plan set', 'Upload the revised plan set. Stamped checks it for each correction.'),
+    h('div', { class: 'grid g-review', style: 'margin-top:28px' }, sheetView(d, sent),
       h('section', { class: 'card' }, h('ul', { class: 'rows' }, sent.map(x => {
         const id = x.id, m = S.checked ? markOf(d, id) : null;
         const file = h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: `a${id}`, onchange: e => {
@@ -192,6 +252,7 @@ async function letter() {
         return h('li', { class: 'answer', 'data-id': id, 'aria-current': ui.sel === id ? 'true' : null },
           h('div', { class: 'q' }, h('span', { class: 'lbl' }, `${id} · ${x.topic} · Sheet ${x.sheet}`), h('span', {}, S.text[id] ?? x.text), m ? markW(m) : null),
           S.notes[id] ? h('p', { class: 'note' }, `Reviewer: ${S.notes[id]}`) : null,
+          latest()?.cycle === S.cycle ? checkLine(x, planCheck(id)) : null,
           h('textarea', { rows: 2, 'aria-label': `Reply to correction ${id}`, oninput: e => { S.replies[id] = e.target.value; save(); } }, S.replies[id] ?? ''),
           chips(S.attach[id]),
           m === 'weak' || m === 'missing' ? h('p', { class: 'late' }, 'Say what changed and where: the sheet, the label, the dimension. A bare "Added" often comes back.') : null,
@@ -268,8 +329,11 @@ async function review() {
     h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'submit' }, 'Add correction'),
       h('button', { class: 'link', type: 'button', onclick: () => { ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; route(); } }, 'Cancel')))
     : h('button', { class: 'btn', type: 'button', onclick: () => { ui.adding = true; ui.placing = true; route(); } }, 'Add a correction');
+  const auto = h('input', { type: 'checkbox', id: 'auto', onchange: e => { S.autoApprove = e.target.checked; save(); } }); auto.checked = S.autoApprove;
   return [
     head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [preview, send]),
+    h('label', { class: 'sw autosw', for: 'auto' }, auto, h('span', {}, h('b', {}, 'Approve automatically if every correction is addressed'),
+      h('span', { class: 'meta' }, ' Saves a round: when each reply is marked answered or the revised plan set shows the fix, the permit is approved without coming back to you.'))),
     ui.preview ? h('section', { class: 'card preview' }, h('p', { class: 'meta' }, 'What the applicant will receive:'), letterDoc(d, { n: 1, at: Date.now(), items: letterItems(d, kept.map(x => x.id)) })) : null,
     h('div', { class: 'grid g-review' },
       sheetView(d, all, { off: x => !S.pick[x.id], placing: ui.placing, newPin: D.pin, onPlace: (sheet, x, y) => { D.pin = { sheet, x, y }; route(); } }),
@@ -309,13 +373,13 @@ async function replies() {
   }, disabled: open.length > 0 }, `Send letter ${S.cycle + 1} with ${again.length}`) : null;
   const round = S.rounds[S.rounds.length - 1];
   return [
-    head(h('span', { class: 'tag human' }, `Reply ${S.cycle}`), 'Replies to check', 'Each reply is marked. Accept it or ask again; you decide.', sendAgain),
+    head(h('span', { class: 'tag human' }, `Reply ${S.cycle}`), 'Replies to check', `Each reply is marked and checked against plan set v${latest()?.n ?? 1}. Accept it or ask again; you decide.`, sendAgain),
     h('section', { class: 'card' }, h('ul', { class: 'rows' }, round.items.map(r => {
       const x = item(d, r.id), dec = S.decide[r.id];
       return h('li', { class: 'check' },
         h('div', { class: 'q' }, h('span', { class: 'lbl' }, `${r.id} · ${x.topic} · Sheet ${x.sheet}`), h('span', {}, S.text[r.id] ?? x.text), markW(r.mark)),
         h('p', { class: 'said' }, r.reply || h('span', { class: 'dim' }, 'No reply')),
-        chips(r.files),
+        chips(r.files), r.plan ? checkLine(x, r.plan) : null,
         h('div', { class: 'decide' },
           h('div', { class: 'seg', role: 'group', 'aria-label': `Decision on correction ${r.id}` },
             h('button', { type: 'button', 'aria-pressed': String(dec === 'accept'), onclick: () => setD(r.id, 'accept') }, 'Accept'),
@@ -343,14 +407,15 @@ async function approved() {
   return approvedCard(d, [h('a', { class: 'btn', href: '#timeline' }, 'See the timeline'), h('a', { href: '#queue' }, 'Back to the queue')]);
 }
 
-// ---------- both: documents, messages, timeline ----------
+// ---------- both: documents, timeline ----------
 async function docs() {
   const d = await loadCase();
   const sec = (title, kids) => h('section', { class: 'card docsec' }, h('h2', {}, title), kids);
   return [
     head(null, 'Documents', `Everything filed on ${PERMIT}, both sides.`),
     sec('Plan set', h('ul', { class: 'rows files' },
-      Object.entries(d.sheets).map(([n, s]) => h('li', {}, h('span', {}, `Sheet ${n}, ${s.title.toLowerCase()}`), h('a', { href: s.image, target: '_blank', rel: 'noopener' }, 'Open'))),
+      S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, 'In this browser'))),
+      Object.entries(d.sheets).map(([n, s]) => h('li', {}, h('span', {}, `Sheet ${n}, ${s.title.toLowerCase()}`, h('span', { class: 'mono meta', style: 'display:block' }, 'As filed with the city')), h('a', { href: s.image, target: '_blank', rel: 'noopener' }, 'Open'))),
       S.files.map(f => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `Applicant upload · ${kb(f.size)} · ${when(f.at)}`)), h('span', { class: 'dim' }, 'In this browser'))))),
     sec('Letters and replies', S.letters.length ? S.letters.map(L => {
       const R = S.rounds.find(r => r.n === L.n);
@@ -362,20 +427,6 @@ async function docs() {
           ROLE === 'city' ? markW(r.mark) : null)))) : null);
     }) : h('p', { class: 'empty' }, 'No letters yet.')),
     S.stage === 'approved' ? sec('Decision', h('p', {}, `Approved${S.conditions.trim() ? ` with conditions: ${S.conditions.trim()}` : ''}.`)) : null];
-}
-
-async function messages() {
-  if ((S.seen[ROLE] || 0) !== S.messages.length) { S.seen[ROLE] = S.messages.length; save(); }
-  const box = h('textarea', { rows: 3, 'aria-label': 'Message', placeholder: ROLE === 'city' ? 'Write to the applicant' : 'Write to the planner' });
-  return [
-    head(null, 'Messages', ROLE === 'city' ? `With the applicant on ${PERMIT}.` : `With the ${cityName} planner on ${PERMIT}.`),
-    h('section', { class: 'card' },
-      S.messages.length ? h('ol', { class: 'thread' }, S.messages.map(m => h('li', { class: m.who === ROLE ? 'me' : 'them' },
-        h('span', { class: 'lbl' }, `${m.who === 'city' ? 'Planner' : 'Applicant'} · ${when(m.at)}`), h('p', {}, m.text)))) : h('p', { class: 'empty' }, 'No messages yet.'),
-      h('form', { class: 'compose', onsubmit: e => {
-        e.preventDefault(); const t = box.value.trim(); if (!t) return;
-        S.messages.push({ who: ROLE, at: Date.now(), text: t }); S.seen[ROLE] = S.messages.length; save(); route();
-      } }, box, h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'submit' }, 'Send'))))];
 }
 
 async function timeline() {
@@ -396,13 +447,13 @@ async function timeline() {
 
 // ---------- shell ----------
 const ROLES = {
-  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits'], ['messages', 'Messages'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
-  city: { home: 'queue', persona: `Land use planner, ${cityName}`, nav: [['queue', 'Review queue'], ['messages', 'Messages'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
+  applicant: { home: 'permits', persona: "The owner's surveyor", nav: [['permits', 'My permits'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
+  city: { home: 'queue', persona: `Land use planner, ${cityName}`, nav: [['queue', 'Review queue'], ['docs', 'Documents'], ['timeline', 'Timeline']] },
 };
 const routes = {
   permits: ['applicant', permits], precheck: ['applicant', precheck], letter: ['applicant', letter], decision: ['applicant', decision],
   queue: ['city', queue], permit: ['city', permit], review: ['city', review], replies: ['city', replies], approved: ['city', approved],
-  docs: [null, docs], messages: [null, messages], timeline: [null, timeline],
+  docs: [null, docs], timeline: [null, timeline],
 };
 let last;
 async function route() {
@@ -412,9 +463,9 @@ async function route() {
   const render = routes[want][1], r = ROLES[ROLE];
   document.getElementById('persona').textContent = r.persona;
   const navKey = { review: 'queue', replies: 'queue', approved: 'queue', permit: 'queue', precheck: 'permits', letter: 'permits', decision: 'permits' }[want] || want;
-  const badge = { [r.home]: turn() === ROLE ? 1 : 0, messages: want === 'messages' ? 0 : unread() };
+  const badge = { [r.home]: turn() === ROLE ? 1 : 0 };
   document.getElementById('nav').replaceChildren(...r.nav.map(([k, t]) => h('a', { href: `#${k}`, 'aria-current': k === navKey ? 'page' : null }, t,
-    badge[k] ? h('span', { class: 'badge', 'aria-label': k === 'messages' ? `${badge[k]} unread` : 'Needs you' }, badge[k]) : null)));
+    badge[k] ? h('span', { class: 'badge', 'aria-label': 'Needs you' }, badge[k]) : null)));
   try { $app.replaceChildren(...(await render()).filter(Boolean)); }
   catch (e) { $app.replaceChildren(h('p', { class: 'err' }, `Could not load ${e.message}.`)); }
   if (last !== want) { scrollTo(0, 0); if (last) $app.focus({ preventScroll: true }); }
