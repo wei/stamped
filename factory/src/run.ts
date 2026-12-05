@@ -1,4 +1,4 @@
-// pnpm run job <job-id>                                           start the job's workflow (onboard of a city not yet on app -> onboard-city, else add-permit-type)
+// pnpm run job <job-id>                                           start the job's workflow (only onboard jobs for a city not yet on app; add-permit-type is removed for now)
 // pnpm run job resume <run-id> retry|drop|approve|reject [note]   answer a suspended run (run id is printed when it suspends):
 //   retry|drop for the decision inbox after max tries, approve|reject for onboard-city's confirm-sources
 import { mastra } from './mastra/index.ts'
@@ -12,12 +12,12 @@ const t0 = Date.now()
 let run: any, r: any
 if (a === 'resume') {
   let wf: any, snap: any
-  for (const id of ['onboard-city', 'add-permit-type']) {
+  for (const id of ['onboard-city', 'improve']) {
     wf = mastra.getWorkflow(id as any)
     snap = await wf.getWorkflowRunById(b)
     if (snap) break
   }
-  if (!snap) { console.error(`no run ${b} in onboard-city or add-permit-type`); process.exit(1) }
+  if (!snap) { console.error(`no run ${b} in onboard-city or improve`); process.exit(1) }
   run = await wf.createRun({ runId: b })
   const resumeData = ['approve', 'reject'].includes(decision)
     ? { approve: decision === 'approve', note: note.join(' ') }
@@ -26,8 +26,8 @@ if (a === 'resume') {
 } else {
   const job = readJob(a), city = cityOf(job)
   const onApp = git(ROOT, 'ls-tree', '--name-only', APP, `cities/${city}`) !== ''
-  const id = job.kind === 'onboard' && job.city && !onApp ? 'onboard-city' : 'add-permit-type'
-  run = await mastra.getWorkflow(id).createRun()
+  if (!(job.kind === 'onboard' && job.city && !onApp)) { console.error(`${a}: only onboard jobs for a new city run now (add-permit-type removed)`); process.exit(1) }
+  run = await mastra.getWorkflow('onboard-city').createRun()
   r = await run.start({ inputData: { jobId: a } })
 }
 console.log(JSON.stringify({ runId: run.runId, status: r.status, result: r.result, suspended: r.suspended, ask: r.suspended?.length ? r.steps?.[r.suspended[0][0]]?.suspendPayload : undefined, error: r.error?.message ?? r.error, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2))

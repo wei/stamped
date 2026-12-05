@@ -9,12 +9,6 @@ import { ROOT, TRAIN, appWorktree, cityOf, ledger, readJob, runGate, writeBoard,
 // `attempt as any` below: 1.87 types a nested workflow's execute as possibly undefined, which dountil rejects.
 const untilDone = async ({ inputData }: { inputData: z.infer<typeof State> }) => inputData.done
 
-// Line A: onboard a permit type. Outer retry = attempt loop; human decision after max_tries.
-export const addPermitType = createWorkflow({
-  id: 'add-permit-type', description: 'Job file -> worktree -> agents -> guard -> gate -> merge or reject',
-  inputSchema: z.object({ jobId: z.string() }), outputSchema: State,
-}).then(loadJob).dountil(attempt as any, untilDone).commit()
-
 // Line B: replay a quarter against the live app; open an improve job when the gate fails.
 const Q = z.object({ quarter: z.string(), job: z.string().describe('job whose checks score the live app') })
 const Scored = Q.extend({ pass: z.boolean(), failing: z.array(z.string()) })

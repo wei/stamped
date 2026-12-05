@@ -1,4 +1,4 @@
-// Build-to-gate steps, shared by add-permit-type and improve.
+// Build-to-gate steps, shared by onboard-city and improve.
 import { createStep, createWorkflow } from '@mastra/core/workflows'
 import { RequestContext } from '@mastra/core/request-context'
 import { existsSync, readFileSync } from 'node:fs'
