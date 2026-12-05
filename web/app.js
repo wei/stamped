@@ -609,9 +609,9 @@ async function rules() {
   const only = ui.onlyChanged && nChanged;
   const shown = (r.drafts || []).filter(x => !only || changed(x));
   const list = h('section', { class: 'card', id: 'suggestions' },
-    h('div', { class: 'top' }, h('h2', {}, `Suggestions for ${r.kind || 'permit'}s`),
+    h('div', { class: 'top' }, h('h2', {}, 'What reviewers see now'),
       nChanged ? h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: !!ui.onlyChanged, onchange: e => { ui.onlyChanged = e.target.checked; route(); } }), ` Only the ${nChanged} changed`) : null),
-    h('p', { class: 'lead' }, `What a reviewer sees first on a new ${r.kind || 'permit'}, e.g. ${r.permit}. Each one is a real comment from a past ${cityName} review.`),
+    h('p', { class: 'lead' }, `Suggestions for a new ${r.kind || 'permit'} (sample ${r.permit}), built from these rules. Each is a real comment from a past ${cityName} review. Changes from an update show up here.`),
     h('ul', { class: 'rows' }, shown.map(x => h('li', { class: `item${changed(x) ? ' upd' : ''}` },
       h('div', { class: 'top' }, h('h3', {}, cap(x.topic)), changed(x) ? h('span', { class: 'tag ok' }, 'Changed') : null),
       h('p', {}, x.text),
