@@ -1,0 +1,1 @@
+- 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)

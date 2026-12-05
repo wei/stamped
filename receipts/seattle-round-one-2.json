@@ -1,0 +1,44 @@
+{
+  "job": "seattle-round-one",
+  "city": "seattle",
+  "n": 2,
+  "pass": true,
+  "commit": "b67281e12c986e885f4e4a6ca7eca45250c42408",
+  "gate_hash": "93d7f94a9cf6f8750f2ff2c117086e0b2fd5afa2c00ea5a3e2392b31ab3a9d69",
+  "data_hash": "31a0f755ac3b710716f075e93f259d0649c09649ca0de6f1ad000293e90e5441",
+  "holdout_hash": "8ca7b6c547c1b72c00915f740d6e2ef393b91764b2c951d086daac213991df83",
+  "checks": [
+    {
+      "id": "A1",
+      "pass": true,
+      "summary": "row counts match",
+      "metrics": {}
+    },
+    {
+      "id": "R1",
+      "pass": true,
+      "summary": "model beats one list by +11.2% (95% CI +7.6% to +15.2%, n=100)",
+      "metrics": {
+        "mean_diff": 0.11245949312125783,
+        "ci_low": 0.0756482501975149,
+        "ci_high": 0.1521318219770425,
+        "n": 100
+      }
+    },
+    {
+      "id": "S1",
+      "pass": true,
+      "summary": "0 phone/email hits",
+      "metrics": {
+        "hits": 0
+      }
+    },
+    {
+      "id": "S0",
+      "pass": true,
+      "summary": "random marks and random topics fail",
+      "metrics": {}
+    }
+  ],
+  "at": "2026-12-05T15:06:41+09:00"
+}

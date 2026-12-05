@@ -1,0 +1,1 @@
+{"id":"seattle-round-one","kind":"onboard","city":"seattle","title":"onboard Seattle land use permits, round one","input":"Built directly with Claude Code (first build), through the same gate.","checks":["A1","R1","S1","S0"],"failing_cases":[],"status":"passed","tries":2,"max_tries":3}

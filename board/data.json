@@ -1,0 +1,139 @@
+{
+  "jobs": [
+    {
+      "id": "onboard-brisbane",
+      "kind": "onboard",
+      "city": "brisbane",
+      "title": "onboard Brisbane development applications",
+      "input": "Brisbane City Council public development applications: Development.i (https://developmenti.brisbane.qld.gov.au/) application records, information requests and decision notices, plus the Brisbane City Council open data portal (https://data.brisbane.qld.gov.au/) development application datasets. Round-one topics come from council information requests.",
+      "checks": [
+        "A1",
+        "R1",
+        "S1",
+        "S0"
+      ],
+      "failing_cases": [],
+      "status": "queued",
+      "tries": 0,
+      "max_tries": 3
+    },
+    {
+      "id": "seattle-round-one",
+      "kind": "onboard",
+      "city": "seattle",
+      "title": "onboard Seattle land use permits, round one",
+      "input": "Built directly with Claude Code (first build), through the same gate.",
+      "checks": [
+        "A1",
+        "R1",
+        "S1",
+        "S0"
+      ],
+      "failing_cases": [],
+      "status": "passed",
+      "tries": 2,
+      "max_tries": 3
+    }
+  ],
+  "receipts": [
+    {
+      "job": "seattle-round-one",
+      "city": "seattle",
+      "n": 1,
+      "pass": true,
+      "commit": "95ace3eda724ed7e6c96fce7e411dedccf5d0ffc",
+      "gate_hash": "93d7f94a9cf6f8750f2ff2c117086e0b2fd5afa2c00ea5a3e2392b31ab3a9d69",
+      "data_hash": "31a0f755ac3b710716f075e93f259d0649c09649ca0de6f1ad000293e90e5441",
+      "holdout_hash": "8ca7b6c547c1b72c00915f740d6e2ef393b91764b2c951d086daac213991df83",
+      "checks": [
+        {
+          "id": "A1",
+          "pass": true,
+          "summary": "row counts match",
+          "metrics": {}
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "summary": "model beats one list by +11.2% (95% CI +7.6% to +15.2%, n=100)",
+          "metrics": {
+            "mean_diff": 0.11245949312125783,
+            "ci_low": 0.0756482501975149,
+            "ci_high": 0.1521318219770425,
+            "n": 100
+          }
+        },
+        {
+          "id": "S1",
+          "pass": true,
+          "summary": "0 phone/email hits",
+          "metrics": {
+            "hits": 0
+          }
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "summary": "random marks and random topics fail",
+          "metrics": {}
+        }
+      ],
+      "at": "2026-12-05T15:06:18+09:00"
+    },
+    {
+      "job": "seattle-round-one",
+      "city": "seattle",
+      "n": 2,
+      "pass": true,
+      "commit": "b67281e12c986e885f4e4a6ca7eca45250c42408",
+      "gate_hash": "93d7f94a9cf6f8750f2ff2c117086e0b2fd5afa2c00ea5a3e2392b31ab3a9d69",
+      "data_hash": "31a0f755ac3b710716f075e93f259d0649c09649ca0de6f1ad000293e90e5441",
+      "holdout_hash": "8ca7b6c547c1b72c00915f740d6e2ef393b91764b2c951d086daac213991df83",
+      "checks": [
+        {
+          "id": "A1",
+          "pass": true,
+          "summary": "row counts match",
+          "metrics": {}
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "summary": "model beats one list by +11.2% (95% CI +7.6% to +15.2%, n=100)",
+          "metrics": {
+            "mean_diff": 0.11245949312125783,
+            "ci_low": 0.0756482501975149,
+            "ci_high": 0.1521318219770425,
+            "n": 100
+          }
+        },
+        {
+          "id": "S1",
+          "pass": true,
+          "summary": "0 phone/email hits",
+          "metrics": {
+            "hits": 0
+          }
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "summary": "random marks and random topics fail",
+          "metrics": {}
+        }
+      ],
+      "at": "2026-12-05T15:06:41+09:00"
+    }
+  ],
+  "ledger": [
+    "- 2026-12-05 15:06 JST | seattle-round-one | try 2 | gate PASS | receipt receipts/seattle-round-one-2.json | merged 62dc5f9 (first build, by a person with Claude Code)"
+  ],
+  "counters": {
+    "jobs": 2,
+    "merged": 1,
+    "rejected": 0,
+    "human_decisions": 0,
+    "permit_types_live": 1,
+    "cities_live": 1
+  }
+}
