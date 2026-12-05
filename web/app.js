@@ -418,7 +418,7 @@ async function review() {
   const d = await loadCase();
   if (S.stage !== 'submitted') return home();
   defaultPicks();
-  const all = items(d), kept = all.filter(x => S.pick[x.id]);
+  const all = items(d).filter(x => !S.fixed[x.id]), kept = all.filter(x => S.pick[x.id]);
   const send = h('button', { class: 'btn primary', type: 'button', disabled: !kept.length, onclick: act.sendLetter }, `Send ${kept.length} correction${kept.length === 1 ? '' : 's'}`);
   const preview = h('button', { class: 'btn', type: 'button', onclick: () => { ui.preview = !ui.preview; route(); } }, ui.preview ? 'Close preview' : 'Preview letter');
   const topics = [...new Set([...all.map(x => x.topic), 'Zoning', 'Land Use'])];
@@ -426,7 +426,7 @@ async function review() {
   const form = ui.adding ? h('form', { class: 'addform', onsubmit: e => {
     e.preventDefault();
     if (!D.title?.trim() || !D.text?.trim() || !D.pin) { ui.err = !D.pin ? 'Click the sheet to place the pin.' : 'Give it a title and the text the applicant reads.'; route(); return; }
-    const id = String(all.length + 1);
+    const id = String(items(d).length + 1);
     S.custom.push({ id, title: D.title.trim(), text: D.text.trim(), topic: D.topic || topics[0], sheet: D.pin.sheet, pin: [D.pin.x, D.pin.y], own: true });
     S.pick[id] = true; ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; ui.sel = id; save(); route(); scrollToItem(id);
   } },
@@ -453,7 +453,7 @@ async function review() {
           const on = S.pick[x.id], editing = ui.edit[x.id];
           const cb = h('input', { type: 'checkbox', id: `c${x.id}`, onchange: e => { S.pick[x.id] = e.target.checked; save(); route(); } });
           cb.checked = on;
-          const tag = x.own ? h('span', { class: 'tag fix' }, 'Added by you') : S.fixed[x.id] ? h('span', { class: 'tag ok' }, 'Applicant fixed this before submitting') : x.human ? h('span', { class: 'tag human' }, 'Needs a human look') : null;
+          const tag = x.own ? h('span', { class: 'tag fix' }, 'Added by you') : x.human ? h('span', { class: 'tag human' }, 'Needs a human look') : null;
           return h('li', { class: `draft${on ? '' : ' off'}`, 'data-id': x.id, 'aria-current': ui.sel === x.id ? 'true' : null }, cb,
             h('div', {},
               tag ? h('div', { class: 'top' }, tag) : null,
