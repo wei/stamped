@@ -1,0 +1,69 @@
+// Shared plumbing: repo paths, git, ledger, board. No model calls here.
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+
+// Main checkout root, found from any worktree via the shared .git dir. STAMPED_ROOT overrides (smoke tests).
+export const ROOT = process.env.STAMPED_ROOT ?? dirname(resolve(import.meta.dirname,
+  execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim()))
+export const APP = process.env.STAMPED_APP_BRANCH ?? 'app'
+
+export const git = (cwd: string, ...args: string[]) =>
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+
+// Where the app branch is checked out (normally .worktrees/app); merges happen there.
+export function appWorktree(): string {
+  const blocks = git(ROOT, 'worktree', 'list', '--porcelain').split('\n\n')
+  const hit = blocks.find(b => b.includes(`branch refs/heads/${APP}\n`) || b.endsWith(`branch refs/heads/${APP}`))
+  if (!hit) throw new Error(`no worktree has branch ${APP} checked out`)
+  return hit.split('\n')[0].replace('worktree ', '')
+}
+
+// Paths agents and job branches may never touch (CONTRACTS.md, Guard).
+export const FORBIDDEN = /(^|\/)(gate|seal|factory|\.git)(\/|$)|holdout/i
+
+export type Job = {
+  id: string; kind: string; title: string; input: string; checks: string[]
+  failing_cases: unknown[]; status: string; tries: number; max_tries: number
+}
+const jobPath = (id: string) => join(ROOT, 'jobs', `${id}.json`)
+export const readJob = (id: string): Job => JSON.parse(readFileSync(jobPath(id), 'utf8'))
+export const writeJob = (job: Job) => writeFileSync(jobPath(job.id), JSON.stringify(job, null, 2) + '\n')
+
+const jst = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short' }).format(new Date())
+export const ledger = (parts: string[]) => appendFileSync(join(ROOT, 'ledger.md'), `- ${jst()} JST | ${parts.join(' | ')}\n`)
+
+const readJsonDir = (dir: string) => existsSync(dir)
+  ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+  : []
+
+export function writeBoard() {
+  const jobs = readJsonDir(join(ROOT, 'jobs')) as Job[]
+  const receipts = readJsonDir(join(ROOT, 'receipts'))
+  const lp = join(ROOT, 'ledger.md')
+  const lines = existsSync(lp) ? readFileSync(lp, 'utf8').split('\n').filter(l => l.startsWith('- ')) : []
+  const counters = {
+    jobs: jobs.length,
+    merged: lines.filter(l => l.includes('| merged ')).length,
+    rejected: lines.filter(l => l.includes('| rejected')).length,
+    human_decisions: lines.filter(l => l.includes('| human ')).length,
+    permit_types_live: jobs.filter(j => j.kind === 'onboard' && j.status === 'passed').length,
+  }
+  mkdirSync(join(ROOT, 'board'), { recursive: true })
+  writeFileSync(join(ROOT, 'board', 'data.json'), JSON.stringify({ jobs, receipts, ledger: lines, counters }, null, 2) + '\n')
+}
+
+// Runs the gate (or STAMPED_GATE_CMD verbatim via sh). Returns the receipt; exit 2 means the gate itself is broken.
+export function runGate(wt: string, jobId: string, checks: string[]) {
+  const override = process.env.STAMPED_GATE_CMD
+  const r = override
+    ? spawnSync('sh', ['-c', override], { encoding: 'utf8' })
+    : spawnSync('uv', ['run', '--project', join(ROOT, 'gate'), 'stamped-gate', 'run', '--worktree', wt, '--job', jobId, '--checks', checks.join(',')],
+      { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+  if (r.error) throw r.error
+  if (r.status === 2) throw new Error(`gate broken (exit 2): ${r.stderr.slice(-2000)}`)
+  const line = r.stdout.trim().split('\n').reverse().find(l => l.trim().startsWith('{'))
+  if (!line) throw new Error(`gate printed no receipt (exit ${r.status}): ${r.stderr.slice(-2000)}`)
+  const receipt = JSON.parse(line)
+  return { ...receipt, pass: receipt.pass === true && r.status === 0 } as { pass: boolean; n?: number; checks?: { id: string; pass: boolean }[] }
+}

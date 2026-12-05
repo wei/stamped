@@ -1,0 +1,24 @@
+{
+  "name": "stamped-factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "start": "mastra start",
+    "job": "node --env-file=.env src/run.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.100",
+    "@mastra/core": "1.87.0",
+    "@mastra/duckdb": "1.19.3",
+    "@mastra/libsql": "1.33.0",
+    "@mastra/observability": "1.24.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "mastra": "1.41.0",
+    "typescript": "^7.0.2"
+  }
+}
