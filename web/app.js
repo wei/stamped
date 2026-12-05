@@ -830,7 +830,7 @@ async function rules() {
     route();
   } }, busy ? 'The factory is working…' : 'Update rules');
   const form = h('section', { class: 'card rulesform' },
-    h('div', { class: 'top' }, h('h2', {}, 'Update rules'), h('span', { class: 'tag fix' }, 'Admin')),
+    h('h2', {}, 'Update rules'),
     h('p', { class: 'lead' }, 'Pick a change or describe one. Agents build it, then a test runs it on 100 hidden past permits. It goes live only if it passes.'),
     h('details', { class: 'how', open: !!ui.howOpen, ontoggle: e => { ui.howOpen = e.target.open; } }, h('summary', {}, 'How an update works'), flowChart(R.runId ? stageStates() : [])),
     online ? null : h('p', { class: 'err' }, 'The factory is offline. Start it with pnpm run dev in factory/.'),
@@ -908,7 +908,8 @@ async function route() {
   if (!routes[want] || (routes[want][0] && routes[want][0] !== ROLE)) { location.replace(`#${ROLES[ROLE].home}`); return; }
   if (last !== want) { ui.dirty = false; ui.sel = null; ui.sheet = null; ui.preview = false; ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; }
   const render = routes[want][1], r = ROLES[ROLE];
-  document.getElementById('persona').textContent = r.persona;
+  // changing the rules is the city admin's job, not a reviewer's: the role label says so on that page
+  document.getElementById('persona').textContent = want === 'rules' ? `City of ${cityName} admin` : r.persona;
   const navKey = want === 'permit' || CASE.has(want) ? r.home : want;
   const badge = { [r.home]: turn() === ROLE ? 1 : 0 };
   document.getElementById('nav').replaceChildren(...r.nav.map(([k, t]) => h('a', { href: `#${k}`, 'aria-current': k === navKey ? 'page' : null }, t,

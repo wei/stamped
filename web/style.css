@@ -307,8 +307,7 @@ body.applicant .side{background:#8fb3e0;color:#0f161e}
 body.city .side{background:#e0583f;color:#fff}
 
 /* Rules page: Update rules panel (city admin) */
-.rulesform .top,.runcard .top,.card > .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
-.rulesform .top{justify-content:flex-start}
+.runcard .top,.card > .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:4px 0 14px}
 .preset{text-align:left;font:inherit;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line-2);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .preset span{color:var(--mute);font-size:.9rem}
