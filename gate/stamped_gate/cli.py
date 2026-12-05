@@ -18,8 +18,17 @@ class PredictError(Exception): pass
 class GateBroken(Exception): pass
 
 
-def holdout_dir():
-    return Path(os.environ.get("STAMPED_HOLDOUT") or "~/.stamped/holdout").expanduser()
+def holdout_dir(city):
+    return Path(os.environ.get("STAMPED_HOLDOUT") or "~/.stamped/holdout").expanduser() / city
+
+
+def train_manifest(city):
+    return Path(os.environ.get("STAMPED_TRAIN") or "~/.stamped/train").expanduser() / city / "manifest.json"
+
+
+def data_hash(city):
+    m = train_manifest(city)
+    return hashlib.sha256(m.read_bytes()).hexdigest() if m.is_file() else "missing"
 
 
 def jl(path):
@@ -41,8 +50,8 @@ def gate_hash():
     return sha(files, GATE_DIR)
 
 
-def holdout_hash():
-    d = holdout_dir()
+def holdout_hash(city):
+    d = holdout_dir(city)
     return sha([p for p in d.rglob("*") if p.is_file()], d) if d.is_dir() else "missing"
 
 
@@ -51,18 +60,18 @@ def main_repo():
     return (GATE_DIR / out).resolve().parent
 
 
-def predict_cmd(worktree, task, inp, out):
-    return ["uv", "run", "--project", str(worktree), "stamped-predict", "--task", task, "--in", str(inp), "--out", str(out)]
+def predict_cmd(worktree, city, task, inp, out):
+    return ["uv", "run", "--project", str(worktree), "stamped-predict", "--city", city, "--task", task, "--in", str(inp), "--out", str(out)]
 
 
-def run_predict(worktree, task, inp):
+def run_predict(worktree, city, task, inp):
     out = Path(tempfile.mkdtemp()) / f"{task}.jsonl"
     # copy inputs out of the holdout dir so predict never learns where labels.jsonl lives
     src = out.parent / "inputs.jsonl"
     src.write_bytes(Path(inp).read_bytes())
     env = {k: v for k, v in os.environ.items() if k != "STAMPED_HOLDOUT"}
     try:
-        r = subprocess.run(predict_cmd(worktree, task, src, out), capture_output=True, text=True, timeout=TIMEOUT, env=env)
+        r = subprocess.run(predict_cmd(worktree, city, task, src, out), capture_output=True, text=True, timeout=TIMEOUT, env=env)
     except subprocess.TimeoutExpired:
         raise PredictError(f"predict timed out after {TIMEOUT}s")
     if r.returncode != 0 or not out.exists():
@@ -71,8 +80,12 @@ def run_predict(worktree, task, inp):
 
 
 class Ctx:
-    def __init__(self, worktree):
-        self.worktree, self.holdout, self._preds = Path(worktree), holdout_dir(), {}
+    def __init__(self, worktree, city):
+        self.worktree, self.city, self.holdout, self._preds = Path(worktree), city, holdout_dir(city), {}
+
+    def tasks(self):
+        # a new city starts with round-one only; fix-check holdout comes later
+        return [t for t in ("round-one", "fix-check") if (self.holdout / t / "inputs.jsonl").exists()] or ["round-one"]
 
     def inputs(self, task):
         return jl(self.holdout / task / "inputs.jsonl")
@@ -83,7 +96,7 @@ class Ctx:
     def preds(self, task):
         if task not in self._preds:
             self.inputs(task)  # raises HoldoutMissing early
-            self._preds[task] = run_predict(self.worktree, task, self.holdout / task / "inputs.jsonl")
+            self._preds[task] = run_predict(self.worktree, self.city, task, self.holdout / task / "inputs.jsonl")
         return self._preds[task]
 
 
@@ -128,7 +141,7 @@ def a4_score(preds, labels):
 
 def chk_A1(c):
     bad = []
-    for task in ("round-one", "fix-check"):
+    for task in c.tasks():
         n_in, n_out = len(c.inputs(task)), len(c.preds(task))
         if n_in != n_out:
             bad.append(f"{task}: {n_out} rows for {n_in} inputs")
@@ -144,36 +157,37 @@ def chk_A4(c):
 
 
 def chk_S1(c):
-    texts = {f"{t} predictions": "\n".join(json.dumps(r) for r in c.preds(t)) for t in ("round-one", "fix-check")}
-    for f in sorted((c.worktree / "web" / "data").glob("*.json")):
+    texts = {f"{t} predictions": "\n".join(json.dumps(r) for r in c.preds(t)) for t in c.tasks()}
+    for f in sorted((c.worktree / "web" / "data").rglob("*.json")):
         texts[str(f.relative_to(c.worktree))] = f.read_text()
     hits = [f"{k}: {m}" for k, t in texts.items() for rx in (PHONE, EMAIL) for m in rx.findall(t)]
     return {"pass": not hits, "summary": f"{len(hits)} phone/email hits" + (f", e.g. {hits[0]}" if hits else ""), "metrics": {"hits": len(hits)}}
 
 
-def selftest(holdout=None):
+def selftest(city, holdout=None):
     """Return list of failures; empty means the gate can tell random from real."""
-    c = Ctx(".")
+    c = Ctx(".", city)
     if holdout:
         c.holdout = Path(holdout)
     rng, failures = random.Random(0), []
-    fix_in, fix_lab = c.inputs("fix-check"), c.labels("fix-check")
-    marks = lambda r: [{"id": i["id"], "status": rng.choice(["answered", "weak", "missing"])} for i in r["items"]]
-    fake = [{"permit": r["permit"], "discipline": r["discipline"], "marks": marks(r)} for r in fix_in]
-    if a4_score(fake, fix_lab)["pass"]:
-        failures.append("A4 passed on random marks")
+    if "fix-check" in c.tasks():
+        fix_in, fix_lab = c.inputs("fix-check"), c.labels("fix-check")
+        marks = lambda r: [{"id": i["id"], "status": rng.choice(["answered", "weak", "missing"])} for i in r["items"]]
+        fake = [{"permit": r["permit"], "discipline": r["discipline"], "marks": marks(r)} for r in fix_in]
+        if a4_score(fake, fix_lab)["pass"]:
+            failures.append("A4 passed on random marks")
+        # and a scorer that always fails is broken too: oracle answers must pass
+        fl = {(l["permit"], l["discipline"]): set(l["repeated_item_ids"]) for l in fix_lab}
+        orc = [{"permit": r["permit"], "discipline": r["discipline"],
+                "marks": [{"id": i["id"], "status": "missing" if i["id"] in fl.get((r["permit"], r["discipline"]), set()) else "answered"} for i in r["items"]]}
+               for r in fix_in]
+        if not a4_score(orc, fix_lab)["pass"]:
+            failures.append("A4 failed on oracle marks")
     lab, train = c.labels("round-one"), jl(c.holdout / "round-one" / "train_topics.jsonl")
     vocab = sorted({t for r in lab + train for t in r["topics"]})
     fake = [{"permit": l["permit"], "topics": rng.sample(vocab, min(10, len(vocab)))} for l in lab]
     if r1_score(fake, lab, train)["pass"]:
         failures.append("R1 passed on random topics")
-    # and a scorer that always fails is broken too: oracle answers must pass
-    fl = {(l["permit"], l["discipline"]): set(l["repeated_item_ids"]) for l in fix_lab}
-    orc = [{"permit": r["permit"], "discipline": r["discipline"],
-            "marks": [{"id": i["id"], "status": "missing" if i["id"] in fl.get((r["permit"], r["discipline"]), set()) else "answered"} for i in r["items"]]}
-           for r in fix_in]
-    if not a4_score(orc, fix_lab)["pass"]:
-        failures.append("A4 failed on oracle marks")
     if not r1_score([{"permit": l["permit"], "topics": l["topics"][:10]} for l in lab], lab, train)["pass"]:
         failures.append("R1 failed on oracle topics")
     return failures
@@ -181,7 +195,7 @@ def selftest(holdout=None):
 
 def chk_S0(c):
     try:
-        failures = selftest(c.holdout)
+        failures = selftest(c.city, c.holdout)
     except HoldoutMissing as e:
         raise GateBroken(f"holdout missing: {e}")
     if failures:
@@ -219,16 +233,15 @@ def cmd_run(a):
     if unknown:
         raise GateBroken(f"unknown checks {unknown}")
     wt = Path(a.worktree).resolve()
-    ctx = Ctx(wt)
+    ctx = Ctx(wt, a.city)
     results = [run_check(i, ctx) for i in ids]
     rdir = main_repo() / "receipts"
     rdir.mkdir(exist_ok=True)
     n = 1
     while (rdir / f"{a.job}-{n}.json").exists():
         n += 1
-    data = sorted((wt / "web" / "data").glob("*.json"))
-    receipt = {"job": a.job, "n": n, "pass": all(r["pass"] for r in results), "commit": git_head(wt), "gate_hash": gate_hash(),
-               "data_hash": sha(data, wt), "holdout_hash": holdout_hash(), "checks": results,
+    receipt = {"job": a.job, "city": a.city, "n": n, "pass": all(r["pass"] for r in results), "commit": git_head(wt), "gate_hash": gate_hash(),
+               "data_hash": data_hash(a.city), "holdout_hash": holdout_hash(a.city), "checks": results,
                "at": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")}
     text = json.dumps(receipt, indent=2)
     (rdir / f"{a.job}-{n}.json").write_text(text + "\n")
@@ -237,7 +250,7 @@ def cmd_run(a):
 
 
 def cmd_selftest(a):
-    failures = selftest()
+    failures = selftest(a.city)
     print(json.dumps({"selftest": "FAIL" if failures else "ok", "failures": failures}))
     return 2 if failures else 0
 
@@ -249,8 +262,11 @@ def main(argv=None):
     r.add_argument("--worktree", required=True)
     r.add_argument("--job", required=True)
     r.add_argument("--checks", required=True)
+    r.add_argument("--city", required=True)
     r.set_defaults(fn=cmd_run)
-    sub.add_parser("selftest").set_defaults(fn=cmd_selftest)
+    st = sub.add_parser("selftest")
+    st.add_argument("--city", default="seattle")
+    st.set_defaults(fn=cmd_selftest)
     a = ap.parse_args(argv)
     try:
         return a.fn(a)

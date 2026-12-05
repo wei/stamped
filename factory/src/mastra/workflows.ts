@@ -1,7 +1,10 @@
 import { createStep, createWorkflow } from '@mastra/core/workflows'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { State, attempt, loadJob } from './steps.ts'
-import { appWorktree, readJob, runGate, writeJob } from './lib.ts'
+import { ROOT, TRAIN, appWorktree, cityOf, ledger, readJob, runGate, writeBoard, writeJob } from './lib.ts'
 
 // `attempt as any` below: 1.87 types a nested workflow's execute as possibly undefined, which dountil rejects.
 const untilDone = async ({ inputData }: { inputData: z.infer<typeof State> }) => inputData.done
@@ -23,7 +26,7 @@ const replay = createStep({
 const score = createStep({
   id: 'score', description: 'code: score (gate run on the live app worktree)', inputSchema: Q, outputSchema: Scored,
   execute: async ({ inputData }) => {
-    const r = runGate(appWorktree(), inputData.job, readJob(inputData.job).checks)
+    const j = readJob(inputData.job), r = runGate(appWorktree(), j.id, j.checks, cityOf(j))
     return { ...inputData, pass: r.pass, failing: (r.checks ?? []).filter(c => !c.pass).map(c => c.id) }
   },
 })
@@ -41,7 +44,7 @@ const openJob = createStep({
     const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}-${Date.now().toString(36)}`
     writeJob({ id, kind: 'improve', title: `fix ${inputData.failing.join(', ')} on ${inputData.quarter}`,
       input: `Replay of ${inputData.quarter} fails checks ${inputData.failing.join(', ')} for "${base.title}". Fix the app so they pass.`,
-      checks: base.checks, failing_cases: inputData.failing, status: 'queued', tries: 0, max_tries: 3 })
+      city: base.city, checks: base.checks, failing_cases: inputData.failing, status: 'queued', tries: 0, max_tries: 3 })
     return { jobId: id }
   },
 })
@@ -56,4 +59,69 @@ export const improve = createWorkflow({
   inputSchema: Q, outputSchema: z.any(),
 }).then(replay).then(score).then(refreshRates).then(coverage)
   .branch([[async ({ inputData }) => !inputData.pass, fixLive], [async ({ inputData }) => inputData.pass, healthy]])
+  .commit()
+
+// Line C: onboard a city. Seal its public records, a person confirms the sources, then the same attempt loop.
+const CityJob = z.object({ jobId: z.string(), city: z.string(), input: z.string() })
+const Sealed = CityJob.extend({
+  summary: z.object({ sources: z.any(), counts: z.any(), split: z.any(), topics: z.number() }),
+})
+
+const loadCityJob = createStep({
+  id: 'load-city-job', description: 'code: load job (kind onboard, city id, input = sources/notes)',
+  inputSchema: z.object({ jobId: z.string() }), outputSchema: CityJob,
+  execute: async ({ inputData }) => {
+    const job = readJob(inputData.jobId)
+    if (job.kind !== 'onboard' || !job.city) throw new Error(`${job.id}: onboard-city needs kind "onboard" and a city`)
+    if (!job.checks?.length) job.checks = ['A1', 'R1', 'S1', 'S0']
+    job.status = 'running'; writeJob(job); writeBoard()
+    return { jobId: job.id, city: job.city, input: job.input }
+  },
+})
+
+const seal = createStep({
+  id: 'seal', description: 'code: seal (stamped-seal --city: fetch, split, write holdout + training snapshot + manifest)',
+  inputSchema: CityJob, outputSchema: Sealed,
+  execute: async ({ inputData }) => {
+    const { city } = inputData, override = process.env.STAMPED_SEAL_CMD
+    if (!override && !existsSync(join(ROOT, 'seal'))) throw new Error(`seal/ not found in ${ROOT} and STAMPED_SEAL_CMD unset: merge the seal build or set the override`)
+    const r = override
+      ? spawnSync('sh', ['-c', override], { encoding: 'utf8', env: { ...process.env, STAMPED_CITY: city } })
+      : spawnSync('uv', ['run', '--project', join(ROOT, 'seal'), 'stamped-seal', '--city', city], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+    if (r.error) throw r.error
+    if (r.status !== 0) throw new Error(`seal failed (exit ${r.status}): ${(r.stderr ?? '').slice(-2000)}`)
+    const mf = join(TRAIN, city, 'manifest.json')
+    if (!existsSync(mf)) throw new Error(`seal wrote no manifest at ${mf}`)
+    const m = JSON.parse(readFileSync(mf, 'utf8'))
+    // shortcut: manifest key names guessed from CONTRACTS.md prose; align once seal/ lands.
+    const vocab = m.topics ?? m.topic_vocabulary ?? m.vocabulary ?? []
+    return { ...inputData, summary: { sources: m.sources, counts: m.counts, split: m.split ?? m.date_split, topics: Object.keys(vocab).length } }
+  },
+})
+
+const confirmSources = createStep({
+  id: 'confirm-sources', description: 'person: confirm sources (approve the sealed manifest or reject the job)',
+  inputSchema: Sealed, outputSchema: State,
+  suspendSchema: z.object({ question: z.string(), city: z.string(), summary: Sealed.shape.summary }),
+  resumeSchema: z.object({ approve: z.boolean(), note: z.string().optional() }),
+  execute: async ({ inputData, resumeData, suspend }) => {
+    if (!resumeData) return await suspend({ question: `Onboard ${inputData.city} from these sources?`, city: inputData.city, summary: inputData.summary })
+    const job = readJob(inputData.jobId)
+    ledger([job.id, 'sources', `human ${resumeData.approve ? 'APPROVE' : 'REJECT'}`, resumeData.note ?? ''])
+    if (!resumeData.approve) { job.status = 'rejected'; writeJob(job); writeBoard() }
+    return State.parse({ jobId: job.id, onboard: true, note: resumeData.note ?? '', done: !resumeData.approve })
+  },
+})
+
+const buildCity = createWorkflow({ id: 'build-city', inputSchema: State, outputSchema: State })
+  .dountil(attempt as any, untilDone).commit()
+const rejected = createStep({
+  id: 'rejected', description: 'code: sources rejected, job ends', inputSchema: State, outputSchema: State, execute: async ({ inputData }) => inputData,
+})
+
+export const onboardCity = createWorkflow({
+  id: 'onboard-city', description: 'Job file -> seal -> person confirms sources -> worktree -> agents -> guard -> gate -> merge or reject',
+  inputSchema: z.object({ jobId: z.string() }), outputSchema: z.any(),
+}).then(loadCityJob).then(seal).then(confirmSources)
+  .branch([[async ({ inputData }) => !inputData.done, buildCity], [async ({ inputData }) => inputData.done, rejected]])
   .commit()

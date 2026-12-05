@@ -1,0 +1,12 @@
+{
+  "id": "onboard-brisbane",
+  "kind": "onboard",
+  "city": "brisbane",
+  "title": "onboard Brisbane development applications",
+  "input": "Brisbane City Council public development applications: Development.i (https://developmenti.brisbane.qld.gov.au/) application records, information requests and decision notices, plus the Brisbane City Council open data portal (https://data.brisbane.qld.gov.au/) development application datasets. Round-one topics come from council information requests.",
+  "checks": ["A1", "R1", "S1", "S0"],
+  "failing_cases": [],
+  "status": "queued",
+  "tries": 0,
+  "max_tries": 3
+}

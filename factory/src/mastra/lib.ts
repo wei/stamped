@@ -1,6 +1,7 @@
 // Shared plumbing: repo paths, git, ledger, board. No model calls here.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 // Main checkout root, found from any worktree via the shared .git dir. STAMPED_ROOT overrides (smoke tests).
@@ -22,10 +23,20 @@ export function appWorktree(): string {
 // Paths agents and job branches may never touch (CONTRACTS.md, Guard).
 export const FORBIDDEN = /(^|\/)(gate|seal|factory|\.git)(\/|$)|holdout/i
 
+// City-owned folders: cities/<c>/ and web/data/<c>/. Returns the city a path belongs to, if any.
+export const cityFolder = (p: string) => p.match(/^(?:cities|web\/data)\/([^/]+)\//)?.[1]
+// What a job for `city` may change (CONTRACTS.md, Cities: its own folders plus shared code).
+const SHARED = /^(stamped\/|tests\/|web\/[^/]+\.(html|js|css)$|pyproject\.toml$|uv\.lock$)/
+export const allowedPath = (p: string, city: string) => !FORBIDDEN.test(p) && (cityFolder(p) === city || SHARED.test(p))
+
+// Training snapshot root (seal writes it; agents and the app read it).
+export const TRAIN = process.env.STAMPED_TRAIN ?? join(homedir(), '.stamped', 'train')
+
 export type Job = {
   id: string; kind: string; title: string; input: string; checks: string[]
-  failing_cases: unknown[]; status: string; tries: number; max_tries: number
+  failing_cases: unknown[]; status: string; tries: number; max_tries: number; city?: string
 }
+export const cityOf = (job: Job) => job.city ?? 'seattle'
 const jobPath = (id: string) => join(ROOT, 'jobs', `${id}.json`)
 export const readJob = (id: string): Job => JSON.parse(readFileSync(jobPath(id), 'utf8'))
 export const writeJob = (job: Job) => writeFileSync(jobPath(job.id), JSON.stringify(job, null, 2) + '\n')
@@ -48,17 +59,18 @@ export function writeBoard() {
     rejected: lines.filter(l => l.includes('| rejected')).length,
     human_decisions: lines.filter(l => l.includes('| human ')).length,
     permit_types_live: jobs.filter(j => j.kind === 'onboard' && j.status === 'passed').length,
+    cities_live: new Set(jobs.filter(j => j.kind === 'onboard' && j.status === 'passed').map(cityOf)).size,
   }
   mkdirSync(join(ROOT, 'board'), { recursive: true })
   writeFileSync(join(ROOT, 'board', 'data.json'), JSON.stringify({ jobs, receipts, ledger: lines, counters }, null, 2) + '\n')
 }
 
 // Runs the gate (or STAMPED_GATE_CMD verbatim via sh). Returns the receipt; exit 2 means the gate itself is broken.
-export function runGate(wt: string, jobId: string, checks: string[]) {
+export function runGate(wt: string, jobId: string, checks: string[], city: string) {
   const override = process.env.STAMPED_GATE_CMD
   const r = override
     ? spawnSync('sh', ['-c', override], { encoding: 'utf8' })
-    : spawnSync('uv', ['run', '--project', join(ROOT, 'gate'), 'stamped-gate', 'run', '--worktree', wt, '--job', jobId, '--checks', checks.join(',')],
+    : spawnSync('uv', ['run', '--project', join(ROOT, 'gate'), 'stamped-gate', 'run', '--worktree', wt, '--job', jobId, '--checks', checks.join(','), '--city', city],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
   writeBoard()  // gate writes a receipt even on fail/broken; show it before any throw
   if (r.error) throw r.error

@@ -1,13 +1,13 @@
 // Build-to-gate steps, shared by add-permit-type and improve.
 import { createStep, createWorkflow } from '@mastra/core/workflows'
 import { RequestContext } from '@mastra/core/request-context'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { APP, FORBIDDEN, ROOT, appWorktree, git, ledger, readJob, runGate, writeBoard, writeJob } from './lib.ts'
+import { APP, ROOT, TRAIN, allowedPath, appWorktree, cityOf, git, ledger, readJob, runGate, writeBoard, writeJob } from './lib.ts'
 
 export const State = z.object({
-  jobId: z.string(), try: z.number().default(0), wt: z.string().default(''), branch: z.string().default(''),
+  jobId: z.string(), onboard: z.boolean().default(false), try: z.number().default(0), wt: z.string().default(''), branch: z.string().default(''),
   spec: z.string().default(''), files: z.array(z.string()).default([]),
   approve: z.boolean().default(false), issues: z.array(z.string()).default([]),
   passed: z.boolean().default(false), done: z.boolean().default(false), note: z.string().default(''), receipt: z.string().default(''),
@@ -16,8 +16,8 @@ type S = z.infer<typeof State>
 const step = (id: string, description: string, execute: (a: any) => Promise<S>, extra: object = {}) =>
   createStep({ id, description, inputSchema: State, outputSchema: State, execute, ...extra })
 
-const GEN = { modelSettings: { maxOutputTokens: 16000 } } // GLM-5.3 reasons first; leave room
-const ctxFor = (wt: string) => { const rc = new RequestContext(); rc.set('wt', wt); return rc }
+const GEN = { modelSettings: { maxOutputTokens: 32000 } } // GLM-5.3 reasons first; 16k ran out reviewing a 400-line diff
+const ctxFor = (s: S) => { const rc = new RequestContext(); rc.set('wt', s.wt); rc.set('city', cityOf(readJob(s.jobId))); return rc }
 const Review = z.object({ approve: z.boolean(), issues: z.array(z.string()) })
 
 export const loadJob = createStep({
@@ -37,10 +37,24 @@ const makeWorktree = step('make-worktree', 'code: make worktree (job-<id>-<try> 
   return { ...inputData, try: t, wt, branch, approve: false, issues: [], passed: false, done: false }
 })
 
+// City scope for every plan; onboarding a city adds what to build and the training manifest.
+function cityBrief(s: S, job: ReturnType<typeof readJob>) {
+  const c = cityOf(job)
+  let t = `City: ${c}. Change only cities/${c}/, web/data/${c}/ and shared code (stamped/, web/*.html|js|css, tests/, pyproject.toml, uv.lock); never another city's folders.\n`
+  if (!s.onboard) return t
+  const mf = join(TRAIN, c, 'manifest.json')
+  t += `Onboard city ${c}: write cities/${c}/city.json (name, permit id pattern, kinds of application, source URLs), `
+    + `cities/${c}/rules/*.yaml (per kind: ranked topics, each with one past comment as the draft) and cities/${c}/build.py `
+    + `(rebuilds the rules from the training snapshot). Use only ~/.stamped/train/${c}/ (round-one.jsonl, manifest.json) as data. `
+    + `If cities/seattle/ exists, copy its pattern. Predictions must use only the manifest's topic vocabulary.\n`
+  if (existsSync(mf)) t += `Training manifest:\n${readFileSync(mf, 'utf8').slice(0, 6000)}\n`
+  return t
+}
+
 const plan = step('plan', 'agent: plan (job -> short spec + file list)', async ({ inputData, mastra }) => {
   const job = readJob(inputData.jobId)
   const res = await mastra.getAgent('planner').generate(
-    `Job: ${JSON.stringify(job)}\n${inputData.note ? `Human note: ${inputData.note}\n` : ''}Files in worktree:\n${git(inputData.wt, 'ls-files').slice(0, 20000)}`,
+    `Job: ${JSON.stringify(job)}\n${inputData.note ? `Human note: ${inputData.note}\n` : ''}${cityBrief(inputData, job)}Files in worktree:\n${git(inputData.wt, 'ls-files').slice(0, 20000)}`,
     { ...GEN, structuredOutput: { schema: z.object({ spec: z.string(), files: z.array(z.string()) }), jsonPromptInjection: true } },
   )
   return { ...inputData, spec: res.object.spec, files: res.object.files }
@@ -49,7 +63,7 @@ const plan = step('plan', 'agent: plan (job -> short spec + file list)', async (
 const build = step('build', 'agent: build (implementer writes code with worktree tools)', async ({ inputData, mastra }) => {
   await mastra.getAgent('implementer').generate(
     `Spec:\n${inputData.spec}\nFiles to touch: ${inputData.files.join(', ')}`,
-    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData.wt) },
+    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
   )
   return inputData
 })
@@ -72,7 +86,7 @@ const fix = step('fix', 'agent: fix (fixer addresses review issues)', async ({ i
   if (inputData.approve) return inputData
   await mastra.getAgent('fixer').generate(
     `Spec:\n${inputData.spec}\nReview issues:\n- ${inputData.issues.join('\n- ')}`,
-    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData.wt) },
+    { ...GEN, maxSteps: 40, requestContext: ctxFor(inputData) },
   )
   return inputData
 })
@@ -90,14 +104,15 @@ const guard = step('guard', 'code: guard (commit, then reject diffs touching for
   const wt = inputData.wt
   git(wt, 'add', '-A')
   if (git(wt, 'status', '--porcelain')) git(wt, '-c', 'commit.gpgsign=false', 'commit', '-m', `job ${inputData.jobId} try ${inputData.try}`)
-  const bad = git(wt, 'diff', '--name-only', `${APP}...HEAD`).split('\n').filter(p => p && FORBIDDEN.test(p))
-  return { ...inputData, approve: bad.length === 0, issues: bad.length ? [`guard: forbidden paths ${bad.join(', ')}`] : inputData.issues }
+  const city = cityOf(readJob(inputData.jobId))
+  const bad = git(wt, 'diff', '--name-only', `${APP}...HEAD`).split('\n').filter(p => p && !allowedPath(p, city))
+  return { ...inputData, approve: bad.length === 0, issues: bad.length ? [`guard: paths outside city ${city} or forbidden: ${bad.join(', ')}`] : inputData.issues }
 })
 
 const gate = step('gate', 'code: gate (stamped-gate run; exit 2 fails hard)', async ({ inputData }) => {
   const s = inputData as S
   if (s.issues[0]?.startsWith('guard:')) return { ...s, passed: false }
-  const job = readJob(s.jobId), receipt = runGate(s.wt, job.id, job.checks)
+  const job = readJob(s.jobId), receipt = runGate(s.wt, job.id, job.checks, cityOf(job))
   return { ...s, passed: receipt.pass, receipt: `receipts/${job.id}-${receipt.n ?? s.try}.json` }
 })
 

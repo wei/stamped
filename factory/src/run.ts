@@ -1,22 +1,34 @@
-// pnpm run job <job-id>                             start add-permit-type for jobs/<job-id>.json
-// pnpm run job resume <run-id> retry|drop [note]    answer the decision inbox of a suspended run (run id is printed when it suspends)
+// pnpm run job <job-id>                                           start the job's workflow (onboard of a city not yet on app -> onboard-city, else add-permit-type)
+// pnpm run job resume <run-id> retry|drop|approve|reject [note]   answer a suspended run (run id is printed when it suspends):
+//   retry|drop for the decision inbox after max tries, approve|reject for onboard-city's confirm-sources
 import { mastra } from './mastra/index.ts'
+import { APP, ROOT, cityOf, git, readJob } from './mastra/lib.ts'
 
 const [a, b, decision, ...note] = process.argv.slice(2)
-if (!a || (a === 'resume' && !['retry', 'drop'].includes(decision))) {
-  console.error('usage: pnpm run job <job-id> | pnpm run job resume <run-id> retry|drop [note]'); process.exit(1)
+if (!a || (a === 'resume' && !['retry', 'drop', 'approve', 'reject'].includes(decision))) {
+  console.error('usage: pnpm run job <job-id> | pnpm run job resume <run-id> retry|drop|approve|reject [note]'); process.exit(1)
 }
 const t0 = Date.now()
-const wf = mastra.getWorkflow('add-permit-type')
 let run: any, r: any
 if (a === 'resume') {
+  let wf: any, snap: any
+  for (const id of ['onboard-city', 'add-permit-type']) {
+    wf = mastra.getWorkflow(id as any)
+    snap = await wf.getWorkflowRunById(b)
+    if (snap) break
+  }
+  if (!snap) { console.error(`no run ${b} in onboard-city or add-permit-type`); process.exit(1) }
   run = await wf.createRun({ runId: b })
-  const snap: any = await (wf as any).getWorkflowRunById?.(b)
-  const steps = snap?.snapshot?.suspendedPaths ? Object.keys(snap.snapshot.suspendedPaths) : undefined
-  r = await run.resume({ ...(steps?.length ? { step: steps[0] } : {}), resumeData: { decision, note: note.join(' ') } })
+  const resumeData = ['approve', 'reject'].includes(decision)
+    ? { approve: decision === 'approve', note: note.join(' ') }
+    : { decision, note: note.join(' ') }
+  r = await run.resume({ resumeData }) // the one suspended step is found from the snapshot
 } else {
-  run = await wf.createRun()
+  const job = readJob(a), city = cityOf(job)
+  const onApp = git(ROOT, 'ls-tree', '--name-only', APP, `cities/${city}`) !== ''
+  const id = job.kind === 'onboard' && job.city && !onApp ? 'onboard-city' : 'add-permit-type'
+  run = await mastra.getWorkflow(id).createRun()
   r = await run.start({ inputData: { jobId: a } })
 }
-console.log(JSON.stringify({ runId: run.runId, status: r.status, result: r.result, suspended: r.suspended, error: r.error?.message ?? r.error, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2))
+console.log(JSON.stringify({ runId: run.runId, status: r.status, result: r.result, suspended: r.suspended, ask: r.suspended?.length ? r.steps?.[r.suspended[0][0]]?.suspendPayload : undefined, error: r.error?.message ?? r.error, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2))
 process.exit(r.status === 'success' ? 0 : 1)

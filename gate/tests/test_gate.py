@@ -5,10 +5,10 @@ from stamped_gate import cli
 FAKE = '''
 import argparse, json, os, random, pathlib
 ap = argparse.ArgumentParser()
-ap.add_argument("--task"); ap.add_argument("--in", dest="inp"); ap.add_argument("--out")
+ap.add_argument("--city"); ap.add_argument("--task"); ap.add_argument("--in", dest="inp"); ap.add_argument("--out")
 a = ap.parse_args()
 mode = pathlib.Path(__file__).with_name("mode.txt").read_text().strip()
-hold = pathlib.Path(os.environ["FAKE_ORACLE"]) / a.task
+hold = pathlib.Path(os.environ["FAKE_ORACLE"]) / a.city / a.task
 rows = [json.loads(l) for l in open(a.inp)]
 labs = {(l["permit"], l.get("discipline")): l for l in map(json.loads, open(hold / "labels.jsonl"))}
 rng = random.Random(1)
@@ -35,7 +35,8 @@ def write(p, rows):
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    h = tmp_path / "holdout"
+    root = tmp_path / "holdout"
+    h = root / "seattle"
     ro = [{"permit": f"P{i}", "description": "d"} for i in range(30)]
     write(h / "round-one/inputs.jsonl", ro)
     write(h / "round-one/labels.jsonl", [{"permit": f"P{i}", "topics": [f"K{i%3}a", f"K{i%3}b", "C0"]} for i in range(30)])
@@ -53,15 +54,16 @@ def env(tmp_path, monkeypatch):
         subprocess.run(["git", *c], cwd=wt, check=True)
     repo = tmp_path / "repo"
     (repo).mkdir()
-    monkeypatch.setenv("STAMPED_HOLDOUT", str(h))
-    monkeypatch.setenv("FAKE_ORACLE", str(h))  # test-only oracle; the gate strips STAMPED_HOLDOUT from predict
+    monkeypatch.setenv("STAMPED_HOLDOUT", str(root))
+    monkeypatch.setenv("STAMPED_TRAIN", str(tmp_path / "train"))
+    monkeypatch.setenv("FAKE_ORACLE", str(root))  # test-only oracle; the gate strips STAMPED_HOLDOUT from predict
     monkeypatch.setattr(cli, "main_repo", lambda: repo)
-    monkeypatch.setattr(cli, "predict_cmd", lambda w, t, i, o: [sys.executable, str(w / "fake_predict.py"), "--task", t, "--in", str(i), "--out", str(o)])
+    monkeypatch.setattr(cli, "predict_cmd", lambda w, c, t, i, o: [sys.executable, str(w / "fake_predict.py"), "--city", c, "--task", t, "--in", str(i), "--out", str(o)])
     return wt, repo
 
 
-def run(wt, checks="A1,R1,A4,S1,S0", job="j"):
-    return cli.main(["run", "--worktree", str(wt), "--job", job, "--checks", checks])
+def run(wt, checks="A1,R1,A4,S1,S0", job="j", city="seattle"):
+    return cli.main(["run", "--worktree", str(wt), "--job", job, "--checks", checks, "--city", city])
 
 
 def test_good_passes_and_receipt(env, capsys):
@@ -69,7 +71,8 @@ def test_good_passes_and_receipt(env, capsys):
     assert run(wt) == 0
     r = json.loads((repo / "receipts/j-1.json").read_text())
     assert r == json.loads(capsys.readouterr().out)
-    for k in ("job", "n", "pass", "commit", "gate_hash", "data_hash", "holdout_hash", "checks", "at"):
+    assert r["city"] == "seattle" and r["data_hash"] == "missing"
+    for k in ("job", "city", "n", "pass", "commit", "gate_hash", "data_hash", "holdout_hash", "checks", "at"):
         assert k in r
     assert r["at"].endswith("+09:00") and len(r["commit"]) == 40
     assert run(wt) == 0 and (repo / "receipts/j-2.json").exists()
@@ -100,3 +103,19 @@ def test_s1_catches_phone_and_stubs_fail(env):
 def test_holdout_missing(env, monkeypatch, tmp_path):
     monkeypatch.setenv("STAMPED_HOLDOUT", str(tmp_path / "nope"))
     assert run(env[0], "A1") == 1
+
+
+def test_new_city_round_one_only_and_data_hash(env, tmp_path):
+    wt, repo = env
+    src, dst = tmp_path / "holdout/seattle/round-one", tmp_path / "holdout/testcity/round-one"
+    dst.mkdir(parents=True)
+    for f in src.iterdir():
+        (dst / f.name).write_bytes(f.read_bytes())
+    m = tmp_path / "train/testcity/manifest.json"
+    m.parent.mkdir(parents=True)
+    m.write_text('{"counts": {}}')
+    assert run(wt, "A1,R1,S1,S0", job="k", city="testcity") == 0
+    r = json.loads((repo / "receipts/k-1.json").read_text())
+    assert r["city"] == "testcity" and r["data_hash"] == cli.hashlib.sha256(m.read_bytes()).hexdigest()
+    assert cli.main(["selftest", "--city", "testcity"]) == 0
+    assert run(wt, "A1", job="k", city="nowhere") == 1  # other city's holdout is never used
