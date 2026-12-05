@@ -95,7 +95,7 @@ const checkLine = (x, r) => {
   if (!r) return null;
   const [icon, label] = CHK[r.status];
   return h('p', { class: `chk c-${r.status}` }, svg(ICON[icon]), h('b', {}, label),
-    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · ${x.check.what} not found`) : null);
+    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · no ${x.check.what} found`) : null);
 };
 // The case starts with the plan set already on file (v1, the real submitted set, its check precomputed from that PDF).
 const seedPlanSet = d => {
@@ -103,16 +103,6 @@ const seedPlanSet = d => {
   const p = d.plan_set, results = Object.fromEntries(items(d).map(x => [x.id, p.results[x.id] || { status: 'eye' }]));
   S.versions.push({ n: 1, name: p.upload, size: p.size, at: Date.parse(`${p.filed}T12:00:00`), pages: p.sheets, textless: false, results, cycle: 0, filed: true });
 };
-// Everything else filed with the application besides the plan set.
-const FILED = [['Statement of financial responsibility', 'Filed Jun 20, 2025']];
-const otherDocs = () => h('section', { class: 'card' }, h('h2', {}, 'Other documents'),
-  h('ul', { class: 'rows files' },
-    FILED.map(([t, m]) => h('li', {}, h('span', {}, t, h('span', { class: 'mono meta', style: 'display:block' }, m)), h('span', { class: 'dim' }, 'Filed'))),
-    S.files.map((f, i) => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `${kb(f.size)} · ${when(f.at)}`)),
-      h('button', { class: 'link', type: 'button', onclick: () => { S.files.splice(i, 1); save(); route(); } }, 'Remove')))),
-  h('input', { type: 'file', multiple: true, class: 'visually-hidden', id: 'up', onchange: e => { for (const f of e.target.files) S.files.push({ name: f.name, size: f.size, at: Date.now() }); save(); route(); } }),
-  h('div', { class: 'actions', style: 'margin-top:12px' }, h('label', { class: 'btn', for: 'up' }, 'Add documents')),
-  h('p', { class: 'meta small' }, 'Uploads stay in this browser.'));
 const planCard = (d, title, hint) => {
   seedPlanSet(d);
   const v = latest(), input = uploadPlanSet(d);
@@ -207,7 +197,7 @@ async function precheck() {
   return [
     head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit), flashLine(),
     h('div', { class: 'grid g-pre' },
-      h('div', { class: 'stack' }, planCard(d, 'Plan set', 'Checked against what reviewers usually ask. Fix it and upload a new version to check again.'), otherDocs(d)),
+      planCard(d, 'Plan set', 'Checked against what reviewers usually ask. Fix it and upload a new version to check again.'),
       h('section', { class: 'card' },
         h('h2', {}, v ? (todo ? `${todo} thing${todo === 1 ? '' : 's'} to fix before you submit` : 'Nothing found missing') : `${d.drafts.length} things ${cityName} reviewers usually ask on a ${d.kind}`),
         h('p', { class: 'lead' }, v ? 'Checked against your plan set. Items marked by eye need you to look at the drawing; tick them when done.' : 'Upload your plan set to check it.'),
@@ -437,8 +427,7 @@ async function docs() {
     sec('Plan set', h('ul', { class: 'rows files' },
       S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, v.filed ? 'Filed with the city' : 'Uploaded, in this browser'))),
       Object.entries(d.sheets).map(([n, s]) => h('li', {}, h('span', {}, `Sheet ${n}, ${s.title.toLowerCase()}`, h('span', { class: 'mono meta', style: 'display:block' }, 'As filed with the city')), h('a', { href: s.image, target: '_blank', rel: 'noopener' }, 'Open'))),
-      FILED.map(([t, m]) => h('li', {}, h('span', {}, t, h('span', { class: 'mono meta', style: 'display:block' }, m)), h('span', { class: 'dim' }, 'Filed with the city'))),
-      S.files.map(f => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `Applicant upload · ${kb(f.size)} · ${when(f.at)}`)), h('span', { class: 'dim' }, 'Uploaded, in this browser'))))),
+      S.files.map(f => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `Applicant upload · ${kb(f.size)} · ${when(f.at)}`)), h('span', { class: 'dim' }, 'In this browser'))))),
     sec('Letters and replies', S.letters.length ? S.letters.map(L => {
       const R = S.rounds.find(r => r.n === L.n);
       return h('details', { class: 'doc', open: L.n === S.letters.length ? true : null },
