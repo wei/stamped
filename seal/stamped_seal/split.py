@@ -107,8 +107,12 @@ def run(home: Path, city: str, topics_path: Path):
         "topics": spec["topics"],
     }
     mpath = train_dir / "manifest.json"
-    if mpath.exists() and "fix_check" in (prev := json.loads(mpath.read_text())):
-        manifest["fix_check"] = prev["fix_check"]  # written by the fix-check task; keep it
+    if mpath.exists():
+        prev = json.loads(mpath.read_text())
+        # Sections written by other steps (fix-check task, code clauses); each carries its own file hashes.
+        for key in ("fix_check", "code"):
+            if key in prev:
+                manifest[key] = prev[key]
     mpath.write_text(json.dumps(manifest, indent=1))
 
     freq = Counter(t for r in train for t in r["topics"])
