@@ -5,3 +5,6 @@
 - 2026-12-05 15:43 JST | improve-seattle-fix-check-2025Q2-mxa1gm8v | try 1 | run ERROR | reviewer reply was not valid JSON, workflow crashed before the gate (fixed: retry then fall back) | rejected, branch job/improve-seattle-fix-check-2025Q2-mxa1gm8v-1
 - 2026-12-05 15:51 JST | improve-seattle-fix-check-2025Q2-mxa1qv3z | try 1 | gate FAIL | receipt receipts/improve-seattle-fix-check-2025Q2-mxa1qv3z-1.json | rejected, branch job/improve-seattle-fix-check-2025Q2-mxa1qv3z-1
 - 2026-12-05 15:55 JST | improve-seattle-fix-check-2025Q2-mxa1qv3z | try 2 | run ERROR | implementer hit GLM's output limit; run stopped (fixed: agent errors now count as a failed try) | proposal stays rejected on try 1's gate result
+- 2026-12-05 18:11 JST | seattle-fix-check | baseline | gate FAIL | receipt receipts/seattle-fix-check-5.json | live app on gpt-6.2-astra, single prompt (A4R p=0.065); passed on GLM-5.3 (receipt 4)
+- 2026-12-05 18:11 JST | review-panel | try 1 | gate FAIL | receipt receipts/seattle-fix-check-6.json | per-discipline prompts fc-3 too strict (A4R p=0.86)
+- 2026-12-05 18:11 JST | review-panel | decision | human DECISION | merge the review panel (Mastra panel/, prompts fc-4, quote check) into app without a gate pass, for the demo; fc-4 not gated | merged adcf1f5
