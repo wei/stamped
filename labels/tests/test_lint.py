@@ -54,3 +54,16 @@ def test_built_rules_carry_links():
         for s in r["sources"]:
             assert s["url"].startswith("https://web.seattle.gov/dpd/edms/GetDocument?id=")
             assert s["permit"] and s["cycle"] and s["quote"]
+
+
+def test_export_for_app():
+    import re
+    e = lint.export("seattle")
+    assert len(e["rules"]) == len(RULES)
+    for r in e["rules"]:
+        assert (r["check"] is None) != (r["by_eye"] is None), r["id"]
+        if r["check"]:
+            re.compile(r["check"]["find"], re.I)  # JS and Python agree on this subset
+            assert "\\n" not in r["check"]["find"]
+    sign = next(r for r in e["rules"] if r["id"] == "sea.addressing.address-sign-easement")["check"]["find"]
+    assert re.search(sign, "AN EASEMENT FOR PEDESTRIAN ACCESS AND ADDRESS SIGN", re.I)

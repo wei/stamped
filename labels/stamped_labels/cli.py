@@ -103,6 +103,14 @@ def cmd_lint_report(a):
     return 0
 
 
+def cmd_lint_export(a):
+    """Write the rules for the app: web/data/<city>/lint.json in an app checkout."""
+    out = Path(a.out)
+    out.write_text(json.dumps(lint.export(a.city), indent=2, ensure_ascii=False) + "\n")
+    print(f"{out}: {len(lint.load(a.city))} rules")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="stamped-labels")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -125,6 +133,10 @@ def main(argv=None):
     s.add_argument("--unseen", help="JSON rows {permit, kind, res, asked} from an out-of-sample run")
     s.add_argument("--city", default="seattle")
     s.set_defaults(fn=cmd_lint_report)
+    s = sub.add_parser("lint-export", help="write the rules for the app (web/data/<city>/lint.json)")
+    s.add_argument("--out", required=True)
+    s.add_argument("--city", default="seattle")
+    s.set_defaults(fn=cmd_lint_export)
     s = sub.add_parser("lint-history", help="lint every plan set of a permit, next to the city's letters")
     s.add_argument("permit")
     s.add_argument("--city", default="seattle")

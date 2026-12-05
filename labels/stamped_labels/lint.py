@@ -137,3 +137,24 @@ def build(city="seattle"):
     path = LINT / city / "rules.json"
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return path, out
+
+
+# ---- export: the rules in the shape the app reads (web/data/<city>/lint.json) ----
+
+def js_find(rule):
+    """One JavaScript regex (flag i) for a text_present rule, run on pdf.js text (one line per page)."""
+    return "|".join(f"(?:{p})" for p in rule["check"]["any"]).replace("[^\\n]", ".")
+
+
+def export(city="seattle"):
+    out = []
+    for r in load(city):
+        c, clause = r["check"], r.get("code_clause") or {}
+        out.append({"id": r["id"], "title": r["title"], "discipline": r["discipline"], "kinds": r["kinds"],
+                    "message": r["message"],
+                    "check": {"find": js_find(r), "what": r["title"].lower()} if c["kind"] == "text_present" else None,
+                    "by_eye": c.get("what") if c["kind"] == "manual" else None,
+                    "code": r.get("code"), "code_url": clause.get("url"), "code_title": clause.get("title"),
+                    "sources": [{k: s[k] for k in ("permit", "cycle", "discipline", "sheet_page", "date", "quote", "url")}
+                                for s in r["sources"]]})
+    return {"city": city, "made_by": "labels lint-export from labels/lint/" + city + "/rules.yaml", "rules": out}
