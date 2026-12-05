@@ -126,10 +126,13 @@ Every job, gate run and prediction names one city. Seattle is city 1.
 
 ## Code clauses (added 2026-12-05, agreed with Wei)
 
-- Seal saves the city's code text into the training snapshot as
-  `~/.stamped/train/<city>/code.jsonl`, one row per clause:
-  `{"code": "SMC 25.11.050", "text": "...", "source_url": "...", "fetched": "2026-12-05"}`.
-  Its sha256 goes in the manifest like every other train file.
+- Clause text is committed at `seal/<city>/code.jsonl` (current code, word for
+  word), one row per clause:
+  `{"code": "SMC 25.11.050", "title": "...", "text": "...", "source_url": "...", "version": "...", "fetched": "2026-12-05"}`.
+  `seal/<city>/code_renames.jsonl` maps numbers cited in past comments to
+  current ones: `{"old", "old_title", "old_title_source", "new", "new_title", "basis", "confirmed"}`.
+- Seal copies both into `~/.stamped/train/<city>/`; their sha256 go in the
+  manifest under `code.files`.
 - Each topic in `cities/<city>/rules/*.yaml` gains three fields:
 
 ```yaml
