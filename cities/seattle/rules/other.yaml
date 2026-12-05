@@ -1,0 +1,166 @@
+kind: other
+permits: 47
+topics:
+- topic: addressing
+  share: 0.723
+  count: 34
+  draft: PLEASE REVISE the parcel designators from A-G to T-Z
+  source_permit: 3041643-LU
+- topic: plan set completeness and labels
+  share: 0.617
+  count: 29
+  draft: In the plan set, incorporate BMPs from SMC 23.60A.155.
+  source_permit: 3039895-LU
+- topic: environmentally critical areas
+  share: 0.596
+  count: 28
+  draft: Please provide the location of the verification number as provided in 23.60A.203D5.
+  source_permit: 3042034-LU
+- topic: building height and average grade
+  share: 0.468
+  count: 22
+  draft: Please show proposed height limit of 350 feet.
+  source_permit: 3040902-LU
+- topic: trees
+  share: 0.404
+  count: 19
+  draft: Please number all trees according to the numbers provided in the arborist report. Please provide
+    a list of "SPS" trees outside Environmentally Critical Areas proposed for removal.
+  source_permit: 3042073-LU
+- topic: geotechnical and steep slopes
+  share: 0.383
+  count: 18
+  draft: Provide copy of Contaminated Media Management Plan (CMMP). General Co General Commen
+  source_permit: 3042105-LU
+- topic: parking and vehicle access
+  share: 0.383
+  count: 18
+  draft: Please provide the distance from the curb cut to the intersection.
+  source_permit: 3041311-LU
+- topic: streets, alleys and right-of-way
+  share: 0.362
+  count: 17
+  draft: Please provide SIP sheets at 30% and mark them as "For Reference Only"
+  source_permit: 3042066-LU
+- topic: survey and lot dimensions
+  share: 0.34
+  count: 16
+  draft: On the site plan, please provide a dimension of each lot line.
+  source_permit: 3042066-LU
+- topic: landscaping and green factor
+  share: 0.319
+  count: 15
+  draft: Include hardscape details in the material key on the color landscape plan.
+  source_permit: 3041788-LU
+- topic: floor area and lot coverage
+  share: 0.298
+  count: 14
+  draft: Provide a floor area analysis consistent with SMC 23.47A.013.
+  source_permit: 3039895-LU
+- topic: existing structures remain or removed
+  share: 0.277
+  count: 13
+  draft: Please provide the signed disposal form for the existing FOWR and describe where existing FOWR
+    will be relocated or demolished.
+  source_permit: 3041863-LU
+- topic: legal description
+  share: 0.277
+  count: 13
+  draft: Please provide full site plan of where structure is being proposed. Provide apn numbers and legal
+    description.
+  source_permit: 3041853-LU
+- topic: solid waste
+  share: 0.255
+  count: 12
+  draft: Clarify the intention and purpose of the open space located between the solid waste storage area
+    and TH3. How will this area be treated? Is it an amenity space?
+  source_permit: 3038826-LU
+- topic: setbacks and yards
+  share: 0.234
+  count: 11
+  draft: Please update plans to clearly illustrate the shoreline setback (SMC 23.60A.575).
+  source_permit: 3041461-LU
+- topic: SEPA environmental review
+  share: 0.191
+  count: 9
+  draft: 'Submit the SEPA checklist in the SDCI format so Staff can provide comments: https://www.seattle.gov/documents/Departments/SDCI/Forms/SEPAChecklist.pdf'
+  source_permit: 3042105-LU
+- topic: drainage and sewer
+  share: 0.191
+  count: 9
+  draft: Drainage report page 161 The model parameters for the Lot C PPF suggest a 4,000 SF facility is
+    required, whereas the proposed facility is approximately 410SF please revise
+  source_permit: 3041643-LU
+- topic: easements
+  share: 0.17
+  count: 8
+  draft: 'SMC 23.53.025 (Access easement standards): Verify compliance with SMC 23.53.025.D for the Bonair
+    Pl SW easement.'
+  source_permit: 3041891-LU
+- topic: housing affordability (MHA)
+  share: 0.17
+  count: 8
+  draft: '[MHA Prorating] Please identify on the adjacent floor plan what the 2 square feet of shared
+    square footage is.'
+  source_permit: 3041311-LU
+- topic: design review
+  share: 0.149
+  count: 7
+  draft: Strongly consider making one of the pedestrian paths accessible.
+  source_permit: 3038826-LU
+- topic: City Light and utilities
+  share: 0.128
+  count: 6
+  draft: 'Minor correction: Complete land use number in heading and description. (2)'
+  source_permit: 3041643-LU
+- topic: street-level and facade standards
+  share: 0.128
+  count: 6
+  draft: Please document how the standards of SMC 23.47A.008.A and 23.47A.008.B are met which regulate
+    blank facades and transparency at street level street facing facades.
+  source_permit: 3041830-LU
+- topic: bicycle parking
+  share: 0.106
+  count: 5
+- topic: fire and building code separation
+  share: 0.106
+  count: 5
+  draft: 'SFC §503.1: New buildings on Parcels B, D, F, and G with portions of exterior walls at grade
+    level greater than 200-ft from the nearest point of FD vehicle access on 1st Ave NW will require automatic
+    sprinkler protection that complies with SFC §903.3.1.'
+  source_permit: 3041643-LU
+- topic: amenity area
+  share: 0.085
+  count: 4
+  draft: Provide an amenity area analysis consistent with SMC 23.47A.024.
+  source_permit: 3039895-LU
+- topic: approval waits on other reviews
+  share: 0.064
+  count: 3
+  draft: Please note that I must postpone the approval of the zoning review until the tree review is approved.
+  source_permit: 3042104-LU
+- topic: short plat and lot standards
+  share: 0.064
+  count: 3
+  draft: On sheet 5, please provide the dimension of N 01'08'34".
+  source_permit: 3041643-LU
+- topic: address sign easement
+  share: 0.043
+  count: 2
+  draft: Will an address sign be located on the lot? If so, where?
+  source_permit: 3041891-LU
+- topic: unit lot subdivision notes
+  share: 0.043
+  count: 2
+- topic: related construction permit
+  share: 0.021
+  count: 1
+  draft: SMC 25.09.090A1 The plans indicate that development is proposed in the ECA Steep Slope Areas
+    and/or their buffers to the north of the building. Development is prohibited in ECA Steep Slope Areas
+    and their buffers unless an ECA Exemption or Relief from Prohibition on Steep Slope Development (Relief)
+    is approved for the project under the building permit. This project appears to be a good candidate
+    to obtain Relief based on SMC 25.09.090B2b or c. Please process a Relief request under the building
+    permit application number 6716621-CN. Please upload a site plan, the topographic survey, and the geotechnical
+    report to the portal for the Relief request. This review cannot be approved until this issue has been
+    resolved.
+  source_permit: 3034000-LU

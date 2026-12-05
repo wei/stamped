@@ -3,7 +3,7 @@ const $app = document.getElementById('app');
 // Mask emails and phone numbers in every rendered string.
 const mask = s => String(s ?? '')
   .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email hidden]')
-  .replace(/(\+?\d[\d\s().-]{7,}\d)/g, '[phone hidden]');
+  .replace(/(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g, '[phone hidden]');
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);

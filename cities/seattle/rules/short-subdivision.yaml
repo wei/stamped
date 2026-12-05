@@ -1,0 +1,153 @@
+kind: short subdivision
+permits: 22
+topics:
+- topic: short plat and lot standards
+  share: 1.0
+  count: 22
+  draft: Per 23.24.020., include location of sewer line and topographic contours.
+  source_permit: 3042008-LU
+- topic: drainage and sewer
+  share: 0.864
+  count: 19
+  draft: sheet C01 Please identify the area tributary to each flow control vault on the drainage plan
+  source_permit: 3042000-LU
+- topic: survey and lot dimensions
+  share: 0.864
+  count: 19
+  draft: Please label proposed lot line on site plan and note proposed lot sizes.
+  source_permit: 3042302-LU
+- topic: addressing
+  share: 0.818
+  count: 18
+  draft: Please change the Lots to Parcels A, B and C.
+  source_permit: 3041300-LU
+- topic: plan set completeness and labels
+  share: 0.773
+  count: 17
+  draft: 'Miscellaneous: Please update to put the project number on the plan set.'
+  source_permit: 3041300-LU
+- topic: easements
+  share: 0.727
+  count: 16
+  draft: If the existing underground service is confirmed in the area of the north property line, a City
+    Light easement is required over proposed Parcel A.
+  source_permit: 3042312-LU
+- topic: existing structures remain or removed
+  share: 0.682
+  count: 15
+  draft: Please relabel structures that will be removed as "To be removed prior to sale or transfer".
+  source_permit: 3042164-LU
+- topic: setbacks and yards
+  share: 0.636
+  count: 14
+  draft: Because the site is within an environmentally critical area with a required non-disturbance area,
+    please demonstrate that the lot could be developed without encroaching into the ECA or buffer. Please
+    provide an informational separate site plan (not part of the official platting set) showing potential
+    area for construction of principal structures, access, and utilities that avoids all ECA non-disturbance
+    areas and respects Land Use code required yards/setbacks per SDCI TIP 213B http://www.seattle.gov/DPD/Publications/CAM/cam213B.pdf
+    .
+  source_permit: 3041300-LU
+- topic: trees
+  share: 0.591
+  count: 13
+- topic: fire and building code separation
+  share: 0.545
+  count: 12
+  draft: 'This project has been reviewed for conformance with one or more of the following codes: 2018
+    Seattle Residential Code (SRC);'
+  source_permit: 3041348-LU
+- topic: parking and vehicle access
+  share: 0.545
+  count: 12
+  draft: 'see SPU record drawing # 777-606 for as built drawing of 23rd Ave NE bioretention swales,to
+    minimize impacts to the the drainage swales, please revise the drainage plan to route drainage discharges
+    to a new connection to the existing DI driveway culvert in 23rd Ave NE'
+  source_permit: 3042000-LU
+- topic: geotechnical and steep slopes
+  share: 0.455
+  count: 10
+  draft: (For Information Only) ECA GeoTech review for this land use application 3041300-LU cannot be
+    continued/completed until steep slope relief application (EX record) is completed. SDCI will resume
+    ECA GeoTech review for this land use application 3041300-LU once steep slope relief application (EX
+    record) is completed.
+  source_permit: 3041300-LU
+- topic: unit lot subdivision notes
+  share: 0.455
+  count: 10
+  draft: A permit (CN or MUP) is required if this is a ULS.
+  source_permit: 3041847-LU
+- topic: City Light and utilities
+  share: 0.364
+  count: 8
+- topic: legal description
+  share: 0.364
+  count: 8
+  draft: '"Parent Lot" refers to unit lot; should say Existing Legal Description if short plat.'
+  source_permit: 3041847-LU
+- topic: streets, alleys and right-of-way
+  share: 0.364
+  count: 8
+  draft: Dimension the alley.
+  source_permit: 3041847-LU
+- topic: floor area and lot coverage
+  share: 0.318
+  count: 7
+  draft: Please provide lot coverage and FAR calculations for the existing remaining house to show that
+    the house will remain in zoning compliance with the reduced lot area.
+  source_permit: 3042312-LU
+- topic: approval waits on other reviews
+  share: 0.227
+  count: 5
+  draft: Please note I must postpone the approval of the zoning review until the ECA Geotech review is
+    approved.
+  source_permit: 3042083-LU
+- topic: environmentally critical areas
+  share: 0.182
+  count: 4
+  draft: Please provide why proposed Parcel C does not include "Together with Second Class Shorelines
+    Adjoining..."
+  source_permit: 3042312-LU
+- topic: related construction permit
+  share: 0.182
+  count: 4
+  draft: 'There is not enough information provided to complete the ordinance review for this application.
+    The proposed property lines now between the live-work units, and between the live-work units and the
+    townhouses (under review as permit 6997950-CN) have not been reviewed. To demonstrate compliance with
+    the Seattle Building Code, provide one of the following: a) Information demonstrating the building
+    will meet the requirements of the building code, and non-conformities with the building code are not
+    being created. The information must include the occupancy, use, construction type, wall opening percentages
+    and wall fire ratings for existing buildings. b) A legal document (covenant) as described in the next
+    correction that binds the site together for the purposes of development, and binds together any structures
+    crossing internal property lines into one building for the purposes of building code evaluation. For
+    an example of such a document that can be used as a template for this project, please see the document
+    that has been uploaded to the project documents. You may access this document and use it as a template
+    to create the covenant document requested below. The document name is "example covenant for ordinance
+    review". For more information, you may also refer to Code Interpretation 104.5 at https://www.seattle.gov/sdci/codes/construction-code-interpretations'
+  source_permit: 3042008-LU
+- topic: address sign easement
+  share: 0.136
+  count: 3
+- topic: building height and average grade
+  share: 0.136
+  count: 3
+  draft: 'Tree Identification: Update the site plan to show the location of all trees 6" or greater in
+    diameter at breast height (DBH) located on or overhanging the lot. Clearly show each tree''s dripline.
+    Label each tree''s genus, species, and size. See Tip 242 for guidance.'
+  source_permit: 3041847-LU
+- topic: SEPA environmental review
+  share: 0.045
+  count: 1
+  draft: An accessory structure cannot remain on a lot without a principal structure. The Greenhouse will
+    need to be shown as being removed and a permit to remove it must be obtained before zoning can be
+    approved unless a condition prior to sale or transfer of property to remove it can be provided by
+    the discretionary planner. You can discuss this with David Landry the discretionary planner.
+  source_permit: 3042312-LU
+- topic: amenity area
+  share: 0.045
+  count: 1
+- topic: bicycle parking
+  share: 0.045
+  count: 1
+- topic: solid waste
+  share: 0.045
+  count: 1

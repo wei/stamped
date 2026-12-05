@@ -44,4 +44,4 @@ def load_rules(city, kind):
 
 def mask(s):
     s = re.sub(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", "[email hidden]", s)
-    return re.sub(r"\+?\d[\d\s().-]{7,}\d", "[phone hidden]", s)
+    return re.sub(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)", "[phone hidden]", s)  # same pattern as gate S1; looser ones ate code citations like SMC 23.24.045

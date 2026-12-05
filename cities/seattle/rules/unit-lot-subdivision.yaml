@@ -1,0 +1,122 @@
+kind: unit lot subdivision
+permits: 107
+topics:
+- topic: unit lot subdivision notes
+  share: 0.879
+  count: 94
+  draft: 'SMC 23.24.045 (Unit lot subdivisions): Add note for SMC 23.24.045.F.'
+  source_permit: 3042591-LU
+- topic: addressing
+  share: 0.794
+  count: 85
+  draft: Please add the address sign in the easement.
+  source_permit: 3042219-LU
+- topic: approval waits on other reviews
+  share: 0.72
+  count: 77
+  draft: Land Use review cannot be completed until all other reviews have been approved.
+  source_permit: 3041687-LU
+- topic: legal description
+  share: 0.654
+  count: 70
+  draft: Please fill in the blank easement recording numbers on this sheet.
+  source_permit: 3041902-LU
+- topic: survey and lot dimensions
+  share: 0.607
+  count: 65
+  draft: The proposed LBA must be signed and stamped by a Washington State licensed surveyor. See TIP
+    213B.
+  source_permit: 3042599-LU
+- topic: easements
+  share: 0.57
+  count: 61
+  draft: 'Sheet 4: Please show a blanket utility easement.'
+  source_permit: 3042528-LU
+- topic: related construction permit
+  share: 0.486
+  count: 52
+  draft: 'Please note the related building permit number: 6953510-CN'
+  source_permit: 3042078-LU
+- topic: short plat and lot standards
+  share: 0.411
+  count: 44
+  draft: Show the location of the new curb cut.
+  source_permit: 3042591-LU
+- topic: plan set completeness and labels
+  share: 0.364
+  count: 39
+  draft: Please add the permit number, 3041982-LU, to every page title.
+  source_permit: 3041982-LU
+- topic: parking and vehicle access
+  share: 0.28
+  count: 30
+  draft: Please show the proposed solid waste & parking areas on the plans.
+  source_permit: 3042462-LU
+- topic: amenity area
+  share: 0.262
+  count: 28
+  draft: The private amenity area shown on the west side of the site does not match with the approved
+    CN record. Revise by either obtaining an approved post permit revision or revise the plat to be consistent.
+  source_permit: 3042522-LU
+- topic: address sign easement
+  share: 0.243
+  count: 26
+  draft: Please show on site plan the location of the address sign.
+  source_permit: 3042606-LU
+- topic: City Light and utilities
+  share: 0.206
+  count: 22
+  draft: 'Per Seattle Electrical Code, 230.1 (B) Service Requirements: The serving utility shall be consulted
+    by the owner, the owner’s agent, or the contractor making the installation regarding service entrance
+    location before installing equipment. Provisions for metering equipment, attachment of service-drop,
+    or an underground service lateral shall be made at a location acceptable to the serving utility. (1)'
+  source_permit: 3041373-LU
+- topic: existing structures remain or removed
+  share: 0.121
+  count: 13
+  draft: Note that the existing structures are to be removed.
+  source_permit: 3042591-LU
+- topic: solid waste
+  share: 0.112
+  count: 12
+  draft: Please update the solid waste area so it matches the location as shown on the associated construction
+    permit. Please update the solid waste area so it matches the location as shown on the associated construction
+    permit.
+  source_permit: 3042050-LU
+- topic: fire and building code separation
+  share: 0.103
+  count: 11
+  draft: Page 1 Provide the correct application number. Please Revise.
+  source_permit: 3042175-LU
+- topic: drainage and sewer
+  share: 0.084
+  count: 9
+  draft: 'Sheet 5: Please add the MUP number to this sheet.'
+  source_permit: 3040929-LU
+- topic: streets, alleys and right-of-way
+  share: 0.075
+  count: 8
+  draft: The abbreviated legal should mention the 2' alley dedication.
+  source_permit: 3041687-LU
+- topic: building height and average grade
+  share: 0.047
+  count: 5
+  draft: 'Tree Identification: Update the site plan to show the location of all trees 6" or greater in
+    diameter at breast height (DBH) located on or overhanging the lot. Clearly show each tree''s dripline.
+    Label each tree''s genus, species, and size. See Tip 242 for guidance.'
+  source_permit: 3042591-LU
+- topic: bicycle parking
+  share: 0.037
+  count: 4
+- topic: setbacks and yards
+  share: 0.037
+  count: 4
+- topic: trees
+  share: 0.037
+  count: 4
+- topic: floor area and lot coverage
+  share: 0.009
+  count: 1
+- topic: landscaping and green factor
+  share: 0.009
+  count: 1

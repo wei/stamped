@@ -1,16 +1,76 @@
-{"sample": true, "permit": "3040123-LU", "kind": "unit lot subdivision", "address": "1234 Example Ave N, Seattle",
- "sheet_image": "sheets/3040123-LU.png",
- "measured": "names 69% of reviewer topics on 100 held-out permits; one list for every permit 59%",
+{
+ "permit": "3042432-LU",
+ "kind": "unit lot subdivision",
+ "address": "Seattle",
+ "measured": "On 100 held-out Seattle permits, the list by kind of application named 11 points more of the reviewers' topics than one list for every permit (95% CI +7.6 to +15.2).",
  "drafts": [
-  {"id": "t1", "topic": "Tree protection", "text": "Show all exceptional and significant trees and their protection areas on the site plan.", "source_permit": "3038811-LU"},
-  {"id": "t2", "topic": "Access and easements", "text": "Provide the recorded access easement for the rear parcel and show its width on the plan.", "source_permit": "3037420-LU"},
-  {"id": "t3", "topic": "Utilities", "text": "Show proposed water and sewer connections for each new unit lot.", "source_permit": "3039052-LU"},
-  {"id": "t4", "topic": "Lot dimensions", "text": "Dimension every unit lot and give its area in square feet. Areas must match the legal description.", "source_permit": "3036907-LU"},
-  {"id": "t5", "topic": "Drainage", "text": "Submit a drainage plan showing how stormwater from each lot is managed.", "source_permit": "3038300-LU"},
-  {"id": "t6", "topic": "Existing structures", "text": "Show existing structures to be removed or kept, with setbacks to the new lot lines.", "source_permit": "3035588-LU"}
+  {
+   "id": "t1",
+   "topic": "unit lot subdivision notes",
+   "text": "SMC 23.24.045 (Unit lot subdivisions): Add note for SMC 23.24.045.F.",
+   "source_permit": "3042591-LU"
+  },
+  {
+   "id": "t2",
+   "topic": "addressing",
+   "text": "Please add the address sign in the easement.",
+   "source_permit": "3042219-LU"
+  },
+  {
+   "id": "t3",
+   "topic": "approval waits on other reviews",
+   "text": "Land Use review cannot be completed until all other reviews have been approved.",
+   "source_permit": "3041687-LU"
+  },
+  {
+   "id": "t4",
+   "topic": "legal description",
+   "text": "Please fill in the blank easement recording numbers on this sheet.",
+   "source_permit": "3041902-LU"
+  },
+  {
+   "id": "t5",
+   "topic": "survey and lot dimensions",
+   "text": "The proposed LBA must be signed and stamped by a Washington State licensed surveyor. See TIP 213B.",
+   "source_permit": "3042599-LU"
+  },
+  {
+   "id": "t6",
+   "topic": "easements",
+   "text": "Sheet 4: Please show a blanket utility easement.",
+   "source_permit": "3042528-LU"
+  },
+  {
+   "id": "t7",
+   "topic": "related construction permit",
+   "text": "Please note the related building permit number: 6953510-CN",
+   "source_permit": "3042078-LU"
+  },
+  {
+   "id": "t8",
+   "topic": "short plat and lot standards",
+   "text": "Show the location of the new curb cut.",
+   "source_permit": "3042591-LU"
+  },
+  {
+   "id": "t9",
+   "topic": "plan set completeness and labels",
+   "text": "Please add the permit number, 3041982-LU, to every page title.",
+   "source_permit": "3041982-LU"
+  },
+  {
+   "id": "t10",
+   "topic": "parking and vehicle access",
+   "text": "Please show the proposed solid waste & parking areas on the plans.",
+   "source_permit": "3042462-LU"
+  }
  ],
  "real_notes": [
-  "Show the protected trees and their drip lines on the plan.",
-  "The recorded easement for the shared driveway is missing.",
-  "Add sewer and water service for each lot to the plan."
- ]}
+  "I have completed my review and have no further corrections at this time. However, I must postpone the approval of the land use review until all other reviews are approved.",
+  "Please show how the common amenity is accessible to all residents via an easement.",
+  "The common amenity area shown on the approved building plan set (6974068-CN) shows an area of 500 sf. However the area shown on the ULS is only 450 sf. Please update to ensure the areas match what is shown on the approved building permit plan set.",
+  "The plan set appears to be missing language for the right to use EV charging as described in SMC 23.24.045.D. Please update accordingly.",
+  "Please switch the unit lot designators for A and C, to align with the assign addresses. Also make sure your unit lot legal descriptions are updated after you change it on the survey.",
+  "Please add the assigned address for each unit lot. A)2412A B)2412B C)2412C D)2410A E)2410B NW 60TH ST"
+ ]
+}
