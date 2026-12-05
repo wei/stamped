@@ -1,14 +1,12 @@
 import { Agent } from '@mastra/core/agent'
 import { createTool } from '@mastra/core/tools'
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { z } from 'zod'
 import { FORBIDDEN, cityFolder } from './lib.ts'
 
-const aiand = createOpenAICompatible({ name: 'aiand', baseURL: process.env.AIAND_BASE_URL!, apiKey: process.env.AIAND_API_KEY })
-const model = aiand('zai-org/glm-5.3')
+const model = 'openai/gpt-6.2-astra' // Mastra model router, reads OPENAI_API_KEY
 
 // Resolve p inside the job worktree (requestContext 'wt'); throw on anything outside it or forbidden.
 function confine(wt: string, p: string): string {

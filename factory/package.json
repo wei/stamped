@@ -9,7 +9,6 @@
     "job": "node --env-file=.env src/run.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "3.0.100",
     "@mastra/core": "1.87.0",
     "@mastra/duckdb": "1.19.3",
     "@mastra/libsql": "1.33.0",
