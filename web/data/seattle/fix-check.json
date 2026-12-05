@@ -1,8 +1,40 @@
-{"sample": true, "permit": "7004518-CN", "discipline": "Tree review", "usual_rate": 0.46,
- "approval": {"auto_enabled": false, "clean_error_rate": 0.17},
+{
+ "sample": false,
+ "permit": "7004518-CN",
+ "discipline": "Tree",
+ "usual_rate": 0.442,
+ "approval": {
+  "auto_enabled": false,
+  "clean_error_rate": 0.17
+ },
  "items": [
-  {"id": "1", "correction": "Show tree protection fencing for all trees to be retained.", "reply": "Fencing is noted on sheet A1.1, see general note 4.", "status": "weak", "repeated_in_second_letter": true},
-  {"id": "2", "correction": "Show the limits of tree protection on the grading plan.", "reply": "See note 4 on sheet A1.1. Fencing will be installed before work begins.", "status": "weak", "repeated_in_second_letter": true},
-  {"id": "3", "correction": "Provide an arborist report for the 30 inch maple at the north property line.", "reply": "Arborist report dated 11/02 uploaded as TreeReport.pdf. The maple is retained.", "status": "answered", "repeated_in_second_letter": false},
-  {"id": "4", "correction": "Update the tree table with the species and diameter of each tree.", "reply": "Tree table on sheet L1.0 now lists species and diameter for all 7 trees.", "status": "answered", "repeated_in_second_letter": false}
- ]}
+  {
+   "id": "1",
+   "correction": "Please show and clearly label tree protectionfences for all off-site Tier 2 and 3 trees with overhanging canopy on the site plan. Tree protection areas must be consistent across plan sheets.Deborah McGarry (4)",
+   "reply": "we've added note 2. below site plan title referring to sheet C2.1 for tree protection areas. This note has also been added to C1.1 under site plan title.",
+   "status": "weak",
+   "repeated_in_second_letter": true
+  },
+  {
+   "id": "2",
+   "correction": "Please show and clearly label tree protectionfences for all off-site Tier 2 and 3 trees with overhanging canopy on the second site plan. Tree protection areas must be consistent across plan sheets.",
+   "reply": "Please see response to same question on Page 3.",
+   "status": "weak",
+   "repeated_in_second_letter": true
+  },
+  {
+   "id": "3",
+   "correction": "Please place the tree protection fence in roughly the same location/configuration as the high visibility fence that marks the limits of clearing and grading to limit confusion.",
+   "reply": "Tree protection fencing has been moved to approximately the same location as the limits of clearing and grading on Sheet C2.1",
+   "status": "answered",
+   "repeated_in_second_letter": false
+  },
+  {
+   "id": "4",
+   "correction": "The limits of clearing must be outside the tree protection fence for trees 104 and 105.",
+   "reply": "Limits of clearing have been moved outside the tree protection fencing on Sheet C2.1.",
+   "status": "answered",
+   "repeated_in_second_letter": false
+  }
+ ]
+}

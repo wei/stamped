@@ -16,15 +16,17 @@ import yaml
 from stamped.city import CITIES
 
 MODEL = "zai-org/glm-5.3"
-BATCH, WORKERS = 5, 4
+EFFORT = "medium"  # default effort overthinks: 5 cases ran past 20k tokens
+BATCH, WORKERS = 5, 4  # reasoning takes ~2k tokens per case, so max_tokens scales with the batch
 STATUSES = {"answered", "weak", "missing"}
 CACHE = Path(os.environ.get("STAMPED_CACHE", "~/.stamped/cache")).expanduser() / "marks"
-MAX_REPLY = 12000  # shortcut: long reply files are cut, raise if the model's context allows
+MAX_REPLY = 60000  # shortcut: covers the longest training reply (54k chars); cut beyond, chunk if replies grow
 
 PROMPT = """You check an applicant's reply to a city's permit correction letter.
 For each correction item, mark the reply:
 - answered: the reply addresses the item specifically (states what changed and where, or gives the requested document or value).
-- weak: the reply mentions the item but only points elsewhere, defers, restates, or is vague.
+- weak: the reply mentions the item but only points elsewhere, defers, restates, or is vague. A reply that adds a note
+  or refers to another sheet instead of showing the change itself on the drawing is weak.
 - missing: the reply does not address the item.
 For each item also give "quote": the shortest verbatim passage (under 300 characters) of the reply that answers it, or "" if none.
 
@@ -85,9 +87,11 @@ def _ask(client, batch):
         f"=== Case {n} (discipline: {c['discipline']})\nCorrections:\n"
         + "\n".join(f"[{i['id']}] {i['text']}" for i in c["items"])
         + f"\nReply:\n{c['reply_text'][:MAX_REPLY]}" for n, c in enumerate(batch, 1))
-    r = client.post("/chat/completions", json={"model": MODEL, "max_tokens": 4000, "temperature": 0,
+    r = client.post("/chat/completions", json={"model": MODEL, "max_tokens": 4000 * len(batch), "temperature": 0, "reasoning_effort": EFFORT,
                                                "messages": [{"role": "user", "content": body}]})
     r.raise_for_status()
+    u = r.json().get("usage") or {}
+    print(f"stamped marker: {len(batch)} cases, tokens in {u.get('prompt_tokens')} out {u.get('completion_tokens')}", file=sys.stderr)
     got = parse(r.json()["choices"][0]["message"].get("content"))
     by_case = {}
     for c in (got or {}).get("cases", []) if isinstance(got, dict) else []:
