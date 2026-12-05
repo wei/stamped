@@ -106,7 +106,10 @@ def run(home: Path, city: str, topics_path: Path):
         "files": {"round-one.jsonl": sha},
         "topics": spec["topics"],
     }
-    (train_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    mpath = train_dir / "manifest.json"
+    if mpath.exists() and "fix_check" in (prev := json.loads(mpath.read_text())):
+        manifest["fix_check"] = prev["fix_check"]  # written by the fix-check task; keep it
+    mpath.write_text(json.dumps(manifest, indent=1))
 
     freq = Counter(t for r in train for t in r["topics"])
     print("top topics (train permits):", ", ".join(f"{t} {n}" for t, n in freq.most_common(12)))
