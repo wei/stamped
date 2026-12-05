@@ -864,7 +864,6 @@ async function rules() {
       h('details', { class: 'more', open: !!ui.runDetails, ontoggle: e => { ui.runDetails = e.target.open; } }, h('summary', {}, 'Details'),
         R.gate?.before?.length ? [h('h3', {}, "Test results, today's app"), checkRows(R.gate.before)] : null,
         R.gate?.after?.length ? [h('h3', {}, 'Test results, with the change'), checkRows(R.gate.after)] : null,
-        h('h3', {}, 'Every step'), h('ol', { class: 'steps' }, (R.steps || []).map(([id, s]) => h('li', { class: s }, STEP[id] || id, ' ', h('span', { class: 'dim' }, s)))),
         h('h3', {}, 'What the agents were told'), h('p', { class: 'refs' }, R.ask || R.text),
         h('p', { class: 'refs' }, `Run ${R.runId}${R.gate?.receipt ? ` · receipt ${R.gate.receipt}` : ''}`)));
   }
