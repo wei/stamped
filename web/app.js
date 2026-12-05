@@ -62,13 +62,13 @@ addEventListener('storage', e => {
 // What just arrived on this side, as [text, screen, button label]; null when nothing needs telling.
 const arrival = () => {
   const appr = S.events.findLast(e => e.title === 'Approved'), auto = appr?.note?.startsWith('Automatically');
-  const ok = auto ? 'Approved automatically. Every correction was addressed.' : 'Approved.';
+  const ok = ROLE === 'city' ? (auto ? 'Approved automatically. Every reply was complete.' : 'Approved.') : 'Your permit is approved.';
   return (ROLE === 'applicant' ? {
-    letter: [`Letter ${S.cycle} from the city: ${S.sent.length} corrections to answer.`, 'letter', 'Answer the letter'],
+    letter: [`The city sent letter ${S.cycle} with ${pl(S.sent.length, 'correction')}.`, 'letter', 'Open the letter'],
     approved: [ok, 'decision', 'See the decision'],
   } : {
-    submitted: [`New submission: ${PERMIT}.`, 'review', 'Open the review'],
-    replied: [`Replies to letter ${S.cycle} came in.`, 'replies', 'Check the replies'],
+    submitted: [`${PERMIT} was just submitted.`, 'review', 'Review it'],
+    replied: [`The applicant replied to letter ${S.cycle}.`, 'replies', 'Check the replies'],
     approved: [ok, 'approved', 'See the decision'],
   })[S.stage] || null;
 };
@@ -95,7 +95,7 @@ const home = () => { location.replace(`#${ROLES[ROLE].home}`); return []; };
 const flashLine = () => { const f = flash; flash = null; return f ? h('p', { class: 'sent', role: 'status' }, f) : null; };
 let ui = { sel: null, sheet: null, edit: {}, preview: false, adding: false, placing: false, draft: {} };
 const reset = () => { S = fresh(); ui = { sel: null, sheet: null, edit: {}, preview: false, adding: false, placing: false, draft: {} }; seedPlanSet(D); save(); nav(ROLES[ROLE].home); };
-document.getElementById('reset').addEventListener('click', () => { if (confirm('Start the case over? Both sides are cleared.')) reset(); });
+document.getElementById('reset').addEventListener('click', () => { if (confirm('Start over? This clears the case on both sides.')) reset(); });
 const items = d => [...d.drafts, ...S.custom];
 const item = (d, id) => items(d).find(x => x.id === id);
 const turn = () => ({ draft: 'applicant', submitted: 'city', letter: 'applicant', replied: 'city' })[S.stage] || null;
@@ -141,12 +141,12 @@ const ruleLine = x => !x.lint ? null : h('details', { class: 'rule' },
   ...x.lint.sources.map(s => h('blockquote', {}, h('p', {}, `"${s.quote.length > 220 ? s.quote.slice(0, 218) + '…' : s.quote}"`),
     h('p', { class: 'refs' }, `${s.permit} · cycle ${s.cycle} · ${s.discipline} · page ${s.sheet_page ?? '–'} · `, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'letter')))),
   x.lint.code ? h('p', { class: 'refs' }, x.lint.code_url ? h('a', { href: x.lint.code_url, target: '_blank', rel: 'noopener' }, x.lint.code) : x.lint.code) : null);
-const CHK = { pass: ['answered', 'On the plan set'], fix: ['missing', 'Not on the plan set'], eye: ['changed', 'Check the drawing by eye'] };
+const CHK = { pass: ['answered', 'Found'], fix: ['missing', 'Missing'], eye: ['changed', 'Check the drawings'] };
 const checkLine = (x, r) => {
   if (!r) return null;
   const [icon, label] = CHK[r.status];
   return h('p', { class: `chk c-${r.status}` }, svg(ICON[icon]), h('b', {}, label),
-    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · ${x.check.what} not found`) : null);
+    r.status === 'pass' ? h('span', {}, ` on sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, `. We could not find ${x.check.what}.`) : null);
 };
 // The case starts with the plan set already on file (v1, the real submitted set, its check precomputed from that PDF).
 const seedPlanSet = d => {
@@ -163,7 +163,7 @@ const planCard = (d, title, hint) => {
     h('ul', { class: 'rows files versions' }, [...S.versions].reverse().map(x => h('li', {},
       h('span', {}, h('b', {}, `v${x.n} · ${x.name}`), h('span', { class: 'mono meta', style: 'display:block' }, `${x.pages} sheets · ${kb(x.size)} · ${when(x.at)}`)),
       x === v ? h('span', { class: 'tag ok' }, 'Current') : h('span', { class: 'dim' }, 'Earlier')))),
-    v?.textless ? h('p', { class: 'note' }, 'This file has no readable text (a scan). Every item needs checking by eye.') : null,
+    v?.textless ? h('p', { class: 'note' }, 'This file is a scan with no text, so check every item on the drawings.') : null,
     busy ? h('p', { class: 'meta', role: 'status' }, 'Reading the plan set…') : null,
     input, h('div', { class: 'actions' }, h('label', { class: `btn${v ? '' : ' primary'}`, for: 'ps' }, v ? 'Upload a new version' : 'Upload plan set (PDF)'),
       v ? h('button', { class: 'link', type: 'button', onclick: () => { v.at = Date.now(); save(); route(); } }, 'Check again') : null),
@@ -177,7 +177,7 @@ const ICON = {
   changed: 'M4 14l9-9 3 3-9 9H4z',
   file: 'M6 3h6l4 4v10H6zM12 3v4h4',
 };
-const LABEL = { answered: 'Answered', weak: 'Weak', missing: 'Missing', changed: 'Not marked, read it' };
+const LABEL = { answered: 'Complete', weak: 'Too vague', missing: 'No answer', changed: 'Not checked yet' };
 function svg(d) {
   const ns = 'http://www.w3.org/2000/svg', el = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
   el.setAttribute('viewBox', '0 0 20 20'); el.setAttribute('width', 18); el.setAttribute('height', 18); el.setAttribute('aria-hidden', 'true');
@@ -220,7 +220,7 @@ function sheetView(d, list, o = {}) {
       return h('button', { type: 'button', 'aria-pressed': String(n === ui.sheet), onclick: () => { ui.sheet = n; route(); } }, `Sheet ${n}`, c ? h('span', { class: 'count' }, c) : null);
     })),
     plan,
-    h('p', { class: 'caption' }, o.placing ? 'Click the sheet where the correction applies.' : 'From the submitted plan set, title block cropped, contact details hidden. Click the sheet to open it full size.'));
+    h('p', { class: 'caption' }, o.placing ? 'Click the sheet where the correction applies.' : 'Submitted plan set, contact details hidden. Click the sheet to open it full size.'));
 }
 const scrollToItem = id => requestAnimationFrame(() => document.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 const showOn = (d, id) => h('button', { class: 'link', type: 'button', onclick: () => { ui.sel = id; ui.sheet = item(d, id).sheet; route(); } }, 'Show on sheet');
@@ -257,7 +257,7 @@ const act = {
     S.decide = Object.fromEntries(S.sent.map(id => { const m = markOf(D, id); return [id, addressed(D, id) ? 'accept' : m === 'changed' ? null : 'again']; }));
     log('applicant', `Reply ${S.cycle}`, `${S.sent.length} answers`); S.checked = false;
     if (S.autoApprove && S.sent.every(id => addressed(D, id))) { // the city's switch: no extra round when every correction is addressed
-      log('city', 'Approved', 'Automatically, every correction addressed'); go('approved', 'permits');
+      log('city', 'Approved', 'Automatically, every reply complete'); go('approved', 'permits');
     } else go('replied', 'permits');
   },
   approve() { log('city', 'Approved', S.conditions.trim() ? 'With conditions' : `After ${S.cycle} letter${S.cycle === 1 ? '' : 's'}`); go('approved', 'queue'); },
@@ -275,41 +275,43 @@ const pl = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 function nextStep(role, cs) {
   const v = cs.versions[cs.versions.length - 1], R = cs.rounds[cs.rounds.length - 1], f = cs.facts || {};
   const appr = cs.events.findLast(e => e.title === 'Approved'), auto = cs.stage === 'approved' && appr?.note?.startsWith('Automatically');
+  const at = t => cs.events.findLast(e => e.title.startsWith(t))?.at;
   if (role === 'applicant') switch (cs.stage) {
     case 'draft': {
       const r = v ? Object.values(v.results) : [], fix = r.filter(x => x.status === 'fix').length, eye = r.filter(x => x.status === 'eye').length;
-      return { text: fix ? 'Fix what is missing from the plan set, or submit it as it is.' : 'Submit your plan set to the city.',
-        done: v ? [`Read ${pl(v.pages, 'sheet')}`, `${fix} missing from the plan set`, `${eye} to check by eye`] : [], action: { label: 'Submit application', run: 'submit' } };
+      return { text: fix ? `Your plan set is missing ${pl(fix, 'item')}.` : 'We found nothing missing in your plan set.',
+        done: v ? [`We checked all ${v.pages} sheets. Look at the drawings for the other ${eye}, since we can only check text.`] : [],
+        action: { label: 'Submit application', run: 'submit' } };
     }
-    case 'submitted': return { text: 'Waiting on the city to review your plan set.', done: v ? [`Submitted plan set v${v.n}`] : [] };
+    case 'submitted': return { text: 'The city is reviewing your plan set.', done: at('Applied') ? [`You submitted it on ${when(at('Applied'))}.`] : [] };
     case 'letter': {
       const L = cs.letters[cs.letters.length - 1], sheets = new Set(L?.items.map(x => x.sheet)).size;
-      return { text: `Answer the ${pl(cs.sent.length, 'correction')} in letter ${cs.cycle}, then send your replies.`,
-        done: [`Pinned ${pl(cs.sent.length, 'correction')} on ${pl(sheets, 'sheet')}`, ...(f.check?.cycle === cs.cycle ? [`Checked ${pl(f.check.n, 'reply', 'replies')}: ${f.check.answered} answered`] : [])],
+      return { text: `The city sent ${pl(cs.sent.length, 'correction')}. Reply to each one.`,
+        done: [`Each one is pinned to its sheet (${pl(sheets, 'sheet')} in all).`, ...(f.check?.cycle === cs.cycle ? [`${f.check.answered} of your ${f.check.n} replies look complete.`] : [])],
         action: { label: 'Send replies', run: 'sendReplies' } };
     }
-    case 'replied': return { text: `Waiting on the city to check your replies to letter ${cs.cycle}.`, done: R ? [`Sent ${pl(R.items.length, 'reply', 'replies')}`] : [] };
-    default: return { text: 'Approved.', done: [`After ${pl(cs.cycle, 'letter')}`], action: { label: 'See the decision', href: 'decision' } };
+    case 'replied': return { text: 'The city is checking your replies.', done: at('Reply') ? [`You sent them on ${when(at('Reply'))}.`] : [] };
+    default: return { text: 'Your permit is approved.', done: [`It took ${pl(cs.cycle, 'letter')}.`], action: { label: 'See the decision', href: 'decision' } };
   }
   switch (cs.stage) {
-    case 'draft': return { text: 'Waiting on the applicant to submit.', done: [] };
+    case 'draft': return { text: 'Nothing to review yet.', done: ['The applicant has not submitted.'] };
     case 'submitted': {
       const s = f.submit || {}, kept = Object.values(cs.pick).filter(Boolean).length;
-      return { text: 'Check the drafted corrections, then send the letter.',
-        done: [`Read ${pl(s.sheets, 'sheet')}`, `Drafted ${pl(s.drafted, 'correction')}`, ...(s.human ? [`${s.human} ${s.human === 1 ? 'needs' : 'need'} a human look`] : []), ...(s.fixed ? [`${s.fixed} fixed by the applicant`] : [])],
+      return { text: `New submission. We drafted ${pl(s.drafted, 'correction')} from its ${s.sheets} sheets.`,
+        done: [[s.human ? `${s.human} ${s.human === 1 ? 'needs' : 'need'} your call.` : '', s.fixed ? `The applicant already fixed ${s.fixed}.` : '', 'Untick any you do not want.'].filter(Boolean).join(' ')],
         action: { label: `Send ${pl(kept, 'correction')}`, run: 'sendLetter', disabled: !kept } };
     }
-    case 'letter': return { text: `Waiting on the applicant to answer letter ${cs.cycle}.`, done: [`Sent ${pl(cs.sent.length, 'correction')}`] };
+    case 'letter': return { text: "Waiting for the applicant's replies.", done: [`You sent ${pl(cs.sent.length, 'correction')} on ${when(at('Letter'))}.`] };
     case 'replied': {
       const ids = R.items.map(x => x.id), again = ids.filter(id => cs.decide[id] === 'again').length, open = ids.filter(id => !cs.decide[id]).length;
-      const ans = R.items.filter(x => x.mark === 'answered').length, pass = R.items.filter(x => x.plan?.status === 'pass').length;
-      const done = [`Read ${pl(ids.length, 'reply', 'replies')}`, `${ans} marked answered`, ...(pass ? [`${pass} shown on the plan set`] : [])];
-      if (open) return { text: `Decide on ${pl(open, 'reply', 'replies')}: accept or ask again.`, done, action: { label: 'Open the replies', href: 'replies' } };
-      if (again) return { text: `${pl(again, 'correction')} to ask again. Send the next letter.`, done, action: { label: `Send letter ${cs.cycle + 1} with ${again}`, run: 'sendAgain' } };
-      return { text: 'Every reply is accepted. Approve the permit.', done, action: { label: 'Approve', run: 'approve' } };
+      const ans = R.items.filter(x => x.mark === 'answered').length;
+      const done = [`${ans} of ${ids.length} replies look complete.`];
+      if (open) return { text: `${pl(open, 'reply needs', 'replies need')} your decision.`, done, action: { label: 'Open the replies', href: 'replies' } };
+      if (again) return { text: `${pl(again, 'correction still needs', 'corrections still need')} work.`, done, action: { label: `Send letter ${cs.cycle + 1}`, run: 'sendAgain' } };
+      return { text: 'You accepted every reply.', done, action: { label: 'Approve', run: 'approve' } };
     }
-    default: return { text: auto ? 'Approved automatically. Every correction was addressed.' : `Approved after ${pl(cs.cycle, 'letter')}.`,
-      done: auto && R ? [`Read ${pl(R.items.length, 'reply', 'replies')}`, `${R.items.length} addressed`] : [], action: { label: 'Undo approval', run: 'undo' } };
+    default: return { text: auto ? 'Approved automatically. Every reply was complete.' : 'Approved.',
+      done: [`It took ${pl(cs.cycle, 'letter')}.`], action: { label: 'Undo approval', run: 'undo' } };
   }
 }
 function renderNext(pulse) {
@@ -318,7 +320,7 @@ function renderNext(pulse) {
     ? h('a', { class: 'btn primary', href: `#${a.href}` }, a.label)
     : h('button', { class: 'btn primary', type: 'button', disabled: a.disabled || null, onclick: () => act[a.run]() }, a.label);
   bar.className = `nextbar${a ? '' : ' idle'}`;
-  bar.replaceChildren(...[h('div', { class: 'nt' }, h('b', {}, n.text), n.done.length ? h('p', { class: 'nd' }, n.done.join(' · ')) : null), btn].filter(Boolean));
+  bar.replaceChildren(...[h('div', { class: 'nt' }, h('b', {}, n.text), n.done.length ? h('p', { class: 'nd' }, n.done.join(' ')) : null), btn].filter(Boolean));
   if (pulse) { void bar.offsetWidth; bar.classList.add('pulse'); }
 }
 
@@ -334,10 +336,10 @@ async function precheck() {
   return [
     head(h('span', { class: 'tag cycle' }, 'Draft, not submitted'), cap(d.kind), caseMeta(d), submit), flashLine(),
     h('div', { class: 'grid g-pre' },
-      planCard(d, 'Plan set', 'Checked against what reviewers usually ask. Fix it and upload a new version to check again.'),
+      planCard(d, 'Plan set', 'Fix an item, then upload a new version and we check it again.'),
       h('section', { class: 'card' },
-        h('h2', {}, `${todo ? `${todo} missing from the plan set` : 'Nothing missing from the plan set'}, ${eye} to check by eye`),
-        h('p', { class: 'lead' }, v ? 'Checked against your plan set. Items marked by eye need you to look at the drawing; tick them when done.' : 'Upload your plan set to check it.'),
+        h('h2', {}, `${todo ? `${todo} missing` : 'Nothing missing'}, ${eye} to check on the drawings`),
+        h('p', { class: 'lead' }, v ? 'We can only check text. Tick the others once you have checked them on the drawings.' : 'Upload your plan set to check it.'),
         h('ul', { class: 'rows' }, d.drafts.map(x => {
           const r = v?.results[x.id], manual = !r || r.status === 'eye';
           const cb = h('input', { type: 'checkbox', id: `f${x.id}`, disabled: !manual, onchange: e => { S.fixed[x.id] = e.target.checked; save(); route(); } });
@@ -378,14 +380,14 @@ async function letter() {
       if (!r.ok) throw new Error(r.status);
       const { marks } = await r.json(); S.live ??= {};
       todo.forEach(t => { if (marks[t.id]) S.live[t.id] = { reply: t.reply.trim(), status: marks[t.id].status }; });
-    } catch { flash = 'The marking service is not running, so rewritten replies are not marked. The reviewer reads them.'; }
+    } catch { flash = 'We could not check your edited replies. The reviewer will read them.'; }
     S.checked = true; S.facts = { ...S.facts, check: { cycle: S.cycle, n: S.sent.length, answered: S.sent.filter(id => markOf(d, id) === 'answered').length } };
     save(); route();
   } }, S.checked ? 'Check again' : 'Check my replies');
   const send = h('button', { class: 'btn primary', type: 'button', onclick: act.sendReplies }, 'Send replies');
   return [
-    head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload the revised plan set. ${S.autoApprove ? 'The city approves automatically when every correction is addressed.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
-    planCard(d, 'Plan set', 'Upload the revised plan set. Stamped checks it for each correction.'),
+    head(h('span', { class: 'tag cycle' }, `Letter ${S.cycle}`), 'Answer the city', `Reply to each correction and upload your revised plan set. ${S.autoApprove ? 'If every reply is complete, the city approves it right away.' : 'Check your replies before you send them.'}`, [check, send]), flashLine(),
+    planCard(d, 'Plan set', 'Upload your revised plan set and we check it against each correction.'),
     h('div', { class: 'grid g-review', style: 'margin-top:28px' }, sheetView(d, sent),
       h('section', { class: 'card' }, S.cycle === 1 ? h('p', { class: 'note demo' }, "Demo replies. The applicant's real cycle 1 replies are in the case file.") : null,
         h('ul', { class: 'rows' }, sent.map(x => {
@@ -398,7 +400,7 @@ async function letter() {
           latest()?.cycle === S.cycle ? checkLine(x, planCheck(id)) : null,
           h('textarea', { rows: 2, 'aria-label': `Reply to correction ${id}`, oninput: e => { S.replies[id] = e.target.value; save(); } }, S.replies[id] ?? ''),
           chips(S.attach[id]),
-          m === 'weak' || m === 'missing' ? h('p', { class: 'late' }, 'Say what changed and where: the sheet, the label, the dimension. A bare "Added" often comes back.') : null,
+          m === 'weak' || m === 'missing' ? h('p', { class: 'late' }, 'Say what you changed and on which sheet. A reply that just says "Added" often comes back.') : null,
           h('div', { class: 'ops' }, showOn(d, id), file, h('label', { class: 'link', for: `a${id}` }, 'Attach revised sheet'),
             S.attach[id]?.length ? h('button', { class: 'link', type: 'button', onclick: () => { S.attach[id] = []; save(); route(); } }, 'Clear files') : null));
       }))))];
@@ -453,7 +455,7 @@ async function review() {
   const D = ui.draft;
   const form = ui.adding ? h('form', { class: 'addform', onsubmit: e => {
     e.preventDefault();
-    if (!D.title?.trim() || !D.text?.trim() || !D.pin) { ui.err = !D.pin ? 'Click the sheet to place the pin.' : 'Give it a title and the text the applicant reads.'; route(); return; }
+    if (!D.title?.trim() || !D.text?.trim() || !D.pin) { ui.err = !D.pin ? 'Click the sheet to place the pin.' : 'Add a title and what the applicant needs to do.'; route(); return; }
     const id = String(items(d).length + 1);
     S.custom.push({ id, title: D.title.trim(), text: D.text.trim(), topic: D.topic || topics[0], sheet: D.pin.sheet, pin: [D.pin.x, D.pin.y], own: true });
     S.pick[id] = true; ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; ui.sel = id; save(); route(); scrollToItem(id);
@@ -470,18 +472,18 @@ async function review() {
   const auto = h('input', { type: 'checkbox', id: 'auto', onchange: e => { S.autoApprove = e.target.checked; save(); } }); auto.checked = S.autoApprove;
   return [
     head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [preview, send]),
-    h('label', { class: 'sw autosw', for: 'auto' }, auto, h('span', {}, h('b', {}, 'Approve automatically if every correction is addressed'),
-      h('span', { class: 'meta' }, ' Saves a round: when each reply is marked answered or the revised plan set shows the fix, the permit is approved without coming back to you.'))),
+    h('label', { class: 'sw autosw', for: 'auto' }, auto, h('span', {}, h('b', {}, 'Approve automatically when every reply is complete'),
+      h('span', { class: 'meta' }, ' If each reply answers its correction, or the revised plan set shows the fix, the permit is approved without another review.'))),
     ui.preview ? h('section', { class: 'card preview' }, h('p', { class: 'meta' }, 'What the applicant will receive:'), letterDoc(d, { n: 1, at: Date.now(), items: letterItems(d, kept.map(x => x.id)) })) : null,
     h('div', { class: 'grid g-review' },
       sheetView(d, all, { off: x => !S.pick[x.id], placing: ui.placing, newPin: D.pin, onPlace: (sheet, x, y) => { D.pin = { sheet, x, y }; route(); } }),
       h('section', { class: 'card' }, h('h2', {}, 'Corrections'),
-        h('p', { class: 'lead' }, `Drafted from what ${cityName} reviewers asked on past ${d.kind}s. Untick, edit or add your own before you send.`),
+        h('p', { class: 'lead' }, `These come from what ${cityName} reviewers asked on past ${d.kind}s. Untick, edit or add your own before you send.`),
         h('ul', { class: 'rows' }, all.map(x => {
           const on = S.pick[x.id], editing = ui.edit[x.id];
           const cb = h('input', { type: 'checkbox', id: `c${x.id}`, onchange: e => { S.pick[x.id] = e.target.checked; save(); route(); } });
           cb.checked = on;
-          const tag = x.own ? h('span', { class: 'tag fix' }, 'Added by you') : x.human ? h('span', { class: 'tag human' }, 'Needs a human look') : null;
+          const tag = x.own ? h('span', { class: 'tag fix' }, 'Added by you') : x.human ? h('span', { class: 'tag human' }, 'Your call') : null;
           return h('li', { class: `draft${on ? '' : ' off'}`, 'data-id': x.id, 'aria-current': ui.sel === x.id ? 'true' : null }, cb,
             h('div', {},
               tag ? h('div', { class: 'top' }, tag) : null,
@@ -505,7 +507,7 @@ async function replies() {
   const sendAgain = again.length ? h('button', { class: 'btn primary', type: 'button', onclick: act.sendAgain, disabled: open.length > 0 }, `Send letter ${S.cycle + 1} with ${again.length}`) : null;
   const round = S.rounds[S.rounds.length - 1];
   return [
-    head(h('span', { class: 'tag human' }, `Reply ${S.cycle}`), 'Replies to check', `Each reply is marked and checked against plan set v${latest()?.n ?? 1}. Accept it or ask again; you decide.`, sendAgain),
+    head(h('span', { class: 'tag human' }, `Reply ${S.cycle}`), 'Replies to check', `Accept each reply or ask again. Marks come from the reply and plan set v${latest()?.n ?? 1}.`, sendAgain),
     h('section', { class: 'card' }, h('ul', { class: 'rows' }, round.items.map(r => {
       const x = item(d, r.id), dec = S.decide[r.id];
       return h('li', { class: 'check' },
@@ -516,11 +518,11 @@ async function replies() {
           h('div', { class: 'seg', role: 'group', 'aria-label': `Decision on correction ${r.id}` },
             h('button', { type: 'button', 'aria-pressed': String(dec === 'accept'), onclick: () => setD(r.id, 'accept') }, 'Accept'),
             h('button', { type: 'button', 'aria-pressed': String(dec === 'again'), onclick: () => setD(r.id, 'again') }, 'Ask again')),
-          dec === 'again' ? h('input', { class: 'notein', value: S.notes[r.id] || '', placeholder: 'Note to the applicant (goes in the next letter)', 'aria-label': `Note on correction ${r.id}`,
+          dec === 'again' ? h('input', { class: 'notein', value: S.notes[r.id] || '', placeholder: 'Note for the applicant. It goes in the next letter.', 'aria-label': `Note on correction ${r.id}`,
             oninput: e => { S.notes[r.id] = e.target.value; save(); } }) : null));
     }))),
     h('section', { class: 'card approve' }, h('h2', {}, 'Approval'),
-      h('p', { class: 'meta' }, open.length ? `Decide on ${open.length} more repl${open.length === 1 ? 'y' : 'ies'} first.` : again.length ? `${again.length} correction${again.length === 1 ? ' is' : 's are'} set to ask again. Accept every reply to approve.` : 'Every reply is accepted.'),
+      h('p', { class: 'meta' }, open.length ? `Decide on ${open.length} more repl${open.length === 1 ? 'y' : 'ies'} first.` : again.length ? `You are asking again on ${again.length}. Accept every reply to approve.` : 'You accepted every reply.'),
       h('label', { class: 'field' }, 'Conditions of approval', cond), h('div', { class: 'actions' }, approve))];
 }
 
@@ -542,7 +544,7 @@ const approvedCard = (d, actions) => {
       h('thead', {}, h('tr', {}, ['Correction', 'Review', 'How it closed'].map(t => h('th', {}, t)))),
       h('tbody', {}, ids.map(id => { const x = item(d, id); return h('tr', {}, h('td', {}, `${id}. ${x.title}`), h('td', { class: 'dim' }, x.topic), h('td', {}, closed(id))); })))),
     S.conditions.trim() ? h('div', { class: 'conds' }, h('h3', {}, 'Conditions'), h('p', {}, S.conditions.trim())) : null,
-    h('p', { class: 'when' }, `Approved ${when(at)} after ${pl(S.cycle, 'letter')}${auto ? ', automatically' : ''}.`),
+    h('p', { class: 'when' }, `Approved${auto ? ' automatically' : ''} on ${when(at)}, after ${pl(S.cycle, 'letter')}.`),
     h('div', { class: 'closing' }, actions))];
 };
 async function approved() {
@@ -558,7 +560,7 @@ async function docs() {
   return [
     head(null, cap(d.kind), caseMeta(d)),
     sec('Plan set', h('ul', { class: 'rows files' },
-      S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, v.filed ? 'Filed with the city' : 'Uploaded, in this browser'))),
+      S.versions.map(v => h('li', {}, h('span', {}, `v${v.n} · ${v.name}`, h('span', { class: 'mono meta', style: 'display:block' }, `${v.pages} sheets · ${kb(v.size)} · ${when(v.at)}`)), h('span', { class: 'dim' }, v.filed ? 'Filed with the city' : 'Uploaded, saved in this browser'))),
       Object.entries(d.sheets).map(([n, s]) => h('li', {}, h('span', {}, `Sheet ${n}, ${s.title.toLowerCase()}`, h('span', { class: 'mono meta', style: 'display:block' }, 'As filed with the city')), h('a', { href: s.image, target: '_blank', rel: 'noopener' }, 'Open'))),
       S.files.map(f => h('li', {}, h('span', {}, f.name, h('span', { class: 'mono meta', style: 'display:block' }, `Applicant upload · ${kb(f.size)} · ${when(f.at)}`)), h('span', { class: 'dim' }, 'In this browser'))))),
     sec('Letters and replies', S.letters.length ? S.letters.map(L => {
@@ -694,7 +696,7 @@ async function rules() {
   const preset = PRESETS.find(p => p.title === ui.rulePreset);
 
   // 1. What to change
-  const box = h('textarea', { rows: 2, id: 'change', placeholder: 'Or describe a change in your own words, e.g. "Reviewers now ask for an arborist report on every lot with a tree over 24 inches."', disabled: busy }, preset ? '' : ui.ruleText || '');
+  const box = h('textarea', { rows: 2, id: 'change', placeholder: 'Or describe one, for example: "Reviewers now ask for an arborist report on every lot with a tree over 24 inches."', disabled: busy }, preset ? '' : ui.ruleText || '');
   box.addEventListener('input', e => { ui.ruleText = e.target.value; if (ui.rulePreset) { ui.rulePreset = null; route(); } });
   const ask = preset ? preset.ask : (ui.ruleText || '').trim();
   const start = h('button', { class: 'btn primary', type: 'button', disabled: busy || !online || !ask, onclick: async () => {
@@ -704,7 +706,7 @@ async function rules() {
   } }, busy ? 'The factory is working…' : 'Update rules');
   const form = h('section', { class: 'card rulesform' },
     h('div', { class: 'top' }, h('h2', {}, 'Update rules'), h('span', { class: 'tag fix' }, 'Admin')),
-    h('p', { class: 'lead' }, 'Pick a change or describe one. AI agents build it, an independent test checks it on 100 past permits they never saw, and it goes live only if it passes.'),
+    h('p', { class: 'lead' }, 'Pick a change or describe one. Agents build it, then a test runs it on 100 past permits they have not seen. It goes live only if it passes.'),
     online ? null : h('p', { class: 'err' }, 'The factory is offline. Start it with pnpm run dev in factory/.'),
     h('div', { class: 'presets' }, PRESETS.map(p => h('button', { type: 'button', class: `preset${preset === p ? ' on' : ''}`, 'aria-pressed': String(preset === p), disabled: busy,
       onclick: () => { ui.rulePreset = preset === p ? null : p.title; route(); } }, h('b', {}, p.title), h('span', {}, p.hint)))),
@@ -717,8 +719,8 @@ async function rules() {
     const end = R.ended || Date.now();
     const banner = {
       passed: ['ok', 'Live now', `It passed the test and the suggestions below are updated${nChanged ? ` (${nChanged} changed, highlighted)` : ''}.`],
-      rejected: ['bad', 'Not shipped', 'It did not pass the test on unseen permits, so nothing changed. That is the point: only proven changes go live.'],
-      'needs-decision': ['warn', 'Needs a person', 'It failed the test on every try. A person decides whether to retry or drop it.'],
+      rejected: ['bad', 'Not shipped', 'It failed the test on past permits it had not seen, so nothing changed.'],
+      'needs-decision': ['warn', 'Needs a person', 'It failed the test on every try. Someone needs to decide whether to retry or drop it.'],
       error: ['bad', 'Stopped', 'The run stopped before the test could decide. Nothing changed.'],
     }[R.outcome];
     const b4 = r1(R.gate?.before || []), af = r1(R.gate?.after || []);
