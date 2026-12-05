@@ -470,10 +470,10 @@ async function review() {
       h('button', { class: 'link', type: 'button', onclick: () => { ui.adding = false; ui.placing = false; ui.draft = {}; ui.err = null; route(); } }, 'Cancel')))
     : h('button', { class: 'btn', type: 'button', onclick: () => { ui.adding = true; ui.placing = true; route(); } }, 'Add a correction');
   const auto = h('input', { type: 'checkbox', id: 'auto', onchange: e => { S.autoApprove = e.target.checked; save(); } }); auto.checked = S.autoApprove;
+  const autoSw = h('label', { class: 'sw autosw', for: 'auto' }, auto, h('span', {}, h('b', {}, 'Approve automatically when every correction is fixed'),
+    h('span', { class: 'meta' }, 'No second review if each reply or the new plan set shows the fix.')));
   return [
-    head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [preview, send]),
-    h('label', { class: 'sw autosw', for: 'auto' }, auto, h('span', {}, h('b', {}, 'Approve automatically when every reply is complete'),
-      h('span', { class: 'meta' }, ' If each reply answers its correction, or the revised plan set shows the fix, the permit is approved without another review.'))),
+    head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [preview, autoSw, send]),
     ui.preview ? h('section', { class: 'card preview' }, h('p', { class: 'meta' }, 'What the applicant will receive:'), letterDoc(d, { n: 1, at: Date.now(), items: letterItems(d, kept.map(x => x.id)) })) : null,
     h('div', { class: 'grid g-review' },
       sheetView(d, all, { off: x => !S.pick[x.id], placing: ui.placing, newPin: D.pin, onPlace: (sheet, x, y) => { D.pin = { sheet, x, y }; route(); } }),
