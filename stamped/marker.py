@@ -1,5 +1,9 @@
 """Fix-check marker: asks the model for answered / weak / missing per correction item.
 
+"answered" is strict: only a reply that names the exact plan sheet (sheet number/title) the change is shown on is
+answered; a reply that addresses the item without naming that sheet is weak. prompt_version in cities/<city>/fixcheck.yaml
+versions the prompt, so stricter marking does not reuse old marks.
+
 Env: AIAND_BASE_URL (OpenAI-compatible, ends in /v1), AIAND_API_KEY. Model zai-org/glm-5.3.
 """
 import hashlib
@@ -24,10 +28,15 @@ MAX_REPLY = 60000  # shortcut: covers the longest training reply (54k chars); cu
 
 PROMPT = """You check an applicant's reply to a city's permit correction letter.
 For each correction item, mark the reply:
-- answered: the reply addresses the item specifically (states what changed and where, or gives the requested document or value).
-- weak: the reply mentions the item but only points elsewhere, defers, restates, or is vague. A reply that adds a note
-  or refers to another sheet instead of showing the change itself on the drawing is weak.
+- answered: the reply addresses the item and names the exact plan sheet - sheet number and/or sheet title - on which the
+  change is shown, e.g. "tree protection fencing added on sheet C2.1, site plan". The sheet is required: the reviewer
+  must be able to open that sheet and see the fix on it.
+- weak: the reply mentions the item but does not name that exact plan sheet. Describing the fix without the sheet it is
+  drawn on - "tree table updated", "revised plans submitted", "report uploaded" - is weak, and so is pointing at a
+  general note, a document or another reply instead of the sheet, deferring, restating, or being vague. A note that
+  refers to a sheet instead of showing the change on it is still weak.
 - missing: the reply does not address the item.
+Only a reply that names the exact sheet showing the change is answered; when torn between answered and weak, mark weak.
 For each item also give "quote": the shortest verbatim passage (under 300 characters) of the reply that answers it, or "" if none.
 
 Return strict JSON only, no prose, in this shape:
