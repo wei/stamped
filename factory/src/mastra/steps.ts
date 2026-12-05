@@ -16,7 +16,7 @@ type S = z.infer<typeof State>
 const step = (id: string, description: string, execute: (a: any) => Promise<S>, extra: object = {}) =>
   createStep({ id, description, inputSchema: State, outputSchema: State, execute, ...extra })
 
-const GEN = { modelSettings: { maxOutputTokens: 16000 } } // GLM-5.3 reasons first; leave room
+const GEN = { modelSettings: { maxOutputTokens: 32000 } } // GLM-5.3 reasons first; 16k ran out reviewing a 400-line diff
 const ctxFor = (s: S) => { const rc = new RequestContext(); rc.set('wt', s.wt); rc.set('city', cityOf(readJob(s.jobId))); return rc }
 const Review = z.object({ approve: z.boolean(), issues: z.array(z.string()) })
 

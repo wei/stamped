@@ -30,5 +30,5 @@ if (a === 'resume') {
   run = await mastra.getWorkflow(id).createRun()
   r = await run.start({ inputData: { jobId: a } })
 }
-console.log(JSON.stringify({ runId: run.runId, status: r.status, result: r.result, suspended: r.suspended, error: r.error?.message ?? r.error, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2))
+console.log(JSON.stringify({ runId: run.runId, status: r.status, result: r.result, suspended: r.suspended, ask: r.suspended?.length ? r.steps?.[r.suspended[0][0]]?.suspendPayload : undefined, error: r.error?.message ?? r.error, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2))
 process.exit(r.status === 'success' ? 0 : 1)
