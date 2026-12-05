@@ -1,0 +1,4 @@
+[{"permit": "3043024-LU", "kind": "Short plat", "address": "6549 California Ave SW", "status": "Draft corrections ready", "tone": "warn", "href": "#review?p=3043024-LU"},
+ {"permit": "7004518-CN", "kind": "Tree review", "address": "House, building permit", "status": "Replies to check", "tone": "warn", "href": "#replies"},
+ {"permit": "3042432-LU", "kind": "Unit lot subdivision", "address": "drafts from the live Seattle rules", "status": "Draft corrections ready", "tone": "fix", "href": "#review"},
+ {"permit": "3043026-LU", "kind": "Unit lot split", "address": "906 28th Ave S", "status": "Not opened", "tone": "", "href": ""}]

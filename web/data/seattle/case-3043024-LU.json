@@ -1,0 +1,135 @@
+{
+  "permit": "3043024-LU",
+  "kind": "short plat",
+  "address": "6549 California Ave SW, Seattle",
+  "zone": "NC3-55 (M)",
+  "scope": "One parcel into two",
+  "sheet_image": "sheets/3043024-LU-sheet-4.webp",
+  "sheets": {
+    "3": {
+      "title": "Existing site conditions",
+      "image": "sheets/3043024-LU-sheet-3.webp"
+    },
+    "4": {
+      "title": "Short subdivision detail",
+      "image": "sheets/3043024-LU-sheet-4.webp"
+    },
+    "5": {
+      "title": "Easement detail",
+      "image": "sheets/3043024-LU-sheet-5.webp"
+    }
+  },
+  "plan_set": {
+    "name": "Short plat plan set",
+    "file": "24-8112 SPLAT",
+    "sheets": 6
+  },
+  "measured": "On 100 held-out Seattle land use permits, Stamped named 69% of the topics reviewers raised. One list for every permit named 59%.",
+  "history": "The real permit went through three correction cycles. Applied June 20, 2025. Decided March 23, 2026.",
+  "drafts": [
+    {
+      "id": "1",
+      "topic": "Addressing",
+      "title": "Each parcel needs its assigned address.",
+      "text": "Sheet 4 labels both parcels XXXX California Ave SW. Add the address the city assigned to each.",
+      "source_permit": "3043024-LU",
+      "sheet": "4",
+      "refs": [
+        "2012 SBC"
+      ],
+      "pin": [
+        33.4,
+        55.9
+      ]
+    },
+    {
+      "id": "2",
+      "topic": "Addressing",
+      "title": "Parcel B does not touch the street it is addressed from.",
+      "text": "Add an address sign easement on Parcel A near the pedestrian easement. Show the sign area with dimensions and a legal description.",
+      "source_permit": "3043024-LU",
+      "sheet": "5",
+      "refs": [
+        "2015 SBC 501.2"
+      ],
+      "pin": [
+        85.2,
+        28.5
+      ]
+    },
+    {
+      "id": "3",
+      "topic": "City Light",
+      "title": "The electrical service to the existing building is not on the survey.",
+      "text": "Survey the service and show its route.",
+      "source_permit": "3043024-LU",
+      "sheet": "3",
+      "refs": [],
+      "pin": [
+        42.0,
+        53.5
+      ]
+    },
+    {
+      "id": "4",
+      "topic": "City Light",
+      "title": "The electrical service may have to move to a new City Light easement.",
+      "text": "This depends on the route found in item 3. A City Light reviewer decides.",
+      "source_permit": "3043024-LU",
+      "sheet": "3",
+      "refs": [
+        "SCL Construction Standard 0214.00"
+      ],
+      "human": true,
+      "pin": [
+        50.3,
+        62.3
+      ]
+    },
+    {
+      "id": "5",
+      "topic": "Drainage",
+      "title": "Typical Drainage Condition #1 is missing from the first sheet.",
+      "text": "Add the note so drainage plans can wait until the building permit.",
+      "source_permit": "3043024-LU",
+      "sheet": "5",
+      "refs": [
+        "SMC 22.807.020.A.1.b",
+        "Stormwater Manual B-1.1.4"
+      ],
+      "pin": [
+        9,
+        12
+      ]
+    },
+    {
+      "id": "6",
+      "topic": "Drainage",
+      "title": "No side sewer easement across Parcel A for Parcel B.",
+      "text": "Show a side sewer and service drain easement across Parcel A for the benefit of Parcel B.",
+      "source_permit": "3043024-LU",
+      "sheet": "5",
+      "refs": [],
+      "pin": [
+        37.6,
+        64.8
+      ]
+    },
+    {
+      "id": "7",
+      "topic": "Zoning",
+      "title": "The pedestrian access easement must be at least 5 feet wide.",
+      "text": "Show the 5 foot access easement from Parcel B to the street on the plat.",
+      "source_permit": "3043024-LU",
+      "sheet": "5",
+      "refs": [
+        "SMC 23.53.025.F.1"
+      ],
+      "pin": [
+        64.2,
+        39.7
+      ],
+      "late": "Seattle raised this in cycle 3, eight months after the application."
+    }
+  ]
+}

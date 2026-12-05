@@ -1,0 +1,18 @@
+{"city": "Seattle", "kind": "short plats",
+ "steps": [["Read the records", "Past permits, the code, the review history"], ["Write the checks", "One check per kind of correction"], ["Test on history", "First drawings must fail, fixed drawings must pass"], ["Reviewer signs off", "A city reviewer accepts each check"], ["Live", "Runs for reviewers and applicants"]],
+ "checks": [
+  {"name": "Assigned address on every parcel", "review": "Addressing", "ref": "Sheet 4", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "Address sign easement when a lot has no street frontage", "review": "Addressing", "ref": "2015 SBC 501.2", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "Electrical service shown on the survey", "review": "City Light", "ref": "Sheet 3", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "City Light easement when service must move", "review": "City Light", "ref": "SCL 0214.00", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "Typical Drainage Condition #1 on the first sheet", "review": "Drainage", "ref": "SMC 22.807.020.A.1.b", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "Side sewer easement across the front lot", "review": "Drainage", "ref": "Sheet 5", "learned_from": "3043024-LU, cycle 1", "test": null},
+  {"name": "Pedestrian access easement at least 5 feet wide", "review": "Zoning", "ref": "SMC 23.53.025.F.1", "learned_from": "3043024-LU, cycle 3", "test": null}
+ ],
+ "records": [
+  ["3043024-LU", "Short plat, 6549 California Ave SW", "Drawings, 3 correction cycles, replies, decision"],
+  ["3043026-LU", "Unit lot split, 906 28th Ave S", "Drawings, 3 review letters, reply, decision"],
+  ["3041357-LU", "5-unit rowhouse", "Drawings, 2 rounds of letters, reply"],
+  ["7004518-CN", "House, building permit", "Arborist report, tree notes, replies"]
+ ],
+ "next_city": "Osaka"}

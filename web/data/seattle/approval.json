@@ -1,0 +1,13 @@
+{"permit": "3043024-LU", "kind": "short plat", "address": "6549 California Ave SW", "zone": "NC3-55 (M)", "scope": "One parcel into two",
+ "status": "Approved with 1 condition", "date": "Mar 23 2026",
+ "closed": [
+  {"id": "1", "title": "Assigned address for each parcel", "review": "Addressing", "how": "Resolved"},
+  {"id": "2", "title": "Address sign easement for Parcel B", "review": "Addressing", "how": "Added to Access Easement 1 on the revised plat"},
+  {"id": "3", "title": "Electrical service on the survey", "review": "City Light", "how": "Resolved"},
+  {"id": "4", "title": "City Light easement", "review": "City Light", "how": "Carried as a condition on the final plat", "condition": true},
+  {"id": "5", "title": "Typical Drainage Condition #1", "review": "Drainage", "how": "Added to the first sheet"},
+  {"id": "6", "title": "Side sewer easement across Parcel A", "review": "Drainage", "how": "Sewer easement added to the revised plat"},
+  {"id": "7", "title": "5 foot pedestrian access easement", "review": "Zoning", "how": "Resolved"}
+ ],
+ "basis": "Short plat criteria met under SMC 23.24.040. Condition before recording: an easement approved by Seattle City Light on the final plat, unless City Light waives it.",
+ "next": {"permit": "3043026-LU", "text": "906 28th Ave S, one site into six unit lots"}}
