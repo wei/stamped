@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="https://socialify.git.ci/wei/stamped/image?description=1&descriptionEditable=Permit%20review%20that%20learns%20from%20the%20city%27s%20own%20past%20letters%2C%20gated%20on%20held-out%20permits.&font=Inter&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fwei%2Fstamped%2Fmaster%2Fdocs%2Flogo.png&name=1&pattern=Plus&theme=Light" alt="Stamped" width="640">
+<img src="https://socialify.git.ci/wei/stamped/image?description=1&descriptionEditable=Unlock%20%2416B%20stuck%20in%20permit%20review.&font=Inter&language=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fwei%2Fstamped%2Fmaster%2Fdocs%2Flogo.png&name=1&pattern=Plus&theme=Light" alt="Stamped" width="640">
 
-**Permit review built and improved by an AI software factory, gated on real past permits.**
+**Unlock $16B stuck in permit review.**
+
+AI for City Hall, built and improved by an AI software factory, gated on real past permits.
 
 [![Built at c0mpiled-15](https://img.shields.io/badge/built%20at-c0mpiled--15-0f172a)](#)
 [![Mastra 1.87](https://img.shields.io/badge/Mastra-1.87-2563eb)](https://mastra.ai)
