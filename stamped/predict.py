@@ -3,6 +3,7 @@ import argparse
 import json
 
 from stamped.city import kind_of, load_city, load_rules
+from stamped.marker import mark
 
 
 def round_one(city):
@@ -20,11 +21,14 @@ def round_one(city):
 
 
 def fix_check(city):
-    return lambda row: {"permit": row["permit"], "discipline": row["discipline"],
-                        "marks": [{"id": i["id"], "status": "answered"} for i in row["items"]]}
+    """Marks whole files at once so the marker can batch cases."""
+    def predict(rows):
+        return [{"permit": o["permit"], "discipline": o["discipline"],
+                 "marks": [{"id": m["id"], "status": m["status"]} for m in o["marks"]]} for o in mark(city, rows)]
+    return predict
 
 
-TASKS = {"round-one": round_one, "fix-check": fix_check}
+TASKS = {"round-one": lambda city: lambda rows: map(round_one(city), rows), "fix-check": fix_check}
 
 
 def main(argv=None):
@@ -35,10 +39,11 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     fn = TASKS[a.task](a.city)
-    with open(a.inp) as f, open(a.out, "w") as g:
-        for line in f:
-            if line.strip():
-                g.write(json.dumps(fn(json.loads(line))) + "\n")
+    with open(a.inp) as f:
+        rows = [json.loads(line) for line in f if line.strip()]
+    with open(a.out, "w") as g:
+        for p in fn(rows):
+            g.write(json.dumps(p) + "\n")
 
 
 if __name__ == "__main__":

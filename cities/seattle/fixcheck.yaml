@@ -1,0 +1,24 @@
+prompt_version: fc-2
+header_pattern: ^\s*This project has been reviewed for conformance with
+usual_rates:
+  Addressing: 0.133
+  Conveyance: 0.5
+  Drainage: 0.653
+  ECA GeoTech: 0.852
+  ECA Riparian: 0.0
+  ECA Wetland: 0.25
+  ECA Wildlife: 0.5
+  Energy: 0.286
+  Floodplain: 1.0
+  Geo Soils: 0.769
+  Land Use: 0.952
+  Mandatory Housing Affordability: 0.782
+  Mechanical: 1.0
+  Ordinance: 0.596
+  Ordinance/Structural: 0.396
+  Revegetation: 0.581
+  Shoreline: 1.0
+  Shoring - Private Property: 0.5
+  Structural Engineer: 0.342
+  Tree: 0.442
+  Zoning: 0.647

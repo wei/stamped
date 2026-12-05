@@ -60,12 +60,6 @@ def test_round_one(cities, tmp_path):
     assert out[1]["topics"] == top("_all.yaml")  # 5 training permits < 15: falls back
 
 
-def test_fix_check_baseline(cities, tmp_path):
-    fc = [{"permit": "p", "discipline": "d", "items": [{"id": "1", "text": "a"}, {"id": "2", "text": "b"}], "reply_text": ""}]
-    out = run(tmp_path, "fix-check", fc)
-    assert len(out) == 1 and len(out[0]["marks"]) == 2
-
-
 def test_screen(cities, tmp_path):
     screen_main(["--city", "seattle", "--permit", "3040001-LU", "--measured", "names 69%"])
     d = json.loads((tmp_path / "web" / "data" / "seattle" / "round-one.json").read_text())

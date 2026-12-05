@@ -2,7 +2,8 @@
  "city": "seattle",
  "synthetic": true,
  "counts": {
-  "round-one": 46
+  "round-one": 46,
+  "fix-check": 12
  },
  "topics": [
   {
@@ -47,5 +48,12 @@
   {
    "name": "Fire access"
   }
- ]
+ ],
+ "fix_check": {
+  "second_letter_rate": {
+   "Tree review": 0.46,
+   "Geotechnical": 0.9,
+   "Energy": 0.3
+  }
+ }
 }

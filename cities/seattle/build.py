@@ -60,4 +60,30 @@ def build(src=None, out=None):
         name = "_all" if kind == "all" else slug(kind)
         doc = {"kind": kind, "permits": len(rs), "topics": rank(rs, vocab)}
         (out / f"{name}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=100))
-    return {k: len(v) for k, v in by_kind.items()} | {"all": len(rows)}
+    built = {k: len(v) for k, v in by_kind.items()} | {"all": len(rows)}
+    if (src / "fix-check.jsonl").exists():
+        built["fix-check usual rates"] = write_fixcheck(src, manifest)
+    return built
+
+
+def usual_rates(src, manifest):
+    """Per-discipline share of letters that got a second letter: the manifest's, else counted from the rows."""
+    fc = manifest.get("fix_check") or {}
+    rates = next((v for k, v in fc.items() if isinstance(v, dict) and "rate" in k), None) or fc.get("disciplines")
+    if rates:
+        num = lambda v: v if isinstance(v, (int, float)) else next(x for k, x in v.items() if "rate" in k)
+        return {d: round(num(v), 3) for d, v in sorted(rates.items())}
+    seen = defaultdict(list)
+    for l in (src / "fix-check.jsonl").read_text().splitlines():
+        if l.strip():
+            r = json.loads(l)
+            seen[r["discipline"]].append(bool(r.get("second_letter")))
+    return {d: round(sum(v) / len(v), 3) for d, v in sorted(seen.items())}
+
+
+def write_fixcheck(src, manifest):
+    p = HERE / "fixcheck.yaml"
+    cfg = yaml.safe_load(p.read_text())
+    cfg["usual_rates"] = usual_rates(src, manifest)
+    p.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True, width=100))
+    return len(cfg["usual_rates"])

@@ -43,5 +43,6 @@ def load_rules(city, kind):
 
 
 def mask(s):
+    s = re.sub(r"[A-Z][a-z]+ [A-Z][a-zA-Z'-]+ \(\d+\)\s*$", "", s)  # markup author tag ("Jane Doe (4)") at the end of a comment: a reviewer's name
     s = re.sub(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", "[email hidden]", s)
     return re.sub(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)", "[phone hidden]", s)  # same pattern as gate S1; looser ones ate code citations like SMC 23.24.045
