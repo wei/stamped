@@ -55,6 +55,21 @@ def baselines(train: list[dict], holdout: list[dict]) -> dict:
     return {"one_list": sum(one) / len(one), "by_kind": sum(kind) / len(kind), "n": len(holdout)}
 
 
+def copy_code(city_dir: Path, train_dir: Path) -> dict | None:
+    """Copy the city's code clauses (seal/<city>/code*.jsonl, saved from Municode) into the training snapshot."""
+    if not (city_dir / "code.jsonl").exists():
+        return None
+    files = {}
+    for name in ("code.jsonl", "code_renames.jsonl"):
+        if (src := city_dir / name).exists():
+            data = src.read_bytes()
+            (train_dir / name).write_bytes(data)
+            files[name] = hashlib.sha256(data).hexdigest()
+    rows = [json.loads(ln) for ln in (city_dir / "code.jsonl").read_text().splitlines()]
+    return {"versions": sorted({r["version"] for r in rows}), "fetched": max(r["fetched"] for r in rows),
+            "clauses": len(rows), "files": files}
+
+
 def run(home: Path, city: str, topics_path: Path):
     raw = home / "raw" / city
     topics = load_topics(topics_path)
@@ -107,12 +122,10 @@ def run(home: Path, city: str, topics_path: Path):
         "topics": spec["topics"],
     }
     mpath = train_dir / "manifest.json"
-    if mpath.exists():
-        prev = json.loads(mpath.read_text())
-        # Sections written by other steps (fix-check task, code clauses); each carries its own file hashes.
-        for key in ("fix_check", "code"):
-            if key in prev:
-                manifest[key] = prev[key]
+    if mpath.exists() and "fix_check" in (prev := json.loads(mpath.read_text())):
+        manifest["fix_check"] = prev["fix_check"]  # written by the fix-check task; keep it
+    if code := copy_code(topics_path.parent, train_dir):
+        manifest["code"] = code
     mpath.write_text(json.dumps(manifest, indent=1))
 
     freq = Counter(t for r in train for t in r["topics"])
