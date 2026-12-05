@@ -293,7 +293,6 @@ details.doc summary{cursor:pointer;font-weight:600}
 .c-pass{color:var(--ok)} .c-fix{color:var(--stamp-ink)} .c-eye{color:var(--blue)}
 .autosw{align-items:flex-start;margin:-8px 0 24px;font-weight:400;max-width:90ch}
 .autosw input{margin-top:3px;flex:none}
-.actions:has(> .sendgrp){align-items:flex-start}
 .sendgrp{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .sendgrp .autosw{display:flex;gap:8px;align-items:center;margin:0;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
 .sendgrp .autosw input{margin:0;width:18px;height:18px;accent-color:var(--blue)}

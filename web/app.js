@@ -472,7 +472,7 @@ async function review() {
   const auto = h('input', { type: 'checkbox', id: 'auto', onchange: e => { S.autoApprove = e.target.checked; save(); } }); auto.checked = S.autoApprove;
   const autoSw = h('label', { class: 'autosw', for: 'auto', title: 'No second review if each reply or the new plan set shows the fix.' }, auto, 'Approve automatically when every correction is fixed');
   return [
-    head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [preview, h('div', { class: 'sendgrp' }, send, autoSw)]),
+    head(h('span', { class: 'tag cycle' }, 'In review'), cap(d.kind), caseMeta(d), [h('div', { class: 'sendgrp' }, h('div', { class: 'actions' }, preview, send), autoSw)]),
     ui.preview ? h('section', { class: 'card preview' }, h('p', { class: 'meta' }, 'What the applicant will receive:'), letterDoc(d, { n: 1, at: Date.now(), items: letterItems(d, kept.map(x => x.id)) })) : null,
     h('div', { class: 'grid g-review' },
       sheetView(d, all, { off: x => !S.pick[x.id], placing: ui.placing, newPin: D.pin, onPlace: (sheet, x, y) => { D.pin = { sheet, x, y }; route(); } }),
