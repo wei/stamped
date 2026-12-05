@@ -112,6 +112,7 @@ async function fixCheck(role) {
       city ? `${d.discipline}: replies to check` : `${d.discipline}: before you resubmit`,
       city ? 'The applicant answered the first letter. Stamped marked each reply.' : `${weak} of ${d.items.length} replies may not be enough.`),
     h('p', { class: 'rate' }, `This discipline sends a second letter ${pct(d.usual_rate)} of the time.`),
+    d.measured ? h('p', { class: 'meta' }, d.measured) : null,
     h('section', { class: 'card' }, h('ul', { class: 'rows' }, d.items.map(i => h('li', { class: 'reply' },
       h('div', {}, h('span', { class: 'lbl' }, 'Correction'), i.correction),
       h('div', {}, h('span', { class: 'lbl' }, city ? 'Reply' : 'Your reply'), i.reply,
