@@ -95,7 +95,7 @@ const checkLine = (x, r) => {
   if (!r) return null;
   const [icon, label] = CHK[r.status];
   return h('p', { class: `chk c-${r.status}` }, svg(ICON[icon]), h('b', {}, label),
-    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · no ${x.check.what} found`) : null);
+    r.status === 'pass' ? h('span', {}, ` · sheet ${r.page}: "${r.quote}"`) : r.status === 'fix' && x.check ? h('span', {}, ` · ${x.check.what} not found`) : null);
 };
 // The case starts with the plan set already on file (v1, the real submitted set, its check precomputed from that PDF).
 const seedPlanSet = d => {
