@@ -10,7 +10,8 @@ export const ROOT = process.env.STAMPED_ROOT ?? dirname(resolve(import.meta.dirn
 export const APP = process.env.STAMPED_APP_BRANCH ?? 'app'
 
 export const git = (cwd: string, ...args: string[]) =>
-  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  // diffs of rebuilt rules files run to tens of MB; the 1 MB default crashed the review step (ENOBUFS)
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 }).trim()
 
 // Where the app branch is checked out (normally .worktrees/app); merges happen there.
 export function appWorktree(): string {
