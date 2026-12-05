@@ -117,7 +117,7 @@ const guard = step('block-forbidden-paths', 'code: guard (commit, then reject di
   git(wt, 'add', '-A')
   if (git(wt, 'status', '--porcelain')) git(wt, '-c', 'commit.gpgsign=false', 'commit', '-m', `job ${inputData.jobId} try ${inputData.try}`)
   const city = cityOf(readJob(inputData.jobId))
-  const bad = git(wt, 'diff', '--name-only', `${APP}...HEAD`).split('\n').filter(p => p && !allowedPath(p, city))
+  const bad = git(wt, 'diff', '--name-only', '--no-renames', `${APP}...HEAD`).split('\n').filter(p => p && !allowedPath(p, city))
   return { ...inputData, approve: bad.length === 0, issues: bad.length ? [`guard: paths outside city ${city} or forbidden: ${bad.join(', ')}`] : inputData.issues }
 })
 
