@@ -17,26 +17,26 @@ const Q = z.object({
 const Scored = Q.extend({ pass: z.boolean(), failing: z.array(z.string()) })
 
 const replay = createStep({
-  id: 'replay-quarter', description: 'code: replay quarter', inputSchema: Q, outputSchema: Q,
+  id: 'replay-quarter-of-letters', description: 'code: replay quarter', inputSchema: Q, outputSchema: Q,
   execute: async ({ inputData }) => { console.log(`[improve] replay ${inputData.quarter}`); return inputData },
 })
 const score = createStep({
-  id: 'score', description: 'code: score (gate run on the live app worktree)', inputSchema: Q, outputSchema: Scored,
+  id: 'gate-scores-live-app', description: 'code: score (gate run on the live app worktree)', inputSchema: Q, outputSchema: Scored,
   execute: async ({ inputData }) => {
-    const j = readJob(inputData.job), r = runGate(appWorktree(), j.id, j.checks, cityOf(j))
+    const j = readJob(inputData.job), r = await runGate(appWorktree(), j.id, j.checks, cityOf(j))
     return { ...inputData, pass: r.pass, failing: (r.checks ?? []).filter(c => !c.pass).map(c => c.id) }
   },
 })
 const refreshRates = createStep({
-  id: 'refresh-rates', description: 'code: refresh rates (stub)', inputSchema: Scored, outputSchema: Scored,
+  id: 'refresh-second-letter-rates', description: 'code: refresh rates (stub)', inputSchema: Scored, outputSchema: Scored,
   execute: async ({ inputData }) => { console.log('[improve] refresh rates: stub'); return inputData },
 })
 const coverage = createStep({
-  id: 'coverage-report', description: 'code: coverage report', inputSchema: Scored, outputSchema: Scored,
+  id: 'report-failing-checks', description: 'code: coverage report', inputSchema: Scored, outputSchema: Scored,
   execute: async ({ inputData }) => { console.log(`[improve] ${inputData.quarter}: ${inputData.pass ? 'all checks pass' : 'failing ' + inputData.failing.join(',')}`); return inputData },
 })
 const openJob = createStep({
-  id: 'open-improve-job', description: 'code: write a new improve job file', inputSchema: Scored, outputSchema: z.object({ jobId: z.string() }),
+  id: 'open-change-job', description: 'code: write a new improve job file', inputSchema: Scored, outputSchema: z.object({ jobId: z.string() }),
   execute: async ({ inputData }) => {
     const base = readJob(inputData.job), id = `improve-${base.id}-${inputData.quarter}-${Date.now().toString(36)}`, p = inputData.proposal
     writeJob({ id, kind: 'improve', title: p ? `proposed: ${p.slice(0, 80)}` : `fix ${inputData.failing.join(', ')} on ${inputData.quarter}`,
@@ -45,10 +45,10 @@ const openJob = createStep({
     return { jobId: id }
   },
 })
-const fixLive = createWorkflow({ id: 'improve-build', inputSchema: Scored, outputSchema: State })
+const fixLive = createWorkflow({ id: 'agents-build-change', inputSchema: Scored, outputSchema: State })
   .then(openJob).then(loadJob).dountil(attempt as any, untilDone).commit()
 const healthy = createStep({
-  id: 'healthy', description: 'code: nothing to do', inputSchema: Scored, outputSchema: Scored, execute: async ({ inputData }) => inputData,
+  id: 'no-change-needed', description: 'code: nothing to do', inputSchema: Scored, outputSchema: Scored, execute: async ({ inputData }) => inputData,
 })
 
 export const improve = createWorkflow({
@@ -65,7 +65,7 @@ const Sealed = CityJob.extend({
 })
 
 const loadCityJob = createStep({
-  id: 'load-city-job', description: 'code: load job (kind onboard, city id, input = sources/notes)',
+  id: 'read-city-job-file', description: 'code: load job (kind onboard, city id, input = sources/notes)',
   inputSchema: z.object({ jobId: z.string() }), outputSchema: CityJob,
   execute: async ({ inputData }) => {
     const job = readJob(inputData.jobId)
@@ -77,7 +77,7 @@ const loadCityJob = createStep({
 })
 
 const seal = createStep({
-  id: 'seal', description: 'code: seal (stamped-seal --city: fetch, split, write holdout + training snapshot + manifest)',
+  id: 'seal-holdout-and-training-data', description: 'code: seal (stamped-seal --city: fetch, split, write holdout + training snapshot + manifest)',
   inputSchema: CityJob, outputSchema: Sealed,
   execute: async ({ inputData }) => {
     const { city } = inputData, override = process.env.STAMPED_SEAL_CMD
@@ -97,7 +97,7 @@ const seal = createStep({
 })
 
 const confirmSources = createStep({
-  id: 'confirm-sources', description: 'person: confirm sources (approve the sealed manifest or reject the job)',
+  id: 'person-confirms-data-sources', description: 'person: confirm sources (approve the sealed manifest or reject the job)',
   inputSchema: Sealed, outputSchema: State,
   suspendSchema: z.object({ question: z.string(), city: z.string(), summary: Sealed.shape.summary }),
   resumeSchema: z.object({ approve: z.boolean(), note: z.string().optional() }),
@@ -110,10 +110,10 @@ const confirmSources = createStep({
   },
 })
 
-const buildCity = createWorkflow({ id: 'build-city', inputSchema: State, outputSchema: State })
+const buildCity = createWorkflow({ id: 'agents-build-city', inputSchema: State, outputSchema: State })
   .dountil(attempt as any, untilDone).commit()
 const rejected = createStep({
-  id: 'rejected', description: 'code: sources rejected, job ends', inputSchema: State, outputSchema: State, execute: async ({ inputData }) => inputData,
+  id: 'sources-rejected-stop', description: 'code: sources rejected, job ends', inputSchema: State, outputSchema: State, execute: async ({ inputData }) => inputData,
 })
 
 export const onboardCity = createWorkflow({
